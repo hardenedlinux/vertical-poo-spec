@@ -51,7 +51,7 @@ def run : IO Lean.Json := do
     ("new_grant_explanation", VerticalPooSpec.Authorization.Delta.Json.explainedImpactReport expanded),
     ("posture_manifest", postureManifest), ("manifest", manifest)]
 
-end VerticalPooSpec.TicketSharingDelta
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.TicketSharingDelta.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.TicketSharingDelta

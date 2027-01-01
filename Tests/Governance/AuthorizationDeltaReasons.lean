@@ -91,7 +91,7 @@ def run : IO Lean.Json := do
     ("owner_shift_after_owner", Lean.toJson (transfer.afterOwner.map (·.lastEditedBy))),
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson [beforeCase, afterCase])])]
 
-end VerticalPooSpec.AuthorizationDeltaReasonTest
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.AuthorizationDeltaReasonTest.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.AuthorizationDeltaReasonTest

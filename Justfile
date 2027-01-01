@@ -30,7 +30,7 @@ build:
     @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec; fi
 
 build-examples:
-    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec Examples caseManifestsNative; fi
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec Examples caseManifestsNative exampleRunnersNative; fi
 
 build-productions: check-lean-layers
     @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec Productions conformanceFixturesNative; fi
@@ -40,7 +40,7 @@ build-bridge:
 
 # Single upfront Lake + Rust debug build shared by orchestrated check recipes.
 build-all: check-lean-layers
-    lake build VerticalPooSpec Examples Productions Tests caseManifestsNative conformanceFixturesNative policyReuseNative
+    lake build VerticalPooSpec Examples Productions Tests caseManifestsNative conformanceFixturesNative conformanceChecksNative exampleRunnersNative binance2026ExportNative policyReuseNative
     cargo build --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml
 
 check-docs:

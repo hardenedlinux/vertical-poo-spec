@@ -34,7 +34,7 @@ def run : IO Lean.Json := do
   return Lean.Json.mkObj [("freeze", frozenJson), ("restore", restoredJson),
     ("manifest", manifest)]
 
-end VerticalPooSpec.AgentPaymentDelta
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.AgentPaymentDelta.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.AgentPaymentDelta

@@ -4,12 +4,12 @@
 producer-timeout := if os() == "macos" { "gtimeout" } else { "timeout" }
 
 build:
-    lake -d .. build caseManifestsNative Examples.Scenarios.FinancialServices.Wallet.Binance2026Export
+    lake -d .. build caseManifestsNative binance2026ExportNative
 
 prepare:
     mkdir -p .generated
     ../.lake/build/bin/caseManifestsNative catalog > .generated/lean-catalog.json
-    {{producer-timeout}} --signal=TERM --kill-after=3s 120s lake --no-build -d .. env lean -M 2048 -T 10000000 --run ../Examples/Scenarios/FinancialServices/Wallet/Binance2026Export.lean visual > .generated/binance2026-metadata.json
+    {{producer-timeout}} --signal=TERM --kill-after=3s 120s ../.lake/build/bin/binance2026ExportNative visual > .generated/binance2026-metadata.json
 
 render: build prepare
     bun run render .generated/lean-catalog.json

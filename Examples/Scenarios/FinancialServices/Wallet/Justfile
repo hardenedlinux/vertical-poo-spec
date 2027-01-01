@@ -4,17 +4,17 @@ binance:
     lake build Examples.Scenarios.FinancialServices.Wallet.Binance2026Replay Tests.Attackers.ProfileObject Tests.Scenarios.Metadata Tests.Enterprise.Payment.WalletSigning Tests.Enterprise.Payment.WalletContainment Tests.Enterprise.Payment.WalletHost Tests.Enterprise.Payment.WalletReplay
 
 binance-threat-profile:
-    lake build Examples.Scenarios.FinancialServices.Wallet.Binance2026Export
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build binance2026ExportNative; fi
     mkdir -p .lake/build
-    @lake --no-build env sh -eu -c '\
-      timeout --signal=TERM --kill-after=3s 120s lean -M 2048 -T 10000000 --run Examples/Scenarios/FinancialServices/Wallet/Binance2026Export.lean metadata > .lake/build/binance-2026-metadata.json & p1=$!; \
-      timeout --signal=TERM --kill-after=3s 120s lean -M 2048 -T 10000000 --run Examples/Scenarios/FinancialServices/Wallet/Binance2026Export.lean > .lake/build/wallet-attackers-case.qnt & p2=$!; \
-      timeout --signal=TERM --kill-after=3s 120s lean -M 2048 -T 10000000 --run Examples/Scenarios/FinancialServices/Wallet/Binance2026Export.lean replay-quint > .lake/build/wallet-replay-case.qnt & p3=$!; \
+    @sh -eu -c '\
+      timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/binance2026ExportNative metadata > .lake/build/binance-2026-metadata.json & p1=$!; \
+      timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/binance2026ExportNative > .lake/build/wallet-attackers-case.qnt & p2=$!; \
+      timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/binance2026ExportNative replay-quint > .lake/build/wallet-replay-case.qnt & p3=$!; \
       rc=0; for p in $p1 $p2 $p3; do wait "$p" || rc=1; done; exit "$rc"'
 
 binance-threat-model: binance-threat-profile
     python3 dev/qnt/check.py
 
 binance-replay: binance-threat-profile
-    lake build Tests.Enterprise.Payment.WalletReplay
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Scenarios/FinancialServices/Wallet/Binance2026Export.lean replay
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Tests.Enterprise.Payment.WalletReplay; fi
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/binance2026ExportNative replay

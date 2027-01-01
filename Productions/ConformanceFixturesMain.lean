@@ -2,6 +2,7 @@ import Productions.Data.StorageEffectFixture
 import Productions.Data.ProtectedStorageFixture
 import Productions.Data.StorageProfileMatrix
 import Productions.Pseudonymization.TableBatchFixture
+import VerticalPooSpec.Vertical.Health.Region.PackageMetadata
 
 def emitFixture (name : String) : IO UInt32 :=
   match name with
@@ -16,6 +17,15 @@ def emitFixture (name : String) : IO UInt32 :=
       pure 0
   | "google-table-batch-v1" => do
       IO.println VerticalPooSpec.Pseudonymization.TableBatchFixture.fixture.compress
+      pure 0
+  | "health-fhir-packages" => do
+      VerticalPooSpec.Vertical.Health.Region.PackageMetadata.checkFile
+        VerticalPooSpec.Vertical.Health.Region.PackageMetadata.australia
+        "VerticalPooSpec/Vertical/Health/Region/Packages/au-core-2.0.0.json"
+      VerticalPooSpec.Vertical.Health.Region.PackageMetadata.checkFile
+        VerticalPooSpec.Vertical.Health.Region.PackageMetadata.unitedStates
+        "VerticalPooSpec/Vertical/Health/Region/Packages/us-core-9.0.0.json"
+      IO.println "FHIR-PACKAGES-OK"
       pure 0
   | other => do
       IO.eprintln s!"unknown conformance fixture: {other}"

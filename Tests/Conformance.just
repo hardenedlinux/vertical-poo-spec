@@ -1,24 +1,27 @@
-# Generate Lean inputs, replay Cedar decisions, then run Tests/Conformance.
+# Generate Lean inputs, replay Cedar decisions, then run Tests/Conformance in parallel lanes.
 check-conformance: build-examples build-bridge
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build conformanceChecksNative; fi
     @export VERTICAL_POO_PREBUILT=1; \
-      just check-replay-receipts \
-           check-schema-bound-receipts \
-           check-schema-bound-scenarios \
-           check-attested-schema-evolution \
-           check-authorization-delta \
-           check-authorization-delta-operational \
-           check-authorization-delta-reasons \
-           check-authorization-delta-effective-reasons \
-           check-payment-delta \
-           check-payment-interaction \
-           check-payment-audit \
-           check-agent-trace-delta \
-           check-health-authorization-impact \
-           check-personnel-governance \
-           check-agentic-ai-commerce-admission \
-           check-agentic-ai-commerce-acceptance \
-           check-agentic-ai-commerce-presentation \
-           check-agentic-ai-commerce-wire-corpus
+      pids=(); \
+      (just check-replay-receipts \
+            check-schema-bound-receipts \
+            check-schema-bound-scenarios \
+            check-attested-schema-evolution \
+            check-personnel-governance) & pids+=($!); \
+      (just check-authorization-delta \
+            check-authorization-delta-operational \
+            check-authorization-delta-reasons \
+            check-authorization-delta-effective-reasons) & pids+=($!); \
+      (just check-payment-delta \
+            check-payment-interaction \
+            check-payment-audit \
+            check-agent-trace-delta \
+            check-health-authorization-impact) & pids+=($!); \
+      (just check-agentic-ai-commerce-admission \
+            check-agentic-ai-commerce-acceptance \
+            check-agentic-ai-commerce-presentation \
+            check-agentic-ai-commerce-wire-corpus) & pids+=($!); \
+      rc=0; for p in "${pids[@]}"; do wait "$p" || rc=1; done; exit "$rc"
 
 check-agentic-ai-commerce-admission: check-agentic-ai-commerce-projection
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check agentic-ai-commerce-admission
@@ -67,13 +70,15 @@ check-gateway:
     lake build VerticalPooSpec.Gateway Tests.Gateway.Contracts Tests.Gateway.OAuth Tests.Gateway.OAuthCode Tests.Gateway.OAuthPAR Tests.Gateway.OAuthRefresh Tests.Gateway.RecoveryTraceMain Tests.Gateway.Counterexamples Tests.Gateway.Objects Tests.Gateway.Publication Tests.Gateway.Delta Tests.Gateway.ZeroTrust Tests.Gateway.PublicationReview Tests.ZeroTrust.UsageControl Tests.ZeroTrust.ImportBoundary Tests.ZeroTrust.Functional
     cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth
     timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Tests/Gateway/RecoveryTraceMain.lean > .lake/build/gateway-recovery-plan.json
-    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib lean_current_commit_profiles -- --ignored --nocapture
-    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib lean_payment_crash_windows -- --ignored --nocapture
-    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib lean_concurrent_payment_recovery -- --ignored --nocapture
-    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib lean_concurrent_payment_recrash -- --ignored --nocapture
-    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth_refresh::tests::settlement::late_batch::trace:: -- --ignored --nocapture
-    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth_refresh::tests::settlement::late_batch::settled_mapping:: -- --ignored --nocapture
-    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth_refresh::tests::settlement::late_batch::settled_batch:: -- --ignored --nocapture
+    timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib \
+      lean_current_commit_profiles \
+      lean_payment_crash_windows \
+      lean_concurrent_payment_recovery \
+      lean_concurrent_payment_recrash \
+      gateway::oauth_refresh::tests::settlement::late_batch::trace:: \
+      gateway::oauth_refresh::tests::settlement::late_batch::settled_mapping:: \
+      gateway::oauth_refresh::tests::settlement::late_batch::settled_batch:: \
+      -- --ignored --nocapture
 
 check-gateway-delta: check-gateway build-bridge
     @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Productions.Gateway.CurrentUseMain; fi

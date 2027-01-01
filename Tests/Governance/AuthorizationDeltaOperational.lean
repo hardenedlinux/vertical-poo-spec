@@ -137,7 +137,7 @@ def run : IO Lean.Json := do
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson
       [beforeCase, afterCase, exactBeforeCase, exactAfterCase])])]
 
-end VerticalPooSpec.AuthorizationDeltaOperationalTest
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.AuthorizationDeltaOperationalTest.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.AuthorizationDeltaOperationalTest

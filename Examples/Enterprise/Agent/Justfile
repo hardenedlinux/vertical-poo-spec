@@ -18,9 +18,9 @@ session:
     lake build Examples.Enterprise.Agent.Session.BoundedSession
 
 session-trace-delta:
-    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Examples.Enterprise.Agent.Session.AuthorizationTraceDelta; fi
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build exampleRunnersNative; fi
     just build-bridge
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Enterprise/Agent/Session/AuthorizationTraceDelta.lean > .lake/build/authorization-trace-delta.json
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/exampleRunnersNative agent-session-trace-delta > .lake/build/authorization-trace-delta.json
     jq -e -f Tests/Conformance/authorization-trace-delta.jq .lake/build/authorization-trace-delta.json > /dev/null
     jq '.manifest' .lake/build/authorization-trace-delta.json | {{bridge_bin}}
 

@@ -181,7 +181,7 @@ def run
     ("second_commit_rejected", Lean.toJson true),
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson cases)])]
 
-end VerticalPooSpec.AgentPaymentJointRelease
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.AgentPaymentJointRelease.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.AgentPaymentJointRelease

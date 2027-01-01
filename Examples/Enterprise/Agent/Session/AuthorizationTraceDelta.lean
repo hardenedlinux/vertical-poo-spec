@@ -190,7 +190,7 @@ def run
         boundedCases ++ sensitiveCrossCases ++ budgetCrossCases ++
         maskedCrossCases ++ boundedCrossCases))])]
 
-end VerticalPooSpec.BoundedSessionTraceDelta
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.BoundedSessionTraceDelta.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.BoundedSessionTraceDelta

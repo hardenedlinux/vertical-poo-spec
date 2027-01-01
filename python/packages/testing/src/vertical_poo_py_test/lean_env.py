@@ -13,6 +13,8 @@ BUILD = Path(".lake/build")
 MANIFEST_SOURCE = Path("Examples/Manifests.lean")
 MANIFEST_OLEAN = BUILD / "lib/lean/Examples/Manifests.olean"
 MANIFEST_NATIVE = BUILD / "bin/caseManifestsNative"
+CHECKS_OLEAN = BUILD / "lib/lean/Tests/ConformanceChecksMain.olean"
+CHECKS_NATIVE = BUILD / "bin/conformanceChecksNative"
 LEAN_FLAGS = ("-M", "2048", "-T", "10000000")
 
 
@@ -62,4 +64,22 @@ def fresh_native_manifests_binary(repository: Path) -> Path | None:
     olean = repository / MANIFEST_OLEAN
     if olean.is_file() and binary.stat().st_mtime < olean.stat().st_mtime:
         return None
+    return binary
+
+
+def fresh_native_checks_binary(repository: Path, source: Path | str | None = None) -> Path | None:
+    """Return `conformanceChecksNative` when present and at least as fresh as its oleans."""
+    binary = repository / CHECKS_NATIVE
+    if not binary.is_file() or not os.access(binary, os.X_OK):
+        return None
+    bin_mtime = binary.stat().st_mtime
+    main_olean = repository / CHECKS_OLEAN
+    if main_olean.is_file() and bin_mtime < main_olean.stat().st_mtime:
+        return None
+    if source is not None:
+        source_path = Path(source)
+        if source_path.suffix == ".lean":
+            source_olean = repository / BUILD / "lib/lean" / source_path.with_suffix(".olean")
+            if source_olean.is_file() and bin_mtime < source_olean.stat().st_mtime:
+                return None
     return binary

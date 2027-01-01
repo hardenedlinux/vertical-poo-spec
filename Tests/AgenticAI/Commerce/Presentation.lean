@@ -36,5 +36,6 @@ def fixture : Json := Json.mkObj [
   ("ap2Revision", toJson "e1ea56db72a6385bce3e5c1112b3a56ce60acb43"),
   ("fresh", stateJson fresh), ("pending", stateJson pending),
   ("rejected", stateJson rejected), ("succeeded", stateJson succeeded)]
+def main : IO Unit := IO.println fixture.compress
+
 end VerticalPooSpec.AgenticAI.CommercePresentationTest
-def main : IO Unit := IO.println VerticalPooSpec.AgenticAI.CommercePresentationTest.fixture.compress

@@ -91,7 +91,7 @@ def fixture : Lean.Json := Lean.Json.mkObj [
   ("consumptionBefore", consumptionBefore.claimsJson),
   ("consumptionAfterTemplate", consumptionAfter.claimsJson)]
 
-end VerticalPooSpec.AgenticAI.CommerceProjectionTest
-
 def main : IO Unit :=
-  IO.println VerticalPooSpec.AgenticAI.CommerceProjectionTest.fixture.compress
+  IO.println fixture.compress
+
+end VerticalPooSpec.AgenticAI.CommerceProjectionTest

@@ -2,16 +2,16 @@ set working-directory := '../..'
 bridge_bin := "rust/target/debug/vertical-poo-bridge"
 
 package-metadata:
-    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec.Vertical.Health.Region.PackageMetadata; fi
-    timeout --signal=TERM --kill-after=3s 30s lake --no-build env lean -M 1024 -T 2000000 --run Productions/Health/Interoperability/PackageCheck.lean
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build conformanceFixturesNative; fi
+    timeout --signal=TERM --kill-after=3s 30s .lake/build/bin/conformanceFixturesNative health-fhir-packages
 
 multi-hospital-ai:
     @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Examples.Health.MultiHospitalAI Tests.Health.MultiHospitalAI; fi
 
 model-stewardship:
-    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Examples.Health.ModelStewardship.ReplayMain Tests.Health.ModelStewardship; fi
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build exampleRunnersNative Tests.Health.ModelStewardship; fi
     just build-bridge
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Health/ModelStewardship/ReplayMain.lean > .lake/build/model-stewardship-manifest.json
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/exampleRunnersNative health-model-stewardship > .lake/build/model-stewardship-manifest.json
     {{bridge_bin}} < .lake/build/model-stewardship-manifest.json
 
 australian-emr: package-metadata

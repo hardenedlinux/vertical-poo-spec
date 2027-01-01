@@ -90,7 +90,7 @@ def run : IO Lean.Json := do
     ("approval_manifest", approvalManifest),
     ("lineage_changes", Lean.toJson lineageChanges)]
 
-end VerticalPooSpec.PseudonymizationExample.AuthorizationImpact
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.PseudonymizationExample.AuthorizationImpact.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.PseudonymizationExample.AuthorizationImpact

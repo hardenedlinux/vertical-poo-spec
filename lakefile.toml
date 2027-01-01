@@ -53,6 +53,18 @@ root = "Examples.Manifests"
 name = "conformanceFixturesNative"
 root = "Productions.ConformanceFixturesMain"
 
+[[lean_exe]]
+name = "exampleRunnersNative"
+root = "Examples.RunnersMain"
+
+[[lean_exe]]
+name = "conformanceChecksNative"
+root = "Tests.ConformanceChecksMain"
+
+[[lean_exe]]
+name = "binance2026ExportNative"
+root = "Examples.Scenarios.FinancialServices.Wallet.Binance2026Export"
+
 # Only the diagnostic executable imports this initialization observer.
 [[lean_lib]]
 name = "Benchmarks"

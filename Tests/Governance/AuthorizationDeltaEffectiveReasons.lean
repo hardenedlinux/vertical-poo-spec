@@ -102,7 +102,7 @@ def run : IO Lean.Json := do
     ("duplicate_ids_rejected", Lean.toJson true),
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson [beforeCase, afterCase])])]
 
-end VerticalPooSpec.AuthorizationDeltaEffectiveReasonTest
-
 def main : IO Unit := do
-  IO.println (← VerticalPooSpec.AuthorizationDeltaEffectiveReasonTest.run).compress
+  IO.println (← run).compress
+
+end VerticalPooSpec.AuthorizationDeltaEffectiveReasonTest

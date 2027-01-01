@@ -60,9 +60,9 @@ def manifest
     rows := rows ++ [receipt]
   return Lean.Json.mkObj [("cases", Lean.toJson rows)]
 
-end VerticalPooSpec.MaintenanceComparisonExample
-
 def main : IO Unit := do
-  match VerticalPooSpec.MaintenanceComparisonExample.manifest with
+  match manifest with
   | .ok value => IO.println value.compress
   | .error error => throw (IO.userError error)
+
+end VerticalPooSpec.MaintenanceComparisonExample

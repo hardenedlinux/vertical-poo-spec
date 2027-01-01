@@ -58,6 +58,6 @@ def fixture : Json := Json.mkObj [
     caseJson "wrong-operation" fence ticket "processor" "another" "body-42",
     caseJson "wrong-body" fence ticket "processor" "purchase-42" "altered",
     caseJson "empty-body" fence ticket "processor" "purchase-42" ""] : List Json))]
-end VerticalPooSpec.AgenticAI.CommerceAcceptanceTest
+def main : IO Unit := IO.println fixture.compress
 
-def main : IO Unit := IO.println VerticalPooSpec.AgenticAI.CommerceAcceptanceTest.fixture.compress
+end VerticalPooSpec.AgenticAI.CommerceAcceptanceTest

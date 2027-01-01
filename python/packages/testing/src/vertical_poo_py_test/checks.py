@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from .lean_env import lean_run_command
+from .lean_env import fresh_native_checks_binary, lean_run_command
 from .process import RustBridge
 
 
@@ -98,7 +98,12 @@ def run(name: str, repository: Path) -> None:
     source, stem, assertion, fields = CHECKS[name]
     output = repository / BUILD / f"{stem}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    lean_cmd, lean_env = lean_run_command(repository, source)
+    native_checks = fresh_native_checks_binary(repository, source)
+    if native_checks is not None:
+        lean_cmd = ["timeout", "--signal=TERM", "--kill-after=3s", "120s", str(native_checks), name]
+        lean_env = dict(os.environ)
+    else:
+        lean_cmd, lean_env = lean_run_command(repository, "Tests/ConformanceChecksMain.lean", name)
     with output.open("wb") as stream:
         subprocess.run(lean_cmd, cwd=repository, env=lean_env, stdout=stream, check=True)
     if assertion:
