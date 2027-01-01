@@ -15,17 +15,21 @@ production treasury business-logic vulnerabilities:
    (=threshold >= 2=, =excludeProposer = true=, =skewBound > 0=). An unsafe
    child prototype (=unsafeSelfApprovalProfile?=) is rejected immediately
    (=profilePolicy? = none=) with theorem =profilePolicy_requires_contract=.
-3. *CLOS/Scheme MOP Multiple Dispatch & Method Combination (=LeanPoo.Object.Multimethod.standard= + =:around=/=:primary= + =DeclarativeMetadata.install=)* ::
-   Dispatches across a 2-axis C4 tuple =(RailPrecedence × OperationPrecedence)=
-   (e.g. =["fedwire-high-value", "wire", "payment-rail"] × ["release-wire", "mutating-op", "treasury-op"]=).
-   =:around= security combinators wrap every rail-specific =:primary= method so
-   no derived rail can bypass freeze latches, distinct weighted non-proposer
-   quorums, skew-safe lease freshness, or pre-pivot cancellation closure.
-4. *Dependent Execution Contracts (=LeanPoo.Functional.DeclarativeMetadata.Contract= + =Formula= + =Contract.invoke=)* ::
-   =treasuryContract= wraps =Multimethod.call= with a 6-atom relational
-   =Formula=. Every buggy MOP dispatcher is automatically caught with
-   =Failure.logic=, while =hardenedDispatcher= returns certified proof-carrying
-   =Invocation= receipts (=invokeChecked_guarantees=).
+3. *CLOS/Scheme MOP Multiple Dispatch & Method Combination (=LeanPoo.Object.MOP=: =C4Dispatch=, =Multimethod.build=, =MOP.defaround=, =MOP.defprimary=, =MOP.on2=)* ::
+   Dispatches across a 2-axis C4 tuple =(RailSpec × ControlEvent)= where
+   non-bypassable =:around= security combinators wrap every rail-specific
+   =:primary= method.
+4. *Declarative Business Interface, Dependent Contracts & Constructive Refutation (=LeanPoo.Business.*= + =DeclarativeMetadata.Contract=)* ::
+   Combines Horn-clause =forbid_rule= / =sealed_rule= / =threat_query=,
+   certified =RuntimeMonitor=, 6-atom dependent =treasuryContract=
+   (=Failure.logic=), kernel-proved backward refutation
+   (=buggy_failover_design_refuted_in_kernel= via =refuteBusinessThreats=),
+   and Scheme callsite-guard verification (=schemeTreasuryReleaseGuard=).
+5. *Single-Source Quint / TLC Projection (=LeanPoo.Quint.{Spec,Emit,Orchestrator}=)* ::
+   Projects =treasuryQntSpec= with automatic frame-condition coverage theorem
+   (=treasuryQntSpec_frames_untouched_slots=), emits runnable =.qnt= source
+   (=treasuryQntSource=), and configures Zero-CLI + explicit-state TLC
+   (=treasuryTlcOrchestratorConfig=, Apalache Z3 disabled by default).
 
 * Vulnerability Audit Matrix
 

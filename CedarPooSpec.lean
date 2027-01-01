@@ -83,6 +83,7 @@ import CedarPooSpec.Admission.OperationIdentity
 import CedarPooSpec.AgenticAI.Commerce.Acceptance
 
 import CedarPooSpec.AgenticAI.Commerce.Presentation
+import CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
 
 import CedarPooSpec.Data.LineageProfile
 import CedarPooSpec.Functional.ObjectProfile

@@ -1,0 +1,31 @@
+#+TITLE: Production Agentic AI Commerce Delegation Audit (Scheme-Style MOP, Business & Quint/TLC)
+#+OPTIONS: toc:2
+
+This production module applies the latest =LeanPoo= capabilities—Scheme/CLOS
+MOP multiple dispatch (=LeanPoo.Object.MOP=), POO prototype contracts
+(=Dataflow= + =ObjectContract=), =LeanPoo.Business= declarative rules and
+constructive backward refutation (=refuteBusinessThreats=), and single-source
+Quint/TLC projection (=LeanPoo.Quint.{Spec,Emit,Orchestrator}=)—to catch and
+eliminate five production multi-hop agentic commerce vulnerabilities:
+
+| ID | Vulnerability Class | Buggy MOP Defect | Caught by =commerceContract= | Hardened MOP =:around= & Kernel Defense |
+|----+---------------------+------------------+------------------------------+-----------------------------------------|
+| =COMMERCE-01= | Grandchild sub-budget parent-cap overflow | Checks only root cap, ignores parent =totalCap= | =Failure.logic= | =SharedBudget.reserve= + =hardenedReserve_preserves_rootCap= |
+| =COMMERCE-02= | Orphaned grandchild spend after parent revocation | Checks only leaf mandate revocation | =Failure.logic= | =MOP.defaround= lineage revocation + =buggy_orphan_delegation_refuted_in_kernel= |
+| =COMMERCE-03= | Checkout-commitment / merchant substitution | Skips =purchase.terms == offer.terms= | =Failure.logic= | =MOP.defaround= checkout binding check |
+| =COMMERCE-04= | Stale-revision TOCTOU double-spend | Ignores =expectedRevision= CAS | =Failure.logic= | =MOP.defaround= revision check + =defense_stale_revision_blocked_in_kernel= |
+| =COMMERCE-05= | Expired leaf mandate bypass | Checks only =root.expiresAt= | =Failure.logic= | =SharedBudget.admitsLineage= expiration check |
+
+* Layer Isolation & Verification
+
+- [[file:CommerceAuditFixture.lean][CommerceAuditFixture]] imports only
+  =CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop= and =Lean.Data.Json=
+  (zero =Examples/= or =Tests/= imports), complying with =just check-lean-layers=.
+
+#+begin_src sh
+lake build CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop \
+           Productions.AgenticAI.CommerceAuditFixture \
+           Tests.AgenticAI.CommerceMopAudit
+just check-lean-layers
+just check-docs
+#+end_src
