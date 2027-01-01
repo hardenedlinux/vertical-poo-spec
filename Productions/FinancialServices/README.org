@@ -1,0 +1,55 @@
+#+TITLE: Production Financial Treasury Audit (Scheme-Style POO, MOP & Contracts)
+#+OPTIONS: toc:2
+
+This production module applies four core Scheme-style =LeanPoo= mechanisms
+inside the financial-services vertical to catch and formally eliminate five
+production treasury business-logic vulnerabilities:
+
+1. *Prototype Object Delegation (=LeanPoo.Object.Dataflow=)* ::
+   =baseWireProfile?= defines a reusable treasury rail prototype;
+   =fedwireHighValueProfile?= derives a specialized Fedwire high-value profile
+   via =extendWith=, inheriting =skewBound= and =excludeProposer= while
+   recomputing its reactive =.quorumPolicy= slot.
+2. *Object Contracts (=LeanPoo.Functional.ObjectContract=)* ::
+   =profileContract= validates treasury profile objects at read time
+   (=threshold >= 2=, =excludeProposer = true=, =skewBound > 0=). An unsafe
+   child prototype (=unsafeSelfApprovalProfile?=) is rejected immediately
+   (=profilePolicy? = none=) with theorem =profilePolicy_requires_contract=.
+3. *CLOS/Scheme MOP Multiple Dispatch & Method Combination (=LeanPoo.Object.Multimethod.standard= + =:around=/=:primary= + =DeclarativeMetadata.install=)* ::
+   Dispatches across a 2-axis C4 tuple =(RailPrecedence × OperationPrecedence)=
+   (e.g. =["fedwire-high-value", "wire", "payment-rail"] × ["release-wire", "mutating-op", "treasury-op"]=).
+   =:around= security combinators wrap every rail-specific =:primary= method so
+   no derived rail can bypass freeze latches, distinct weighted non-proposer
+   quorums, skew-safe lease freshness, or pre-pivot cancellation closure.
+4. *Dependent Execution Contracts (=LeanPoo.Functional.DeclarativeMetadata.Contract= + =Formula= + =Contract.invoke=)* ::
+   =treasuryContract= wraps =Multimethod.call= with a 6-atom relational
+   =Formula=. Every buggy MOP dispatcher is automatically caught with
+   =Failure.logic=, while =hardenedDispatcher= returns certified proof-carrying
+   =Invocation= receipts (=invokeChecked_guarantees=).
+
+* Vulnerability Audit Matrix
+
+| ID | Vulnerability Class | Buggy MOP Dispatcher Defect | Caught by =treasuryContract= | Hardened MOP =:around= & Kernel Theorem |
+|----+---------------------+-----------------------------+------------------------------+-----------------------------------------|
+| =TREASURY-01= | Duplicate-signer quorum inflation | Omits =:around= =Nodup= check; sums =[cfo, cfo]= | =Failure.logic= | =around:freeze-and-quorum-release= & =duplicate_signer_cannot_reach_quorum= |
+| =TREASURY-02= | Proposer self-approval collusion | Disables =excludeProposer= in rail =:primary= | =Failure.logic= | =around:freeze-and-quorum-release= & =proposer_cannot_contribute_quorum= |
+| =TREASURY-03= | Clock-skew ghost-window signing | Checks =localNow < expiresAt= without =skewBound= | =Failure.logic= | =around:freeze-and-quorum-release= & =zero_stale_release_under_skew= |
+| =TREASURY-04= | Post-pivot cancellation & nonce reset | Cancels =wireReleased= and clears =usedNonces= | =Failure.logic= | =around:pre-pivot-cancel-only= & =run_preserves_postPivot= / =run_retains_usedNonce= |
+| =TREASURY-05= | Recovery failover clears freeze latch | Overwrites =state.frozen := live.frozenHint= | =Failure.logic= | =around:monotone-freeze-recover= & =run_preserves_frozen= / =run_frozen_blocks_release= |
+
+* Layer Isolation & Verification
+
+- [[file:TreasuryAuditFixture.lean][TreasuryAuditFixture]] imports only =CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance=
+  and =Lean.Data.Json= (zero =Examples/= or =Tests/= dependencies), complying
+  strictly with =just check-lean-layers=.
+- =auditReportJson= emits a structured =Lean.Json= summary covering the POO
+  object contract check, all five MOP differential exploit/contract/hardened
+  verdicts, and the non-vacuous Fedwire multi-party settlement check.
+
+#+begin_src sh
+lake build CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance \
+           Productions.FinancialServices.TreasuryAuditFixture \
+           Tests.FinancialServices.TreasuryVulnerabilityAudit
+just check-lean-layers
+just check-docs
+#+end_src

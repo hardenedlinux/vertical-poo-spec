@@ -56,3 +56,13 @@ independently replayed by Rust in =just check-gateway-delta=.
 The vectors cover current Allow/Deny and root, policy, epoch and enforcement
 changes. They model semantic admission; Host authentication, durable effects
 and complete mediation require separate application refinement.
+
+* Financial treasury vulnerability audit
+
+[[file:FinancialServices/README.org][Production financial treasury audit]] applies Scheme-style =LeanPoo= prototype
+objects (=Dataflow= + =ObjectContract=), 2-axis MOP multiple dispatch
+(=Multimethod.standard= + =:around=/:primary= combinators), and dependent
+execution contracts (=DeclarativeMetadata.Contract=) to reproduce five real
+buggy MOP treasury variants, catch them automatically via =Failure.logic=,
+verify hardened =:around= defenses and kernel proofs via =TreasuryGovernance=,
+and emit structured =Lean.Json= audit output.

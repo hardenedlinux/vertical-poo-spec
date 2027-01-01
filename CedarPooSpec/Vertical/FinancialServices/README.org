@@ -83,3 +83,16 @@ reconciliation and preserves exposure. The generic no-signing-after-pause law
 now also covers settlement observations in finite control traces. A delayed
 outcome can be observed after pause without another signature or resumed grant.
 The [[file:../../../Examples/Scenarios/FinancialServices/Wallet/Binance2026Replay.org][differential replay]] distinguishes these channels and retains native limits.
+
+* Treasury release governance
+
+[[file:TreasuryGovernance.lean][TreasuryGovernance]] composes Scheme-style =LeanPoo= prototype objects
+(=LeanPoo.Object.Dataflow= + =ObjectContract=), 2-axis CLOS/Scheme MOP multiple
+dispatch (=Multimethod.standard= with =:around= security combinators wrapping
+C4-specialized rail =:primary= methods via =DeclarativeMetadata.install=), and
+dependent execution contracts (=DeclarativeMetadata.Contract= + =Formula=).
+It enforces weighted distinct-signer quorums with proposer exclusion and
+revocation, conservative clock-skew lease freshness, three-phase pivot-split
+wire settlement, and fail-closed emergency freeze persistence. The paired
+[[file:../../../Productions/FinancialServices/README.org][production treasury audit]] compares five buggy MOP dispatchers against
+=treasuryContract= (=Failure.logic=) and the hardened MOP dispatcher.
