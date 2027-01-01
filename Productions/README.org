@@ -89,6 +89,19 @@ TOCTOU, and expired leaf mandate bypass).
 
 * Healthcare clinical disclosure and emergency break-glass audit
 
+* Cloud KMS custody and multi-tenant HSM quorum rotation audit
+
+[[file:Cloud/KmsCustodyFixture.lean][Production Cloud KMS custody audit]] combines
+monad-free short-form =LeanPoo.Object.MOP.SimpleGeneric= (=SimplePolicy.all=
+C4 admission gate), monad-free =MOP.Generic= key-lifecycle dispatch, strictly
+orthogonal =DeclarativeMetadata.Contract.conjoin= (=tenantIsolationContract.conjoin
+hsmQuorumContract=), Track IX =JointQuorumLaw= & =PolicyLatticeLaw=, top-level
+=LeanPoo.Challenge= anti-translator auditing, single-source Quint/TLC
+projection, and Scheme host callsite guards to catch five real Cloud KMS
+business-logic defects (cross-tenant DEK unwrap BOLA, retired-key decrypt
+bypass, single-epoch HSM rotation split-brain, four-valued policy conflict
+fail-open, and non-exportable root-key export downgrade).
+
 [[file:Health/README.org][Production healthcare break-glass audit]] applies the same Scheme/CLOS MOP,
 =LeanPoo.Business= backward refutation, Quint/TLC projection, and Scheme
 callsite-guard stack over =EmergencyAccess= and =DisclosureChannel= to catch

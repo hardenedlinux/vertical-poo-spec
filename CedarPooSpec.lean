@@ -44,6 +44,7 @@ import CedarPooSpec.Cloud.Pipeline.SourceControlBoundary
 import CedarPooSpec.Cloud.Pipeline.SourceProfile
 import CedarPooSpec.Cloud.Pipeline.DeploymentBoundary
 import CedarPooSpec.Cloud.DataProtection.PseudonymizationGate
+import CedarPooSpec.Cloud.KmsCustodyMop
 import CedarPooSpec.Data.Relation
 import CedarPooSpec.Data.Lineage
 import CedarPooSpec.Data.LineageUse
