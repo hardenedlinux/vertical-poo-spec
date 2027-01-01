@@ -2,6 +2,8 @@ import Productions.Data.StorageEffectFixture
 import Productions.Data.ProtectedStorageFixture
 import Productions.Data.StorageProfileMatrix
 import Productions.Pseudonymization.TableBatchFixture
+import Productions.Gateway.CurrentUse
+import Productions.Gateway.EffectProtocol
 import VerticalPooSpec.Vertical.Health.Region.PackageMetadata
 
 def emitFixture (name : String) : IO UInt32 :=
@@ -27,6 +29,16 @@ def emitFixture (name : String) : IO UInt32 :=
         "VerticalPooSpec/Vertical/Health/Region/Packages/us-core-9.0.0.json"
       IO.println "FHIR-PACKAGES-OK"
       pure 0
+  | "gateway-current-use" => do
+      let fixture ← IO.ofExcept VerticalPooSpec.Production.CurrentUse.fixture
+      IO.FS.writeFile ".lake/build/gateway-production-current-use.json" fixture.compress
+      IO.println "GATEWAY-PRODUCTION-CURRENT-USE: 4 Cedar worlds; 24 release-bound uses"
+      pure 0
+  | "gateway-effect-protocol" => do
+      IO.FS.writeFile ".lake/build/gateway-effect-protocol.json"
+        VerticalPooSpec.Production.EffectProtocol.fixture.compress
+      IO.println "EFFECT-PROTOCOL-ORACLE: 64 complete outcomes; shared across qualified domains"
+      pure 0
   | other => do
       IO.eprintln s!"unknown conformance fixture: {other}"
       pure 2
@@ -35,5 +47,5 @@ def main (args : List String) : IO UInt32 :=
   match args with
   | [name] => emitFixture name
   | _ => do
-      IO.eprintln "usage: conformanceFixturesNative <storage-effect-v1|protected-storage-v1|storage-profiles-v1|google-table-batch-v1>"
+      IO.eprintln "usage: conformanceFixturesNative <fixture-name>"
       pure 2

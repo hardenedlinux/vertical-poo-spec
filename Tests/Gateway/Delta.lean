@@ -671,7 +671,9 @@ private def checkReleaseProperties : IO Unit := do
   IO.FS.writeFile ".lake/build/gateway-registration-manifest.json"
     (Lean.Json.mkObj [("cases", Lean.toJson followupCases)]).compress
 
-def main : IO Unit := do
+namespace Tests.Gateway.Delta
+
+def run : IO Unit := do
   checkReleaseProperties
   let restriction ← checkedPlan "base" "restricted"
   let restrictive ← analyzePlan restriction
@@ -690,3 +692,5 @@ def main : IO Unit := do
       !restriction.matchesCurrent model { scope with sourceCut := "source-2" } do
     throw (IO.userError "Gateway Delta accepted stale policies or source scope")
   IO.println s!"GATEWAY-DELTA-OK: {restrictive.environmentsChecked} environments; loss/gain/equivalence and stale binding controls"
+
+end Tests.Gateway.Delta

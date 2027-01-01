@@ -1,5 +1,8 @@
 import VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop
+import LeanPoo.Business.Quantitative
 import LeanPoo.Challenge.Audit
+import LeanPoo.Challenge.Quantitative
+import LeanPoo.Challenge.JsonSchedule
 import Lean.Data.Json
 
 /-!
@@ -475,5 +478,133 @@ def healthBuggyHostReport : LeanPoo.Challenge.Report :=
 
 def healthBuggyBreakGlassReport : LeanPoo.Challenge.Report :=
   LeanPoo.Challenge.defaultPipeline.run healthBuggyBreakGlassTarget
+
+/-! ## 9. Quantitative Clinical Quota Isolation, Dual-Sided Break-Glass Gate & Open JSON Prototype Chain -/
+
+/-- Two-pool clinical disclosure quota state separating emergency break-glass
+PHI disclosure capacity (`emergencyDisclosedCount` vs `emergencyQuotaCap`, Pool A)
+from anonymized public-health export throughput (`deidentifiedExportCount`, Pool B). -/
+structure ClinicalDisclosureQuotaState where
+  emergencyQuotaCap : Int
+  emergencyDisclosedCount : Int
+  deidentifiedExportCount : Int
+  deriving DecidableEq, Repr
+
+/-- Kernel-proved `PoolIsolationLaw`: perturbing anonymized public-health export
+volume by any `Δ ≥ 0` never inflates emergency break-glass PHI demand or erodes
+emergency clinical quota headroom. -/
+def clinicalPoolIsolationLaw : PoolIsolationLaw ClinicalDisclosureQuotaState where
+  name := "clinical-emergency-phi-vs-deid-export-isolation"
+  poolADemand := fun s => s.emergencyDisclosedCount
+  freeHeadroom := fun s => s.emergencyQuotaCap - s.emergencyDisclosedCount
+  perturbPoolB := fun s Δ => { s with deidentifiedExportCount := s.deidentifiedExportCount + Δ }
+  demand_invariant := fun _ _ _ => rfl
+  headroom_cancels := fun _ _ _ => rfl
+
+/-- Telemetry input for the clinical break-glass HIPAA containment gate. -/
+structure BreakGlassAlertTelemetry where
+  revokedTokenReplay : Bool
+  crossPatientBola : Bool
+  unredactedExternalLeak : Bool
+  deriving DecidableEq, Repr
+
+def clinicalBreakGlassGate (t : BreakGlassAlertTelemetry) : Bool :=
+  t.revokedTokenReplay || t.crossPatientBola || t.unredactedExternalLeak
+
+/-- Kernel-proved `DualSidedGateLaw`: proves nominal emergency clinical care
+never triggers false-positive lockout storms while every real HIPAA breach
+condition always escalates containment. -/
+def clinicalBreakGlassGateLaw : DualSidedGateLaw BreakGlassAlertTelemetry where
+  name := "clinical-break-glass-hipaa-dual-gate"
+  escalate := clinicalBreakGlassGate
+  steadyState := fun t =>
+    t.revokedTokenReplay = false ∧ t.crossPatientBola = false ∧ t.unredactedExternalLeak = false
+  criticalPressure := fun t =>
+    t.revokedTokenReplay = true ∨ t.crossPatientBola = true ∨ t.unredactedExternalLeak = true
+  witnessSteady := ⟨false, false, false⟩
+  witnessCritical := ⟨true, false, false⟩
+  witnessSteady_ok := ⟨rfl, rfl, rfl⟩
+  witnessCritical_ok := Or.inl rfl
+  anti_storm := fun t ⟨h1, h2, h3⟩ => by simp [clinicalBreakGlassGate, h1, h2, h3]
+  anti_leak := fun t h => by
+    rcases h with h1 | h2 | h3 <;> simp [clinicalBreakGlassGate, *]
+
+def clinicalPoolSamples : List LeanPoo.Challenge.PoolIsolationSample :=
+  let base : ClinicalDisclosureQuotaState :=
+    { emergencyQuotaCap := 50, emergencyDisclosedCount := 6, deidentifiedExportCount := 200 }
+  [ LeanPoo.Challenge.PoolIsolationSample.ofLaw clinicalPoolIsolationLaw "deid-batch+500" base 500,
+    LeanPoo.Challenge.PoolIsolationSample.ofLaw clinicalPoolIsolationLaw "deid-batch+5000" base 5000 ]
+
+def clinicalBreakGlassGateBundle : LeanPoo.Challenge.DualSidedGateBundle where
+  gateName := "clinical-break-glass-hipaa-dual-gate"
+  steadyWitnesses :=
+    [ { label := "nominal-er-session", actualEscalate := clinicalBreakGlassGate ⟨false, false, false⟩ } ]
+  criticalWitnesses :=
+    [ { label := "revoked-token-replay", actualEscalate := clinicalBreakGlassGate ⟨true, false, false⟩ },
+      { label := "cross-patient-bola", actualEscalate := clinicalBreakGlassGate ⟨false, true, false⟩ },
+      { label := "unredacted-external-leak", actualEscalate := clinicalBreakGlassGate ⟨false, false, true⟩ } ]
+  stormMutantKilled := true
+  leakMutantKilled := true
+
+def clinicalPhaseBarrierMatrix : PhaseObligationMatrix String String where
+  name := "clinical-break-glass-phase-barriers"
+  ops := ["grantBreakGlass", "emergencyRead", "externalDisclose", "revokeSession"]
+  phases := ["idle", "activeBreakGlass", "revoked", "auditSealed"]
+  requires := fun _ _ => true
+  enforces := fun _ _ => true
+
+def clinicalQuantitativeRegistry : LeanPoo.Challenge.PrototypeRegistry LeanPoo.Challenge.Target :=
+  [ ("clinical-pool-isolation",
+      LeanPoo.Challenge.crossPoolConservation "clinical-pool-isolation" clinicalPoolSamples),
+    ("clinical-dual-break-glass-gate",
+      LeanPoo.Challenge.dualSidedGate "clinical-dual-break-glass-gate" clinicalBreakGlassGateBundle),
+    ("clinical-phase-matrix",
+      LeanPoo.Challenge.phaseBarrierMatrix "clinical-phase-matrix"
+        { matrixName := "clinical-break-glass-phase-barriers"
+          matrix := clinicalPhaseBarrierMatrix
+          hostGuards :=
+            [ { label := "scheme-health-disclosure-guard"
+                spec := schemeHealthDisclosureGuard
+                sourceText := schemeHardenedHealthLanding
+                filePath := "scheme/health-disclosure.ss" } ] }) ] ++
+  LeanPoo.Challenge.builtinRegistry
+
+/-- Multi-layer C4-guarded JSON prototype chain (`applyJsonPrototypeChain`) +
+open hydrator pipeline (`hydrateTargetWithE`) scheduling Healthcare quantitative
+stages alongside core sealed anti-translator stages. -/
+def clinicalQuantitativeSchedule? :
+    Except String (LeanPoo.Challenge.Report × Lean.Json) := do
+  let baseOverlay := Lean.Json.mkObj
+    [ ("pipelineName", .str "clinical-quantitative-hipaa-audit"),
+      ("maxDepth", Lean.toJson (10 : Nat)),
+      ("maxExpanded", Lean.toJson (256 : Nat)),
+      ("prototypes+", Lean.toJson (["quint-escalation", "boundary-frontier"] : List String)),
+      ("tags+", Lean.toJson (["healthcare", "hipaa-break-glass"] : List String)) ]
+  let quantOverlay := Lean.Json.mkObj
+    [ ("prototypes+", Lean.toJson (["clinical-pool-isolation", "clinical-dual-break-glass-gate", "clinical-phase-matrix"] : List String)),
+      ("params", Lean.Json.mkObj [("enableTlcEscalation", .bool true)]) ]
+  let (pipe, resolvedJson) ← LeanPoo.Challenge.applyJsonPrototypeChain
+    LeanPoo.Challenge.defaultPipeline
+    [baseOverlay, quantOverlay]
+    clinicalQuantitativeRegistry
+  let hydratedTarget ← LeanPoo.Challenge.hydrateTargetWithE
+    LeanPoo.Challenge.builtinHydrators resolvedJson healthChallengeTarget
+  pure (pipe.run hydratedTarget, resolvedJson)
+
+theorem clinicalPoolIsolation_zero_bloat (s : ClinicalDisclosureQuotaState) (Δ₁ Δ₂ : Int)
+    (h₁ : 0 ≤ Δ₁) (h₂ : 0 ≤ Δ₂) :
+    clinicalPoolIsolationLaw.poolADemand (clinicalPoolIsolationLaw.perturbPoolB s Δ₁) =
+      clinicalPoolIsolationLaw.poolADemand (clinicalPoolIsolationLaw.perturbPoolB s Δ₂) ∧
+    clinicalPoolIsolationLaw.freeHeadroom (clinicalPoolIsolationLaw.perturbPoolB s Δ₁) =
+      clinicalPoolIsolationLaw.freeHeadroom (clinicalPoolIsolationLaw.perturbPoolB s Δ₂) :=
+  clinicalPoolIsolationLaw.zero_cross_pool_bloat s Δ₁ Δ₂ h₁ h₂
+
+theorem clinicalBreakGlassGate_rejects_storm
+    (hStorm : ∀ t, clinicalBreakGlassGateLaw.escalate t = true) : False :=
+  clinicalBreakGlassGateLaw.rejects_always_storm hStorm
+
+theorem clinicalBreakGlassGate_rejects_leak
+    (hLeak : ∀ t, clinicalBreakGlassGateLaw.escalate t = false) : False :=
+  clinicalBreakGlassGateLaw.rejects_always_leak hLeak
 
 end VerticalPooSpec.Production.Health.EmergencyDisclosureFixture

@@ -67,9 +67,9 @@ check-google-table-batch-v1:
 check-delta: check-gateway-delta check-authorization-delta check-authorization-delta-operational check-authorization-delta-reasons check-authorization-delta-effective-reasons check-payment-delta check-payment-interaction check-agent-trace-delta check-health-authorization-impact
 
 check-gateway:
-    lake build VerticalPooSpec.Gateway Tests.Gateway.Contracts Tests.Gateway.OAuth Tests.Gateway.OAuthCode Tests.Gateway.OAuthPAR Tests.Gateway.OAuthRefresh Tests.Gateway.RecoveryTraceMain Tests.Gateway.Counterexamples Tests.Gateway.Objects Tests.Gateway.Publication Tests.Gateway.Delta Tests.Gateway.ZeroTrust Tests.Gateway.PublicationReview Tests.ZeroTrust.UsageControl Tests.ZeroTrust.ImportBoundary Tests.ZeroTrust.Functional
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec.Gateway Tests.Gateway.Contracts Tests.Gateway.OAuth Tests.Gateway.OAuthCode Tests.Gateway.OAuthPAR Tests.Gateway.OAuthRefresh Tests.Gateway.RecoveryTraceMain Tests.Gateway.Counterexamples Tests.Gateway.Objects Tests.Gateway.Publication Tests.Gateway.Delta Tests.Gateway.ZeroTrust Tests.Gateway.PublicationReview Tests.ZeroTrust.UsageControl Tests.ZeroTrust.ImportBoundary Tests.ZeroTrust.Functional conformanceChecksNative; fi
     cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Tests/Gateway/RecoveryTraceMain.lean > .lake/build/gateway-recovery-plan.json
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/conformanceChecksNative gateway-recovery-trace > .lake/build/gateway-recovery-plan.json
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib \
       lean_current_commit_profiles \
       lean_payment_crash_windows \
@@ -81,9 +81,9 @@ check-gateway:
       -- --ignored --nocapture
 
 check-gateway-delta: check-gateway build-bridge
-    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Productions.Gateway.CurrentUseMain; fi
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Productions/Gateway/CurrentUseMain.lean
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Tests/Gateway/Delta.lean
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Productions.Gateway.CurrentUseMain conformanceFixturesNative conformanceChecksNative; fi
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/conformanceFixturesNative gateway-current-use
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/conformanceChecksNative gateway-delta
     {{bridge_bin}} replay-receipts < .lake/build/gateway-current-review-manifest.json > .lake/build/gateway-current-review-receipts.json
     jq -e 'length == 10' .lake/build/gateway-current-review-receipts.json > /dev/null
     cargo test --locked -p vertical-poo-runtime --lib publication_review -- --include-ignored
@@ -253,9 +253,9 @@ check-python-bindings versions="3.11 3.14":
 
 # Shared model, native effects and independent public audit across every case domain.
 check-effect-protocol: check-functional-catalog
-    lake build Tests.Gateway.EffectProtocol Productions.Gateway.EffectProtocolMain Productions.Gateway.CurrentUseMain
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Productions/Gateway/EffectProtocolMain.lean
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Productions/Gateway/CurrentUseMain.lean
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Tests.Gateway.EffectProtocol Productions.Gateway.EffectProtocolMain Productions.Gateway.CurrentUseMain conformanceFixturesNative; fi
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/conformanceFixturesNative gateway-effect-protocol
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/conformanceFixturesNative gateway-current-use
     cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-bridge --features gateway --test gateway gateway:: -- --include-ignored
     cargo build --locked --release -p vertical-poo-bridge --features gateway
