@@ -26,6 +26,7 @@ import CedarPooSpec.ZeroTrust
 import CedarPooSpec.Platform.Google.SensitiveDataProtection
 import CedarPooSpec.Vertical.Health.DisclosureProfile
 import CedarPooSpec.Vertical.Health.EmergencyAccess
+import CedarPooSpec.Vertical.Health.EmergencyDisclosureMop
 import CedarPooSpec.Vertical.Health.FHIR.ConsumerAccess
 import CedarPooSpec.Vertical.Health.ClinicalExchange
 import CedarPooSpec.Vertical.Health.Region.Australia

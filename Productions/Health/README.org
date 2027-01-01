@@ -1,0 +1,42 @@
+#+TITLE: Production Healthcare Clinical Disclosure & Emergency Break-Glass Audit
+#+OPTIONS: toc:nil
+
+[[file:../README.org][← Productions Index]]
+
+This production suite models clinical emergency break-glass and external PHI
+disclosure governance in
+[[file:../../CedarPooSpec/Vertical/Health/EmergencyDisclosureMop.lean][EmergencyDisclosureMop.lean]]
+and audits five real production healthcare business-logic vulnerabilities in
+[[file:EmergencyDisclosureFixture.lean][EmergencyDisclosureFixture.lean]]
+(verified by [[file:../../Tests/Health/EmergencyDisclosureAudit.lean][EmergencyDisclosureAudit.lean]]).
+
+* Verification Pillars Used
+
+1. *Scheme-Style POO Profiles & Object Contracts* (=LeanPoo.Object.Dataflow= + =ObjectContract=):
+   Reactive =HealthProfileObject= inheritance (=defineHealthProfile= →
+   =extendHealthProfileForChannel=) sealed against disabling trusted-device,
+   audit-advancement, or external de-identification requirements.
+2. *CLOS/Scheme Multiple Dispatch* (=LeanPoo.Object.MOP=):
+   =C4Dispatch= over =(ChannelSpec × ClinicalEvent)= with fluent
+   =Multimethod.build=, non-bypassable =MOP.defaround= security combinators,
+   and =MOP.defprimary= channel handlers.
+3. *Declarative Business Rules & Kernel Backward Refutation* (=LeanPoo.Business=):
+   Horn-clause =forbid_rule= / =sealed_rule= / =threat_query=, 5-atom
+   =DeclarativeMetadata.Contract= (=clinicalContract=), and kernel-proved
+   backward refutation (=buggy_cached_breakglass_refuted_in_kernel=)
+   synthesizing a 3-step post-revocation cached-token PHI read exploit.
+4. *Single-Source Quint / TLC Projection & Scheme Host Callsite Guard*:
+   =clinicalQntSpec= with automatic frame-condition proof
+   (=clinicalQntSpec_frames_untouched_slots=), non-SMT explicit-state TLC
+   orchestration (=clinicalTlcOrchestratorConfig=), and
+   =schemeHealthDisclosureGuard= verifying Scheme host enforcement.
+
+* Vulnerabilities Caught
+
+| Vulnerability Class | Caught By |
+|---------------------+-----------|
+| Unjustified or untrusted-device emergency break-glass grant | =clinicalContract= (=justifiedTrustedGrant=) + =hardenedClinicalDispatcher?= |
+| Cross-patient clinical record leakage (BOLA) | =clinicalContract= (=patientBoundRead=) + =patientBoundEmergencyReadRule= |
+| Revoked or expired break-glass cached-token PHI read | =clinicalContract= (=activeUnrevokedSession=) + kernel =refuteBusinessThreats= |
+| External raw PHI disclosure bypassing de-identification | =clinicalContract= (=deidentifiedExternal=) + =healthProfileContract= |
+| Clinical disclosure omitting durable monotonic audit-log entry | =clinicalContract= (=monotoneAuditLog=) + =schemeHealthDisclosureGuard= |

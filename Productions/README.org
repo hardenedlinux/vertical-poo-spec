@@ -73,3 +73,12 @@ treasury business-logic vulnerabilities.
 five multi-hop delegation vulnerabilities (parent-cap overflow, orphaned
 grandchild spend after parent revocation, checkout substitution, stale-revision
 TOCTOU, and expired leaf mandate bypass).
+
+* Healthcare clinical disclosure and emergency break-glass audit
+
+[[file:Health/README.org][Production healthcare break-glass audit]] applies the same Scheme/CLOS MOP,
+=LeanPoo.Business= backward refutation, Quint/TLC projection, and Scheme
+callsite-guard stack over =EmergencyAccess= and =DisclosureChannel= to catch
+five real clinical/HIPAA vulnerabilities (unjustified/untrusted-device
+break-glass, cross-patient BOLA, cached post-revocation PHI read, external raw
+PHI de-identification bypass, and unlogged audit disclosure).

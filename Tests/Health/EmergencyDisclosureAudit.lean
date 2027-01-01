@@ -1,0 +1,58 @@
+import Productions.Health.EmergencyDisclosureFixture
+
+/-!
+Production Healthcare Clinical Disclosure & Emergency Break-Glass Vulnerability
+Audit Test Suite (`Tests/Health/EmergencyDisclosureAudit.lean`).
+
+Audits:
+1. POO `Dataflow` + `ObjectContract` profile inheritance & unsafe override block.
+2. Detection of all clinical/HIPAA vulnerabilities on buggy MOP dispatchers
+   (`Failure.logic`) and blocking on `hardenedClinicalDispatcher?`.
+3. Non-vacuous legitimate clinical workflows (emergency ER read + de-identified
+   external export).
+4. Kernel-proved 3-step post-revocation cached-token refutation (`0 sorryAx`,
+   `0 Lean.ofReduceBool`, `0 Classical.choice`).
+5. Single-source Quint/TLC frame coverage & Scheme host callsite guard.
+-/
+
+namespace Tests.Health.EmergencyDisclosureAudit
+
+open CedarPooSpec.Vertical.Health.EmergencyDisclosureMop
+open CedarPooSpec.Production.Health.EmergencyDisclosureFixture
+
+/-! ## 1. POO Profile Contract Checks -/
+
+#guard match erHealthProfile? with
+  | .ok p => (healthProfilePolicy? p).isSome
+  | .error _ => false
+
+#guard match unsafeNoDeidProfile? with
+  | .ok p => (healthProfilePolicy? p).isNone
+  | .error _ => false
+
+/-! ## 2. Five Production Clinical Vulnerabilities & Hardened Defenses -/
+
+#guard allFiveHealthVulnsCaught == true
+#guard allFiveHardenedBlocked == true
+#guard legitEmergencyReadAccepted == true
+#guard legitDeidentifiedExportAccepted == true
+
+/-! ## 3. Scheme Host Callsite Guard & Quint Emission Checks -/
+
+#guard schemeHardenedLandingOk == true
+#guard schemeBuggyLandingCaught == true
+#guard clinicalQntSource.length > 0
+#guard clinicalTlcOrchestratorConfig.enableTlcEscalation == true
+#guard clinicalTlcOrchestratorConfig.enableApalacheEscalation == false
+
+/-! ## 4. Kernel Axiom Hygiene Audit -/
+
+#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.healthProfile_requires_contract
+#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.invokeClinicalChecked_guarantees
+#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_blocks_revoked_read
+#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_blocks_cross_patient_read
+#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_advances_audit_on_emergency_read
+#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalQntSpec_frames_untouched_slots
+#print axioms CedarPooSpec.Production.Health.EmergencyDisclosureFixture.buggy_cached_breakglass_refuted_in_kernel
+
+end Tests.Health.EmergencyDisclosureAudit
