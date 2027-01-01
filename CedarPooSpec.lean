@@ -96,5 +96,6 @@ import CedarPooSpec.Vertical.FinancialServices.PaymentSigning
 import CedarPooSpec.Vertical.FinancialServices.PaymentContainment
 import CedarPooSpec.Vertical.FinancialServices.PaymentHost
 import CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance
+import CedarPooSpec.Vertical.FinancialServices.ClearingReconfigMop
 
 import CedarPooSpec.Scenarios

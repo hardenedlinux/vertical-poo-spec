@@ -66,6 +66,19 @@ refutation (=refuteBusinessThreats=), Quint/TLC projection (=QntSpec= +
 =OrchestratorConfig=), and Scheme callsite-guard checks across five real
 treasury business-logic vulnerabilities.
 
+* Multi-currency clearing and live signer-epoch reconfiguration audit
+
+[[file:FinancialServices/ClearingReconfigFixture.lean][Production clearing and reconfiguration audit]] combines monad-free functional
+=LeanPoo.Object.MOP.Generic= multiple dispatch, strictly orthogonal
+=DeclarativeMetadata.Contract= verification, Track IX constructive
+reconfiguration/accounting laws (=JointQuorumLaw=, =MultiAssetConservationLaw=,
+=RoundingDirectionLaw=, =PolicyLatticeLaw=), top-level =LeanPoo.Challenge=
+anti-translator auditing, Quint/TLC projection, and Scheme callsite guards to
+catch five real cross-border clearing defects (split-brain old-epoch-only
+handover, fractional FX ceiling dust extraction, unbalanced cross-currency
+conservation leak, four-valued policy conflict fail-open, and retired-epoch
+replay).
+
 * Agentic AI commerce delegation audit
 
 [[file:AgenticAI/README.org][Production agentic AI commerce audit]] applies the same Scheme/CLOS MOP,
