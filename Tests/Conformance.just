@@ -10,13 +10,19 @@ check-agentic-ai-commerce-projection:
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check agentic-ai-commerce-projection
 
 check-personnel-governance:
-    lake build Examples.Manifests Tests.Enterprise.Personnel.SourceCustody
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean source-custody-validated > .lake/build/source-custody-validated-manifest.json
+    lake build caseManifestsNative Tests.Enterprise.Personnel.SourceCustody
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/caseManifestsNative source-custody-validated > .lake/build/source-custody-validated-manifest.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-validated-receipts < .lake/build/source-custody-validated-manifest.json > .lake/build/source-custody-validated-receipts.json
     jq -e -f Tests/Conformance/personnel-governance-receipts.jq .lake/build/source-custody-validated-receipts.json > /dev/null
 
-check-tests: build-productions check-storage-effect-v1 check-protected-storage-v1 check-storage-profiles-v1 check-google-table-batch-v1
+check-tests: build-productions
     lake build Tests
+    @lake --no-build env sh -eu -c '\
+      (lean --run Productions/Data/StorageEffectFixtureMain.lean | diff -u Tests/Conformance/storage-effect-v1.json -) & p1=$!; \
+      (lean --run Productions/Data/ProtectedStorageFixtureMain.lean | diff -u Tests/Conformance/protected-storage-v1.json -) & p2=$!; \
+      (lean --run Productions/Data/StorageProfileMatrixMain.lean | diff -u Tests/Conformance/storage-profiles-v1.json -) & p3=$!; \
+      (lean --run Productions/Pseudonymization/TableBatchFixtureMain.lean | diff -u Tests/Conformance/google-table-batch-v1.json -) & p4=$!; \
+      rc=0; for p in $p1 $p2 $p3 $p4; do wait "$p" || rc=1; done; exit "$rc"'
 
 check-storage-effect-v1:
     lake --no-build env lean --run Productions/Data/StorageEffectFixtureMain.lean | diff -u Tests/Conformance/storage-effect-v1.json -
@@ -168,9 +174,9 @@ check-native-catalog: build-examples
 
 # Complete catalog replay; preserve all pre-migration wire artifacts exactly.
 check-functional-catalog: check-native-catalog
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean all
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/caseManifestsNative all
     sha256sum -c Tests/Conformance/functional-manifests.sha256
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog > .lake/build/functional-catalog.json
+    cp .lake/build/functional-catalog-native.json .lake/build/functional-catalog.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-catalog < .lake/build/functional-catalog.json > .lake/build/functional-catalog-receipts.json
     jq -e 'length == 51 and (."claim-settlement-handoff".scenarios | length) == 14 and ([."claim-settlement-handoff".scenarios[] | select(.admitted) | .name] == ["ready"])' .lake/build/functional-catalog-receipts.json > /dev/null
     cargo test --locked -p vertical-poo-bridge --lib emitted_catalog_rejects_cross_artifact_tampering -- --ignored
@@ -183,7 +189,7 @@ check-functional-consumers:
     status=0; rg -n 'PolicyJson\.authorizationCase\b|CompoundAuthorization\.authorize(All|Layers)\b' VerticalPooSpec --glob '*.lean' --glob '!Compilation.lean' --glob '!CompilationJson.lean' || status=$?; test "$status" -eq 1
 
 check-claim-settlement-replay: build-examples
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog claim-settlement-claims claim-settlement-banking claim-settlement-handoff > .lake/build/claim-settlement-catalog.json
+    timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/caseManifestsNative catalog claim-settlement-claims claim-settlement-banking claim-settlement-handoff > .lake/build/claim-settlement-catalog.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-catalog < .lake/build/claim-settlement-catalog.json > .lake/build/claim-settlement-receipts.json
     jq -e 'length == 3 and (."claim-settlement-handoff".scenarios | length) == 14 and ([."claim-settlement-handoff".scenarios[] | select(.admitted) | .name] == ["ready"])' .lake/build/claim-settlement-receipts.json > /dev/null
 

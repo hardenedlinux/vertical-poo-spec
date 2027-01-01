@@ -28,7 +28,7 @@ build:
     lake build VerticalPooSpec
 
 build-examples: build
-    lake build Examples
+    lake build Examples caseManifestsNative
 
 build-productions: check-lean-layers build
     lake build Productions

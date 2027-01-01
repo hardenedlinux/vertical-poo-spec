@@ -7,15 +7,13 @@ import os
 from pathlib import Path
 import subprocess
 
+from .lean_env import lean_run_command
+
 
 BUILD = Path(".lake/build")
 RUST = [
     "cargo", "run", "--locked", "--quiet", "-p", "vertical-poo-bridge",
     "--manifest-path", "Cargo.toml",
-]
-LEAN = [
-    "timeout", "--signal=TERM", "--kill-after=3s", "120s",
-    "lake", "--no-build", "env", "lean", "-M", "2048", "-T", "10000000", "--run",
 ]
 
 # Source, output stem, jq assertion, and manifest fields replayed by Cedar.
@@ -103,8 +101,9 @@ def run(name: str, repository: Path) -> None:
     source, stem, assertion, fields = CHECKS[name]
     output = repository / BUILD / f"{stem}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
+    lean_cmd, lean_env = lean_run_command(repository, source)
     with output.open("wb") as stream:
-        subprocess.run([*LEAN, source], cwd=repository, stdout=stream, check=True)
+        subprocess.run(lean_cmd, cwd=repository, env=lean_env, stdout=stream, check=True)
     if assertion:
         subprocess.run(
             ["jq", "-e", "-f", f"Tests/Conformance/{assertion}.jq", str(output)],

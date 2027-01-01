@@ -1,7 +1,11 @@
 """Named Lean exports used by the conformance recipes."""
 
+from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import subprocess
+
+from .lean_env import fresh_native_manifests_binary, lean_run_command
 
 
 BUILD = Path(".lake/build")
@@ -69,21 +73,50 @@ PREPARE: dict[str, list[tuple[Path, str, Path | None]]] = {
 }
 
 
-def prepare(name: str, repository: Path) -> None:
-    repository = repository.resolve()
-    for path, selector, output in PREPARE[name]:
+def _run_entry(
+    repository: Path,
+    native_manifests: Path | None,
+    entry: tuple[Path, str, Path | None],
+) -> Path | None:
+    path, selector, output = entry
+    if path == MANIFEST and native_manifests is not None:
         command = [
             "timeout", "--signal=TERM", "--kill-after=3s", "120s",
-            "lake", "--no-build", "env", "lean", "-M", "2048", "-T", "10000000",
-            "--run", str(path),
+            str(native_manifests),
         ]
         if selector:
             command.append(selector)
-        if output is None:
-            subprocess.run(command, cwd=repository, check=True)
-        else:
-            target = repository / output
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("wb") as stream:
-                subprocess.run(command, cwd=repository, stdout=stream, check=True)
-            print(f"prepared {output}")
+        env = None
+    else:
+        args = (selector,) if selector else ()
+        command, env = lean_run_command(repository, path, *args)
+    if output is None:
+        subprocess.run(command, cwd=repository, env=env, check=True)
+        return None
+    target = repository / output
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("wb") as stream:
+        subprocess.run(command, cwd=repository, env=env, stdout=stream, check=True)
+    return output
+
+
+def prepare(name: str, repository: Path) -> None:
+    repository = repository.resolve()
+    entries = PREPARE[name]
+    native_manifests = fresh_native_manifests_binary(repository)
+    sequential = [e for e in entries if e[2] is None]
+    parallel = [e for e in entries if e[2] is not None]
+    for entry in sequential:
+        _run_entry(repository, native_manifests, entry)
+    if len(parallel) <= 1:
+        for entry in parallel:
+            out = _run_entry(repository, native_manifests, entry)
+            if out is not None:
+                print(f"prepared {out}")
+        return
+    workers = min(len(parallel), max(2, min(8, os.cpu_count() or 2)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        outputs = list(pool.map(lambda e: _run_entry(repository, native_manifests, e), parallel))
+    for out in outputs:
+        if out is not None:
+            print(f"prepared {out}")

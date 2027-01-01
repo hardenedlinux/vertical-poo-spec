@@ -392,11 +392,26 @@ def healthAuditReportJson : Lean.Json :=
 
 /-! ## 8. Top-Level `LeanPoo.Challenge` Anti-Translator Audit Pipeline -/
 
+def safeBreakGlassNext (s : BreakGlassAbstractState) :
+    List (BreakGlassAbstractAction × BreakGlassAbstractState) :=
+  ([.grantBreakGlass, .revokeBreakGlass, .safeGuardedRead] : List BreakGlassAbstractAction).filterMap fun a =>
+    (buggyBreakGlassStep s a).map fun s' => (a, s')
+
+def safeBreakGlassSys : BackwardSystem BreakGlassAbstractState BreakGlassAbstractAction where
+  isInit s := !s.granted && !s.revoked && !s.cachedTokenValid && !s.readAfterRevoke
+  stepRel s a s' := (a, s') ∈ safeBreakGlassNext s
+  predecessors := forwardPredecessors allBreakGlassStates safeBreakGlassNext
+  pred_sound := forwardPredecessors_sound allBreakGlassStates safeBreakGlassNext
+
 def healthChallengeTarget : LeanPoo.Challenge.Target :=
   { name := "production-health-emergency-disclosure"
     positiveWitnesses :=
       [ ("emergency-er-read-accepted", legitEmergencyReadAccepted),
         ("deidentified-external-export-accepted", legitDeidentifiedExportAccepted) ]
+    backwardProbes :=
+      [ LeanPoo.Challenge.BackwardProbe.ofBusinessSpec
+          "hardened-break-glass-revocation" breakGlassBusinessSpec safeBreakGlassSys allBreakGlassStates
+          (fun tr => Lean.Json.mkObj [("steps", Lean.toJson tr.length)]) ]
     mutants :=
       [ { name := "unjustified-break-glass-grant"
           mandatory := true
@@ -418,6 +433,12 @@ def healthChallengeTarget : LeanPoo.Challenge.Target :=
           mandatory := true
           killed := isLogicFailure buggyUnloggedAuditDispatcher? unloggedAuditDisclosureCall &&
                     isHardenedBlocked unloggedAuditDisclosureCall } ]
+    relationalProbes :=
+      [ ("cross-patient-phi-noninterference", none) ]
+    differentialProbes :=
+      [ ("hardened-health-mop-vs-contract",
+          if legitEmergencyReadAccepted && legitDeidentifiedExportAccepted then none
+          else some (Lean.Json.mkObj [("mismatch", .str "hardened-health-legit-rejected")])) ]
     quintSpec? := some clinicalQntSpec
     hostGuards :=
       [ { label := "scheme-health-disclosure-guard"

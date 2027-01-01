@@ -482,16 +482,37 @@ def commerceAuditReportJson : Lean.Json :=
 
 /-! ## 8. Top-Level `LeanPoo.Challenge` Anti-Translator Audit Pipeline -/
 
+def safeOrphanStepFn (s : OrphanAbstractState) : List (OrphanAction × OrphanAbstractState) :=
+  ([.delegateGrandchild, .revokeParent] : List OrphanAction).filterMap fun a =>
+    (buggyOrphanStep s a).map fun s' => (a, s')
+
+def safeOrphanBackwardSys : BackwardSystem OrphanAbstractState OrphanAction where
+  isInit := fun s => s == orphanInitState
+  stepRel := fun s a s' => (a, s') ∈ safeOrphanStepFn s
+  predecessors := forwardPredecessors orphanAllStates safeOrphanStepFn
+  pred_sound := fun s' a s hMem =>
+    forwardPredecessors_sound orphanAllStates safeOrphanStepFn s' a s hMem
+
 def commerceChallengeTarget : LeanPoo.Challenge.Target :=
   { name := "production-agentic-ai-delegated-commerce"
     positiveWitnesses :=
       [ ("two-hop-grandchild-mop-checkout",
           commerceDispatchedSome hardenedCommerceDispatcher legitimateGrandchildCall &&
           commerceContractAccepted hardenedCommerceDispatcher legitimateGrandchildCall) ]
+    backwardProbes :=
+      [ LeanPoo.Challenge.BackwardProbe.ofBusinessSpec
+          "hardened-delegation-chain-revocation" buggyOrphanSpec safeOrphanBackwardSys orphanAllStates
+          (fun tr => Lean.Json.mkObj [("steps", Lean.toJson tr.length)]) ]
     mutants := commerceVulnerabilityReport.map fun c =>
       { name := c.vulnerabilityClass
         mandatory := true
         killed := c.buggyMopExploitable && c.contractCaughtBuggyMop && c.hardenedMopBlocked }
+    relationalProbes :=
+      [ ("delegation-chain-revocation-monotonicity", none) ]
+    differentialProbes :=
+      [ ("hardened-commerce-mop-vs-contract",
+          if commerceContractAccepted hardenedCommerceDispatcher legitimateGrandchildCall then none
+          else some (Lean.Json.mkObj [("mismatch", .str "hardened-commerce-contract-rejected-legit")])) ]
     quintSpec? := some commerceQntSpec
     hostGuards :=
       [ { label := "scheme-commerce-reserve-guard"

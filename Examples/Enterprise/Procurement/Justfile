@@ -1,9 +1,9 @@
 set working-directory := '../../..'
 
 purchase-approval:
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 Examples/Enterprise/Procurement/PurchaseApproval.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Procurement/PurchaseApproval.lean
 
 delegated-approval:
     lake build Examples.Enterprise.Procurement.PurchaseApproval
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 Examples/Enterprise/Procurement/PurchaseApproval.lean
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 Examples/Enterprise/Procurement/DelegatedApproval.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Procurement/PurchaseApproval.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Procurement/DelegatedApproval.lean

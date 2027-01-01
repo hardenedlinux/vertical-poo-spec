@@ -29,6 +29,11 @@ function check(map:ProofMap){
  const checked=Bun.spawnSync(leanExec.cmd,{cwd:root.pathname,env:leanExec.env,stdin:Buffer.from(leanProofCheck(map))});
  return{code:checked.exitCode,signal:checked.signalCode,stdout:new TextDecoder().decode(checked.stdout),stderr:new TextDecoder().decode(checked.stderr)};
 }
+async function checkAsync(map:ProofMap){
+ const proc=Bun.spawn(leanExec.cmd,{cwd:root.pathname,env:leanExec.env,stdin:new Response(leanProofCheck(map)),stdout:'pipe',stderr:'pipe'});
+ const[code,stdout,stderr]=await Promise.all([proc.exited,new Response(proc.stdout).text(),new Response(proc.stderr).text()]);
+ return{code,signal:proc.signalCode,stdout,stderr};
+}
 const raw=()=>readFile(new URL(source,root),'utf8');
 test('SDK declarations, roles and proof-use references bind emitted receipts',async()=>{
  const started=performance.now(),map=await observe(await raw());expect(map.cards.length).toBeGreaterThan(0);
@@ -75,18 +80,22 @@ for(const[name,change,message]of negativeChecks)test('native Lean refuses '+name
 },30000);
 
 test('activity diagrams bind actual Lean API and Final field declarations without claiming trace extraction',async()=>{
- for(const name of ['gateway-profile-workflow','gateway-final-tasks']){
+ const receipts=await Promise.all(['gateway-profile-workflow','gateway-final-tasks'].map(async name=>{
   const entry='dev/d2/'+name+'.d2';await verifyFigure(root.pathname,entry);
   const receipt:{proofClaims:ProofMap}=JSON.parse(await readFile(new URL(receiptArtifact(entry),root),'utf8'));
   expect(receipt.proofClaims.cards.length).toBeGreaterThan(0);
-  if(name==='gateway-final-tasks'){
-   expect(receipt.proofClaims.record?.fields).toHaveLength(8);
-   const missing=check({...receipt.proofClaims,record:{symbol:receipt.proofClaims.record!.symbol,fields:receipt.proofClaims.record!.fields.slice(1)}});
-   expect(missing.code).not.toBe(0);expect(missing.stdout+missing.stderr).toContain('task fields are incomplete');
-   const substituted=check({...receipt.proofClaims,record:{symbol:receipt.proofClaims.record!.symbol,fields:receipt.proofClaims.record!.fields.map((field,index)=>index===0?'VerticalPooSpec.Gateway.PublicationReview.Final.approved':field)}});
-   expect(substituted.code).not.toBe(0);expect(substituted.stdout+substituted.stderr).toContain('task fields are incomplete');
-  }
-  const result=check(receipt.proofClaims);
-  expect(result).toMatchObject({code:0,stderr:''});expect(result.stdout).toContain('PROOF-FIGURES-LEAN-OK');
- }
+  return{name,claims:receipt.proofClaims};
+ }));
+ const wf=receipts[0]!.claims,ft=receipts[1]!.claims;
+ expect(ft.record?.fields).toHaveLength(8);
+ const[wfRes,ftRes,missing,substituted]=await Promise.all([
+  checkAsync(wf),
+  checkAsync(ft),
+  checkAsync({...ft,record:{symbol:ft.record!.symbol,fields:ft.record!.fields.slice(1)}}),
+  checkAsync({...ft,record:{symbol:ft.record!.symbol,fields:ft.record!.fields.map((field,index)=>index===0?'VerticalPooSpec.Gateway.PublicationReview.Final.approved':field)}}),
+ ]);
+ expect(missing.code).not.toBe(0);expect(missing.stdout+missing.stderr).toContain('task fields are incomplete');
+ expect(substituted.code).not.toBe(0);expect(substituted.stdout+substituted.stderr).toContain('task fields are incomplete');
+ expect(wfRes).toMatchObject({code:0,stderr:''});expect(wfRes.stdout).toContain('PROOF-FIGURES-LEAN-OK');
+ expect(ftRes).toMatchObject({code:0,stderr:''});expect(ftRes.stdout).toContain('PROOF-FIGURES-LEAN-OK');
 },30000);

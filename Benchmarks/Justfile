@@ -1,7 +1,7 @@
 check-policy-reuse: build
     lake build Examples.Governance.AttestedManifest Examples.Governance.AttestedDataAccess
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 Examples/Governance/AttestedDataAccess.lean
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 Benchmarks/PolicyReuse.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Governance/AttestedDataAccess.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Benchmarks/PolicyReuse.lean
 
 bench-policy-reuse: check-policy-reuse
     lake build policyReuseNative
@@ -110,11 +110,11 @@ bench-project-native-cold output:
     test -d .lake/build
     test ! -e "$output"
     mkdir -p "$output"
-    lake_executable="$(lake env lean --print-prefix)/bin/lake"
+    lake_executable="$(lake --no-build env lean --print-prefix)/bin/lake"
     {
         cat lean-toolchain
         "$lake_executable" --version
-        lake env lean --version
+        lake --no-build env lean --version
     } > "$output/toolchain.txt"
     python3 -c 'from pathlib import Path; import hashlib,json,sys; p=Path(sys.argv[1]).resolve(); print(json.dumps({"lake_executable":str(p),"lake_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"declared_toolchain":Path("lean-toolchain").read_text().strip()}))' "$lake_executable" > "$output/toolchain.json"
     expected=$(sed 's/.*:v//' lean-toolchain)

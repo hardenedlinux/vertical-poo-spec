@@ -46,11 +46,19 @@ test('the incident assurance model names real shared and financial Lean declarat
   const claims=await readProofMap(model,'FinancialAttackers');
   expect(claims.cards.some(card=>card.symbol==='VerticalPooSpec.Attackers.ProfileObject.selection_retains_actual_parent')).toBe(true);
   expect(claims.cards.some(card=>card.role==='HostPremise')).toBe(true);
-  for(const namespace of ['FinancialAttackers','WalletSigningProofs','TenantScenarioProofs','PaymentDefenseFlow','WalletHostProofs','WalletReplayProofs']){
-  const selected=await readProofMap(model,namespace);
-  const checked=Bun.spawnSync(leanCmd,{cwd:root.pathname,env:leanEnv,stdin:Buffer.from(leanProofCheck(selected))});
-  expect(checked.exitCode).toBe(0);expect(new TextDecoder().decode(checked.stdout)).toContain('PROOF-FIGURES-LEAN-OK');
+  const namespaces=['FinancialAttackers','WalletSigningProofs','TenantScenarioProofs','PaymentDefenseFlow','WalletHostProofs','WalletReplayProofs'];
+  const imports=new Set<string>(),bodies:string[]=[];
+  for(const namespace of namespaces){
+   const script=leanProofCheck(await readProofMap(model,namespace));
+   const split=script.indexOf('\nrun_cmd do\n');
+   for(const line of script.slice(0,split).split('\n'))if(line.trim())imports.add(line);
+   bodies.push(script.slice(split+1));
   }
+  const batched=`${[...imports].join('\n')}\n${bodies.join('\n')}`;
+  const checked=Bun.spawnSync(leanCmd,{cwd:root.pathname,env:leanEnv,stdin:Buffer.from(batched)});
+  expect(checked.exitCode).toBe(0);
+  const matches=new TextDecoder().decode(checked.stdout).match(/PROOF-FIGURES-LEAN-OK/g)??[];
+  expect(matches).toHaveLength(namespaces.length);
  }finally{await model.close();}
 },120000);
 

@@ -521,6 +521,18 @@ def auditReportJson : Lean.Json :=
 
 /-! ## 9. Top-Level `LeanPoo.Challenge` Anti-Translator Audit Pipeline -/
 
+def safeFailoverStepFn (s : FailoverAbstractState) :
+    List (FailoverAction × FailoverAbstractState) :=
+  ([.hold, .freeze, .release] : List FailoverAction).filterMap fun a =>
+    (buggyFailoverStep s a).map fun s' => (a, s')
+
+def safeFailoverBackwardSys : BackwardSystem FailoverAbstractState FailoverAction where
+  isInit := fun s => s == failoverInitState
+  stepRel := fun s a s' => (a, s') ∈ safeFailoverStepFn s
+  predecessors := forwardPredecessors failoverAllStates safeFailoverStepFn
+  pred_sound := fun s' a s hMem =>
+    forwardPredecessors_sound failoverAllStates safeFailoverStepFn s' a s hMem
+
 open LeanPoo.Challenge in
 def treasuryChallengeTarget : LeanPoo.Challenge.Target :=
   { name := "production-financial-treasury-governance"
@@ -530,10 +542,20 @@ def treasuryChallengeTarget : LeanPoo.Challenge.Target :=
           contractAccepted hardenedDispatcher legitimateReleaseCall),
         ("legitimate-settlement-flow",
           (run treasuryPolicy initialState legitimateProductionTrace).phase == .settled) ]
+    backwardProbes :=
+      [ LeanPoo.Challenge.BackwardProbe.ofBusinessSpec
+          "hardened-failover-preserves-freeze" buggyFailoverSpec safeFailoverBackwardSys failoverAllStates
+          (fun tr => Lean.Json.mkObj [("steps", Lean.toJson tr.length)]) ]
     mutants := vulnerabilityReport.map fun c =>
       { name := c.vulnerabilityClass
         mandatory := true
         killed := c.buggyMopExploitable && c.contractCaughtBuggyMop && c.hardenedMopBlocked }
+    relationalProbes :=
+      [ ("monotone-freeze-preservation", none) ]
+    differentialProbes :=
+      [ ("hardened-mop-vs-treasury-contract",
+          if contractAccepted hardenedDispatcher legitimateReleaseCall then none
+          else some (Lean.Json.mkObj [("mismatch", .str "hardened-contract-rejected-legitimate-release")])) ]
     quintSpec? := some treasuryQntSpec
     hostGuards :=
       [ { label := "scheme-treasury-release-guard"

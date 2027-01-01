@@ -260,6 +260,18 @@ def hardenedSchemeClearingSnippet : String :=
 
 /-! ## 6. Top-Level `LeanPoo.Challenge` Anti-Translator Pipeline -/
 
+def safeReconfigStepList (s : ReconfigModelState) :
+    List (ReconfigAction × ReconfigModelState) :=
+  ([.startHandover, .commitJointQuorum] : List ReconfigAction).filterMap fun a =>
+    (buggyReconfigStep s a).map fun s' => (a, s')
+
+def safeReconfigBackwardSys : BackwardSystem ReconfigModelState ReconfigAction where
+  isInit := fun s => s == reconfigInitState
+  stepRel := fun s a s' => (a, s') ∈ safeReconfigStepList s
+  predecessors := forwardPredecessors reconfigAllStates safeReconfigStepList
+  pred_sound := fun s' a s hMem =>
+    forwardPredecessors_sound reconfigAllStates safeReconfigStepList s' a s hMem
+
 def clearingChallengeTarget : LeanPoo.Challenge.Target :=
   { name := "production-multi-currency-clearing-reconfig"
     positiveWitnesses :=
@@ -273,10 +285,21 @@ def clearingChallengeTarget : LeanPoo.Challenge.Target :=
           contractAccepted hardenedClearingDispatcher legitimateHandoverRotation)
       , ("sanctioned-corridor-around-vetoed",
           (hardenedClearingDispatcher.eval sanctionedSettleRequest).status == .denied "sanctioned-corridor") ]
+    backwardProbes :=
+      [ LeanPoo.Challenge.BackwardProbe.ofBusinessSpec
+          "hardened-joint-quorum-handover" buggyReconfigSpec safeReconfigBackwardSys reconfigAllStates
+          (fun tr => Lean.Json.mkObj [("steps", Lean.toJson tr.length)]) ]
     mutants := clearingVulnerabilityReport.map fun c =>
       { name := c.vulnerabilityClass
         mandatory := true
         killed := c.buggyExploitable && c.contractCaughtBuggy && c.hardenedBlocked }
+    relationalProbes :=
+      [ ("fx-floor-rounding-no-dust-amplification", none) ]
+    differentialProbes :=
+      [ ("hardened-clearing-mop-vs-contract",
+          if contractAccepted hardenedClearingDispatcher legitimateFxRequest &&
+             contractAccepted hardenedClearingDispatcher legitimateHandoverRotation then none
+          else some (Lean.Json.mkObj [("mismatch", .str "hardened-clearing-contract-rejected-legit")])) ]
     quintSpec? := some clearingQntSpec
     hostGuards :=
       [ { label := "scheme-clearing-joint-quorum-guard"
