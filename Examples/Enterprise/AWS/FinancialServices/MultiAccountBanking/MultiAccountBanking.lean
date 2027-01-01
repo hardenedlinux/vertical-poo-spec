@@ -1,22 +1,22 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Platform.AWS.AgentCore.Gateway
-import CedarPooSpec.Vertical.FinancialServices.BankingToolOwner
-import CedarPooSpec.Vertical.FinancialServices.BankingToolProfile
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Platform.AWS.AgentCore.Gateway
+import VerticalPooSpec.Vertical.FinancialServices.BankingToolOwner
+import VerticalPooSpec.Vertical.FinancialServices.BankingToolProfile
 
 /-! Projection of the Gateway Cedar boundary in the AWS multi-account banking
 sample. LOB JWT authorization, M2M exchange, IAM, and data access remain outside
 this model. The owner-composed policy is an equivalent rewrite over the eighteen
 named actions below, not a claim about the sample's deployed policy structure. -/
 
-namespace CedarPooSpec.MultiAccountBankingExample
+namespace VerticalPooSpec.MultiAccountBankingExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Platform.AWS.AgentCore
-open CedarPooSpec.Vertical.FinancialServices
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Platform.AWS.AgentCore
+open VerticalPooSpec.Vertical.FinancialServices
 
 def banker : EntityUID := user "relationship-manager"
 def colleague : EntityUID := user "colleague"
-def gateway : EntityUID := CedarPooSpec.Platform.AWS.AgentCore.gateway "lobfederation-gateway"
+def gateway : EntityUID := VerticalPooSpec.Platform.AWS.AgentCore.gateway "lobfederation-gateway"
 def customer : EntityUID := ⟨actionType, "retail-banking___get_customer"⟩
 def accounts : EntityUID := ⟨actionType, "retail-banking___get_accounts"⟩
 def balance : EntityUID := ⟨actionType, "retail-banking___get_balance"⟩
@@ -47,7 +47,7 @@ def namedActions : List EntityUID :=
   retailTools ++ transactionTools ++ lendingTools ++ protocolActions
 
 def actionEntry : ActionSchemaEntry :=
-  CedarPooSpec.Platform.AWS.AgentCore.actionEntry Map.empty
+  VerticalPooSpec.Platform.AWS.AgentCore.actionEntry Map.empty
 def schema : Schema :=
   ⟨Map.make [
     (userType, .standard ⟨Set.empty, Map.empty, none⟩),
@@ -117,14 +117,14 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def decideAt
      (root : String) (req : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Option Decision := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Option Decision := do
   let response ← (programContext.response root req entities).toOption
   if response.erroringPolicies.isEmpty then some response.decision else none
 
@@ -178,7 +178,7 @@ theorem pausedRevisionTouchesOnlyTransaction :
 theorem allRootsValidated :
     ["Gateway", "SampleBroad", "Protocol", "Retail", "Transaction", "Lending",
       "OwnerCombined", "TransferPaused", "TransferResumed"].all (fun root =>
-        (CedarPooSpec.MultiAccountBankingExample.program.publish root).isOk) = true := by
+        (VerticalPooSpec.MultiAccountBankingExample.program.publish root).isOk) = true := by
   native_decide
 
-end CedarPooSpec.MultiAccountBankingExample
+end VerticalPooSpec.MultiAccountBankingExample

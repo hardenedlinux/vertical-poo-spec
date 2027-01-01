@@ -106,7 +106,7 @@ that the denied joint-result send does not invoke =publish=.
 #+begin_src lean
 import Examples.Enterprise.Agent.Department.Simulation
 
-open CedarPooSpec.DepartmentSynthesisExample.Simulation
+open VerticalPooSpec.DepartmentSynthesisExample.Simulation
 
 def demo := run syntheticPort "DepartmentGoverned" "Joint"
   [.readSales, .readFinance, .sendReport]

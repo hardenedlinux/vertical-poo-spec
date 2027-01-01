@@ -9,7 +9,7 @@ wallet Scenario. No live signer, incident infrastructure or recovery service is
 implemented. The report does not authenticate Binance's disclosure.
 
 The former =PaymentSigning.Current= record leaves interpretation functions to
-the Host. [[file:../../../../CedarPooSpec/Vertical/FinancialServices/PaymentHost.lean][PaymentHost]] narrows how independently installed interpretations can be
+the Host. [[file:../../../../VerticalPooSpec/Vertical/FinancialServices/PaymentHost.lean][PaymentHost]] narrows how independently installed interpretations can be
 used: it composes the existing RegistrarAuthority, FactAuthority, signing,
 containment, Zero Trust refinement and Lean POO declarative Contract. A request
 cannot supply a decoder, source reader, registrar or acknowledgment verifier.

@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Delegation.AgentDelegation
-import CedarPooSpec.Authorization.Delta.Compound
+import VerticalPooSpec.Authorization.Delta.Compound
 
 /-!
 The same POO delegation policy is evaluated once per hop. A path with one,
 two, or three hops has three, four, or five authorization layers respectively.
 -/
 
-namespace CedarPooSpec.AgentChainExample
+namespace VerticalPooSpec.AgentChainExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.AgentDelegationExample
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.AgentDelegationExample
 
 def routingBot : EntityUID := ⟨agentType, "routing-bot"⟩
 def complianceBot : EntityUID := ⟨agentType, "compliance-bot"⟩
@@ -61,9 +61,9 @@ def chainModelResult : Except LeanPoo.C4.Error Model := do
 def chainModel : Model := chainModelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def chainProgram : CedarPooSpec.Functional.Program chainModel CedarPooSpec.AgentDelegationExample.schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
-    chainModel CedarPooSpec.AgentDelegationExample.schema ((chainModel.modules.map (·.name)).filter (· != "ChainConflicted")) (by native_decide)
+protected def chainProgram : VerticalPooSpec.Functional.Program chainModel VerticalPooSpec.AgentDelegationExample.schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
+    chainModel VerticalPooSpec.AgentDelegationExample.schema ((chainModel.modules.map (·.name)).filter (· != "ChainConflicted")) (by native_decide)
 
 def requestHop (source target : EntityUID) (depth : Int64) : Request :=
   let requested := if target == dataBot then "delete_records" else "delegate"
@@ -91,13 +91,13 @@ def checks (delegationRoot originRoot : String) (path : List EntityUID)
 def authorizeChain
      (delegationRoot originRoot : String) (path : List EntityUID)
     (origin : EntityUID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentChainExample.chainModel CedarPooSpec.AgentDelegationExample.schema :=
-      CedarPooSpec.AgentChainExample.chainProgram) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentChainExample.chainModel VerticalPooSpec.AgentDelegationExample.schema :=
+      VerticalPooSpec.AgentChainExample.chainProgram) : Bool :=
   if !validPath path then false else
     match programContext.authorizeLayers
         (checks delegationRoot originRoot path origin) chainEntities with
     | .error _ => false
-    | .ok receipts => CedarPooSpec.Authorization.Compound.layersAllowed receipts
+    | .ok receipts => VerticalPooSpec.Authorization.Compound.layersAllowed receipts
 
 def shortPath : List EntityUID := [orchestrator, dataBot]
 def routedPath : List EntityUID := [orchestrator, routingBot, dataBot]
@@ -126,15 +126,15 @@ def cases : List (String × String × String × List EntityUID × EntityUID × B
   ("five-layers-cyclic-path", "ChainGoverned", "ChainGoverned", cyclicPath, admin, false)]
 
 def casesExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentChainExample.chainModel CedarPooSpec.AgentDelegationExample.schema :=
-      CedarPooSpec.AgentChainExample.chainProgram) : Bool := cases.all fun (_, delegationRoot, originRoot, path,
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentChainExample.chainModel VerticalPooSpec.AgentDelegationExample.schema :=
+      VerticalPooSpec.AgentChainExample.chainProgram) : Bool := cases.all fun (_, delegationRoot, originRoot, path,
     origin, expected) =>
   (authorizeChain (programContext := programContext)) delegationRoot originRoot path origin == expected
 theorem casesExactFully : casesExact = true := by native_decide
 
 def allValidCasesErrorFree
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentChainExample.chainModel CedarPooSpec.AgentDelegationExample.schema :=
-      CedarPooSpec.AgentChainExample.chainProgram) : Bool := cases.all fun (_, delegationRoot, originRoot,
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentChainExample.chainModel VerticalPooSpec.AgentDelegationExample.schema :=
+      VerticalPooSpec.AgentChainExample.chainProgram) : Bool := cases.all fun (_, delegationRoot, originRoot,
     path, origin, _) =>
   if !validPath path then true else
     match programContext.authorizeLayers
@@ -163,8 +163,8 @@ def governedPolicyIds : Bool :=
 theorem governedPolicyIdsFully : governedPolicyIds = true := by native_decide
 
 def rootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentChainExample.chainModel CedarPooSpec.AgentDelegationExample.schema :=
-      CedarPooSpec.AgentChainExample.chainProgram) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentChainExample.chainModel VerticalPooSpec.AgentDelegationExample.schema :=
+      VerticalPooSpec.AgentChainExample.chainProgram) : Bool :=
   ["ToolHardened", "DelegationBounded", "ChainDelegation",
     "OriginBounded", "ChainOrigin", "ChainGoverned", "ChainGovernedRevoked",
     "ChainGovernedRestored"].all fun root =>
@@ -209,11 +209,11 @@ def compoundDeltaCases : Bool :=
   let old := checks "ChainDelegation" "OriginBounded" reviewedPath admin
   let governed := checks "ChainGoverned" "ChainGoverned" reviewedPath admin
   let revoked := checks "ChainGovernedRevoked" "ChainGovernedRevoked" reviewedPath admin
-  let admitted := CedarPooSpec.Authorization.Delta.compareCompoundSnapshots schema
+  let admitted := VerticalPooSpec.Authorization.Delta.compareCompoundSnapshots schema
     chainModel old governed chainEntities chainEntities
-  let masked := CedarPooSpec.Authorization.Delta.compareCompoundSnapshots schema
+  let masked := VerticalPooSpec.Authorization.Delta.compareCompoundSnapshots schema
     chainModel old revoked chainEntities chainEntities
-  let frozen := CedarPooSpec.Authorization.Delta.compareCompoundSnapshots schema
+  let frozen := VerticalPooSpec.Authorization.Delta.compareCompoundSnapshots schema
     chainModel governed revoked chainEntities chainEntities
   match admitted, masked, frozen with
   | .ok a, .ok m, .ok f =>
@@ -227,7 +227,7 @@ theorem compoundDeltaCasesExact : compoundDeltaCases = true := by native_decide
 
 /-- A policy delta cannot silently add or remove a required hop. -/
 def changedCompoundRejected : Bool :=
-  match CedarPooSpec.Authorization.Delta.compareCompoundSnapshots schema chainModel
+  match VerticalPooSpec.Authorization.Delta.compareCompoundSnapshots schema chainModel
       (checks "ChainGoverned" "ChainGoverned" shortPath admin)
       (checks "ChainGoverned" "ChainGoverned" routedPath admin)
       chainEntities chainEntities with
@@ -236,4 +236,4 @@ def changedCompoundRejected : Bool :=
 
 theorem changedCompoundRejectedFully : changedCompoundRejected = true := by native_decide
 
-end CedarPooSpec.AgentChainExample
+end VerticalPooSpec.AgentChainExample

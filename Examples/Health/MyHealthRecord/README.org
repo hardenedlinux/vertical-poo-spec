@@ -27,9 +27,9 @@ FHIR documents or reinterpret the standard.
 
 * Composition and reusable objects
 
-[[file:../../../CedarPooSpec/Vertical/Health/FHIR/README.org][Vertical.Health.FHIR]] owns the reusable =ResourceRead=,
+[[file:../../../VerticalPooSpec/Vertical/Health/FHIR/README.org][Vertical.Health.FHIR]] owns the reusable =ResourceRead=,
 =PatientBoundary=, =ConsumerSession=, and =RevocableUse= objects.
-[[file:../../../CedarPooSpec/Vertical/Health/DisclosureChannel.lean][DisclosureChannel]] owns a reusable disclosure slot. The
+[[file:../../../VerticalPooSpec/Vertical/Health/DisclosureChannel.lean][DisclosureChannel]] owns a reusable disclosure slot. The
 [[file:ConsumerPlatform.lean][scenario]] instantiates these objects and
 adds application-specific summary, delegation, review, incident, and purge
 policies. This keeps national product choices in the example while allowing

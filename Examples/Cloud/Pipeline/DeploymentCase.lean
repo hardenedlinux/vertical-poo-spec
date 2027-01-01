@@ -1,14 +1,14 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Cloud.Pipeline.GoogleThreatCase
-import CedarPooSpec.Cloud.Pipeline.DeploymentBoundary
+import VerticalPooSpec.Cloud.Pipeline.DeploymentBoundary
 
 /-! Synthetic Google-style artifact deployment. The first decision qualifies
 the build; the second admits the exact digest at the deployment boundary. -/
 
-namespace CedarPooSpec.Cloud.Pipeline.DeploymentCase
+namespace VerticalPooSpec.Cloud.Pipeline.DeploymentCase
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Cloud.Pipeline CedarPooSpec.Governance
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Cloud.Pipeline VerticalPooSpec.Governance
 
 def attestationType : EntityType := ⟨"Attestation", []⟩
 def releaseReceiptType : EntityType := ⟨"ReleaseReceipt", []⟩
@@ -103,8 +103,8 @@ def modelResult : Except LeanPoo.Object.CombineError Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Exact checked policy snapshots; actual requests/entities remain per-call. -/
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema
     (model.modules.map (·.name)) (by native_decide)
 
 inductive Root where
@@ -120,8 +120,8 @@ def Root.name : Root → String
 
 def publish
      (root : Root)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.DeploymentCase.model CedarPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.DeploymentCase.program) :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.DeploymentCase.model VerticalPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.DeploymentCase.program) :=
   programContext.publish root.name
 
 structure Choice where
@@ -153,31 +153,31 @@ def deployRequest (choice : Choice) : Request :=
 
 def allowed
      (root : String) (request : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.DeploymentCase.model CedarPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.DeploymentCase.model VerticalPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
   match programContext.authorize root [request] entities with
   | .error _ => false
   | .ok receipt => receipt.allowed
 
 def promotionAllowed
      (choice : Choice)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.DeploymentCase.model CedarPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.DeploymentCase.model VerticalPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
   (allowed (programContext := programContext)) choice.root
     (GoogleThreatCase.request GoogleThreatCase.candidate choice.pipeline)
 
 def deploymentAllowed
      (choice : Choice)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.DeploymentCase.model CedarPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.DeploymentCase.model VerticalPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
   (allowed (programContext := programContext)) choice.root (deployRequest choice)
 
 /-- Both decisions must hold for the sample release; the Host still owns
     atomic redemption and actual deployment enforcement. -/
 def admitted
      (choice : Choice)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.DeploymentCase.model CedarPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.DeploymentCase.model VerticalPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.DeploymentCase.program) : Bool :=
   match programContext.authorize choice.root
       [GoogleThreatCase.request GoogleThreatCase.candidate choice.pipeline,
        deployRequest choice] entities with
@@ -216,4 +216,4 @@ def choices : List Choice := [
     pipeline := { incidentActive := true },
     expectedPromotion := true, expectedDeployment := true }]
 
-end CedarPooSpec.Cloud.Pipeline.DeploymentCase
+end VerticalPooSpec.Cloud.Pipeline.DeploymentCase

@@ -1,27 +1,27 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Platform.AWS.AgentCore.Gateway
-import CedarPooSpec.Data.Lakehouse.LocationBoundary
-import CedarPooSpec.Data.Lakehouse.LocationProfile
-import CedarPooSpec.Vertical.FinancialServices.ClaimSummaryVeto
-import CedarPooSpec.Revision
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Platform.AWS.AgentCore.Gateway
+import VerticalPooSpec.Data.Lakehouse.LocationBoundary
+import VerticalPooSpec.Data.Lakehouse.LocationProfile
+import VerticalPooSpec.Vertical.FinancialServices.ClaimSummaryVeto
+import VerticalPooSpec.Revision
 
 /-! A Cedar projection of the AWS AgentCore lakehouse Policy + Interceptor
 example. The interceptor, token exchange, and Lake Formation checks remain
 external authorities. The source gives the role, EU, and restricted-region
 forbids; the final unresolved-geography veto is a locally proposed hardening. -/
 
-namespace CedarPooSpec.LakehouseGatewayExample
+namespace VerticalPooSpec.LakehouseGatewayExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Platform.AWS.AgentCore
-open CedarPooSpec.Data.Lakehouse
-open CedarPooSpec.Vertical.FinancialServices
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Platform.AWS.AgentCore
+open VerticalPooSpec.Data.Lakehouse
+open VerticalPooSpec.Vertical.FinancialServices
 
 def policyholderUS : EntityUID := user "policyholder001"
 def policyholderEU : EntityUID := user "policyholder002"
 def adjusterUS : EntityUID := user "adjuster001"
 def adjusterEU : EntityUID := user "adjuster002"
-def gateway : EntityUID := CedarPooSpec.Platform.AWS.AgentCore.gateway "lakehouse-gateway"
+def gateway : EntityUID := VerticalPooSpec.Platform.AWS.AgentCore.gateway "lakehouse-gateway"
 def queryClaims : EntityUID :=
   action "lakehouse-mcp-target___query_claims"
 def claimDetails : EntityUID :=
@@ -38,7 +38,7 @@ def tools : List EntityUID :=
 
 def inputType : RecordType := Map.make [("geography", .optional .string)]
 def actionEntry : ActionSchemaEntry :=
-  CedarPooSpec.Platform.AWS.AgentCore.actionEntry
+  VerticalPooSpec.Platform.AWS.AgentCore.actionEntry
     (Map.make [("input", .required (.record inputType))])
 def schema : Schema :=
   ⟨Map.make [
@@ -129,8 +129,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def sourceCases : List (String × EntityUID × EntityUID × Option String × Decision) := [
@@ -143,8 +143,8 @@ def sourceCases : List (String × EntityUID × EntityUID × Option String × Dec
 
 def decideAt
      (root : String) (req : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.LakehouseGatewayExample.model CedarPooSpec.LakehouseGatewayExample.schema :=
-      CedarPooSpec.LakehouseGatewayExample.program) : Option Decision := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.LakehouseGatewayExample.model VerticalPooSpec.LakehouseGatewayExample.schema :=
+      VerticalPooSpec.LakehouseGatewayExample.program) : Option Decision := do
   let response ← (programContext.response root req entities).toOption
   if response.erroringPolicies.isEmpty then some response.decision else none
 
@@ -182,7 +182,7 @@ theorem oneFreshPolicyBody :
 theorem allRootsValidated :
     ["GatewayBase", "Role", "EU", "Restricted", "SourceCombined",
       "FailClosed"].all (fun root =>
-        (CedarPooSpec.LakehouseGatewayExample.program.publish root).isOk) = true := by
+        (VerticalPooSpec.LakehouseGatewayExample.program.publish root).isOk) = true := by
   native_decide
 
-end CedarPooSpec.LakehouseGatewayExample
+end VerticalPooSpec.LakehouseGatewayExample

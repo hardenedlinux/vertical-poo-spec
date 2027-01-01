@@ -1,13 +1,13 @@
 import Examples.Enterprise.AWS.FinancialServices.ClaimSettlement
-import CedarPooSpec.Admission.Handoff
+import VerticalPooSpec.Admission.Handoff
 
 /-! A synthetic Host admission for the proposed insurance-to-bank handoff.
 Gateway decisions remain in ClaimSettlement; the Host must authenticate the
 grant and bind its claim digest to the actual data and payment effect. -/
 
-namespace CedarPooSpec.AWS.ClaimSettlementHandoff
+namespace VerticalPooSpec.AWS.ClaimSettlementHandoff
 
-open CedarPooSpec.Admission CedarPooSpec.AWS.ClaimSettlement
+open VerticalPooSpec.Admission VerticalPooSpec.AWS.ClaimSettlement
 
 structure Selection where
   caseId : String
@@ -52,4 +52,4 @@ def admitted (profile : Handoff.Object) (handoff : Handoff.Grant)
       gatewayPlanAllows selection.claimRoot selection.bankRoot selection.mode
         selection.actors selection.geography
 
-end CedarPooSpec.AWS.ClaimSettlementHandoff
+end VerticalPooSpec.AWS.ClaimSettlementHandoff

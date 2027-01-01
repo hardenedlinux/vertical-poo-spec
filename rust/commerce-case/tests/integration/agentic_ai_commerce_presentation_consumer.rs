@@ -1,5 +1,5 @@
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use cedar_poo_commerce::presentation::{
+use vertical_poo_commerce::presentation::{
     AP2_SOURCE_REVISION, CLOSED_CHECKOUT_VCT, CheckoutPresentation, CheckoutReceiptTrust,
     OPEN_CHECKOUT_VCT, PresentationLedger,
 };

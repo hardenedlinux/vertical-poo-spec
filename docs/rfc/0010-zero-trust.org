@@ -236,7 +236,7 @@ the evidence, rebase the parent or clear unresolved consumption.
 implementations. Their directories own models and public composition functions.
 
 #+begin_example
-CedarPooSpec/
+VerticalPooSpec/
   ZeroTrust.lean
   ZeroTrust/
     Model.lean          -- typed predicates, Framework, Observation
@@ -327,7 +327,7 @@ authoritative ordering point. It cannot recall already admitted bytes.
 
 * Gateway consumption of the frameworks
 
-=CedarPooSpec.Gateway.ZeroTrust= owns the former application-specific Host,
+=VerticalPooSpec.Gateway.ZeroTrust= owns the former application-specific Host,
 publication-indexed Proposal and FinalUse. Its =framework= and =specialize=
 functions interpret the generic requirements through existing POO publication,
 Cedar admission and consumption laws. =final_use_satisfies_framework= and
@@ -1850,7 +1850,7 @@ The public Rust =VerifiedReceiptIdentity.restore= returns the existing borrowed
 verified-realization type only after these checks. Restarted workers use it on
 the deserialized mapping; all 22 observations exercise the same path, including
 a serialized transport round trip and missing/substituted proposals. The plan
-format is =cedar-poo-settled-late-plan-v3=; only its predicates change, with no
+format is =vertical-poo-settled-late-plan-v3=; only its predicates change, with no
 extra fault rounds or relaxed acceptance controls. No storage format or extra
 mapping journal is introduced.
 

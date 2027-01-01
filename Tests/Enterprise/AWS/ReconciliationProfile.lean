@@ -1,8 +1,8 @@
 import Examples.Enterprise.AWS.FinancialServices.Reconciliation.Reconciliation
 
-namespace CedarPooSpec.AWS.ReconciliationProfileTest
+namespace VerticalPooSpec.AWS.ReconciliationProfileTest
 
-open Cedar.Spec CedarPooSpec.AWS.Reconciliation
+open Cedar.Spec VerticalPooSpec.AWS.Reconciliation
 
 theorem parentsStayIntactAndComputedPoliciesFollowFinalSettings :
     writeProfile.read .setting = some "85.0" ∧
@@ -22,4 +22,4 @@ theorem parentsStayIntactAndComputedPoliciesFollowFinalSettings :
         (correspondenceActions.filter (· != graphSend)) := by
   native_decide
 
-end CedarPooSpec.AWS.ReconciliationProfileTest
+end VerticalPooSpec.AWS.ReconciliationProfileTest

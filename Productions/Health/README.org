@@ -5,7 +5,7 @@
 
 This production suite models clinical emergency break-glass and external PHI
 disclosure governance in
-[[file:../../CedarPooSpec/Vertical/Health/EmergencyDisclosureMop.lean][EmergencyDisclosureMop.lean]]
+[[file:../../VerticalPooSpec/Vertical/Health/EmergencyDisclosureMop.lean][EmergencyDisclosureMop.lean]]
 and audits five real production healthcare business-logic vulnerabilities in
 [[file:EmergencyDisclosureFixture.lean][EmergencyDisclosureFixture.lean]]
 (verified by [[file:../../Tests/Health/EmergencyDisclosureAudit.lean][EmergencyDisclosureAudit.lean]]).

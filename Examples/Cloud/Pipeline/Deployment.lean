@@ -1,12 +1,12 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Cloud.Pipeline.GoogleThreatCase
 
 /-! Only complete pipeline roots can be selected for publication. Stage roots
 remain observable for regression cases but are not deployment choices. -/
 
-namespace CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.Deployment
+namespace VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.Deployment
 
-open CedarPooSpec.Cloud.Pipeline.GoogleThreatCase
+open VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase
 
 inductive Root where
   | releaseReady
@@ -21,8 +21,8 @@ def Root.name : Root → String
 
 def publish
      (root : Root)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.model CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.program) :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.model VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.program) :=
   programContext.publish root.name
 
-end CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.Deployment
+end VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.Deployment

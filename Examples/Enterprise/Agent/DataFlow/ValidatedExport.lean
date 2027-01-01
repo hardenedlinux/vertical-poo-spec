@@ -1,15 +1,15 @@
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 import Examples.Enterprise.Agent.DataFlow.AgentDataFlowExport
 
-namespace CedarPooSpec.AgentDataFlowValidatedExport
+namespace VerticalPooSpec.AgentDataFlowValidatedExport
 
-open CedarPooSpec.AgentDataFlowExample
-open CedarPooSpec.AgentDelegationExample
+open VerticalPooSpec.AgentDataFlowExample
+open VerticalPooSpec.AgentDelegationExample
 
 /-- Replay identical allow and deny requests through both construction roots. -/
 def dispatchComparisonRows
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Except String (List CedarPooSpec.Transport.Case) := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Except String (List VerticalPooSpec.Transport.Case) := do
   let requests := [
     ("allow", publishRequest publicDoc publicRepo admin reviewer true),
     ("deny", publishRequest internalDoc publicRepo admin reviewer true)]
@@ -20,11 +20,11 @@ def dispatchComparisonRows
   return rows.flatten
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let rows ← (CedarPooSpec.AgentDataFlowExport.wellFormedRows (owner := owner))
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let rows ← (VerticalPooSpec.AgentDataFlowExport.wellFormedRows (owner := owner))
   let comparisons ← (dispatchComparisonRows (owner := owner))
-  CedarPooSpec.SchemaJson.manifest
+  VerticalPooSpec.SchemaJson.manifest
     dataSchema (rows ++ comparisons)
 
-end CedarPooSpec.AgentDataFlowValidatedExport
+end VerticalPooSpec.AgentDataFlowValidatedExport

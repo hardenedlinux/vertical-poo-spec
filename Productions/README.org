@@ -3,7 +3,7 @@
 
 =Productions/= owns composed, versioned production profiles and their exports.
 Its complete local import closure must exclude =Examples/= and =Tests/=.
-=CedarPooSpec/= owns reusable semantic contracts; example scenarios and their
+=VerticalPooSpec/= owns reusable semantic contracts; example scenarios and their
 publication/replay entrypoints belong to =Examples/=. Tests consume these
 layers to check conformance.
 
@@ -86,6 +86,22 @@ replay).
 five multi-hop delegation vulnerabilities (parent-cap overflow, orphaned
 grandchild spend after parent revocation, checkout substitution, stale-revision
 TOCTOU, and expired leaf mandate bypass).
+
+* Zero-trust software supply-chain artifact provenance and release quorum audit
+
+[[file:SupplyChain/ArtifactProvenanceFixture.lean][Production supply-chain provenance audit]] combines monad-free
+=LeanPoo.Object.MOP.SimpleGeneric= (=SimplePolicy.all= C4 attestation gate),
+=MOP.Generic= artifact lifecycle dispatch, orthogonal
+=DeclarativeMetadata.Contract.conjoin= (=builderIdentityContract.conjoin
+sbomDigestContract=), Track IX =JointQuorumLaw= & =PolicyLatticeLaw=,
+=LeanPoo.Challenge.Synthesis= (=CheckedSystem=, =DiscriminationWitness=,
+=runSynthesisLoop=, =mechanical_translator_cannot_discriminate=),
+Monad-Transformer =LeanPoo.Quint.Scheduler= (=DispatchM= log-preserving
+early-exit escalation), single-source Quint/TLC projection, and Scheme host
+callsite guards to catch real CI/CD supply-chain vulnerabilities (unsigned
+digest substitution, revoked maintainer-key replay during epoch rotation,
+single-epoch handover split-brain, four-valued policy conflict fail-open, and
+emergency-freeze promotion bypass).
 
 * Healthcare clinical disclosure and emergency break-glass audit
 

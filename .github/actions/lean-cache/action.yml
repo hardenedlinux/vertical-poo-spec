@@ -7,7 +7,7 @@ runs:
       id: identity
       shell: bash
       env:
-        SOURCE_INPUTS: ${{ hashFiles('CedarPooSpec.lean', 'CedarPooSpec/**/*.lean', 'Examples.lean', 'Examples/**/*.lean', 'Productions.lean', 'Productions/**/*.lean', 'Tests.lean', 'Tests/**/*.lean', 'Benchmarks/**/*.lean') }}
+        SOURCE_INPUTS: ${{ hashFiles('VerticalPooSpec.lean', 'VerticalPooSpec/**/*.lean', 'Examples.lean', 'Examples/**/*.lean', 'Productions.lean', 'Productions/**/*.lean', 'Tests.lean', 'Tests/**/*.lean', 'Benchmarks/**/*.lean') }}
         BUILD_INPUTS: ${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '**/Justfile', 'Justfile', 'Tests/*.just', '.github/actions/lean-cache/action.yml') }}
       run: |
         set -euo pipefail

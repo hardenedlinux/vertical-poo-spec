@@ -50,7 +50,7 @@ root leaves the task incomplete; exposing B's full implementation completes
 the task but also reveals an owner-curated critical architecture combination.
 =SmallTeam= grants only B's interface after a scoped approval, completing the
 task without granting the full implementation. The assessment in
-[[file:../../../CedarPooSpec/Governance/Personnel/KnowledgeScope.lean][KnowledgeScope]]
+[[file:../../../VerticalPooSpec/Governance/Personnel/KnowledgeScope.lean][KnowledgeScope]]
 uses a synthetic fact catalog and a cumulative exposure ledger:
 
 | Access choice | Task covered | Critical combination exposed |
@@ -68,7 +68,7 @@ rejects the full implementation after A's source has been observed. This is
 an owner-curated knowledge boundary layered over Cedar's request decision.
 Production enforcement requires an atomic Host ledger at every real source
 view, not just a policy-set export.
-[[file:../../../CedarPooSpec/Governance/Personnel/Admission.lean][Admission]]
+[[file:../../../VerticalPooSpec/Governance/Personnel/Admission.lean][Admission]]
 checks both layers on one bound operation. The example also shows the honest
 core-member tradeoff: that person's broad project assignment permits both
 implementations, but the critical-combination boundary rejects the second

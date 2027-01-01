@@ -1,13 +1,13 @@
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 import Examples.Governance.AttestedDataAccessExport
 
-namespace CedarPooSpec.AttestedViewsValidatedExport
+namespace VerticalPooSpec.AttestedViewsValidatedExport
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AttestedDataAccessExample.model CedarPooSpec.AttestedDataAccessExample.schema :=
-      CedarPooSpec.AttestedDataAccessExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let rows ← (CedarPooSpec.AttestedDataAccessExport.rows (owner := owner))
-  CedarPooSpec.SchemaJson.manifest
-    CedarPooSpec.AttestedDataAccessExample.schema rows
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AttestedDataAccessExample.model VerticalPooSpec.AttestedDataAccessExample.schema :=
+      VerticalPooSpec.AttestedDataAccessExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let rows ← (VerticalPooSpec.AttestedDataAccessExport.rows (owner := owner))
+  VerticalPooSpec.SchemaJson.manifest
+    VerticalPooSpec.AttestedDataAccessExample.schema rows
 
-end CedarPooSpec.AttestedViewsValidatedExport
+end VerticalPooSpec.AttestedViewsValidatedExport

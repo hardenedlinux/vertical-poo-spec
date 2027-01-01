@@ -16,17 +16,17 @@ use crate::gateway::{
     AuditAuthority, Envelope, LogSnapshot, PreparedEffect, ProviderAuditTrust, Signed, Simulator,
     Witness, WitnessFrontier,
 };
-use cedar_poo_commerce::admission::{
+use vertical_poo_commerce::admission::{
     CommerceAdmissionHost, DelegatedAdmissionRequest, SignedDelegation,
 };
-use cedar_poo_commerce::projection::{
+use vertical_poo_commerce::projection::{
     LeanMandateClaims, LeanOfferClaims, mandate_claims, offer_claims,
 };
-use cedar_poo_commerce::signatures::{
+use vertical_poo_commerce::signatures::{
     MandateOfferTrust, MandatePayload, OfferPayload, PrincipalId, delegation_signing_bytes,
     sha256_hex,
 };
-use cedar_poo_core::{SchemaSourceJson, operation_identity::OperationId};
+use vertical_poo_core::{SchemaSourceJson, operation_identity::OperationId};
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey, signature::Signer};
 use serde_json::json;
 

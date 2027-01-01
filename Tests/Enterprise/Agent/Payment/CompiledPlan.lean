@@ -3,9 +3,9 @@ import Examples.Enterprise.Agent.Payment.AgentPayment
 /-! Regression checks for C4 slot composition across a three-owner payment
 hierarchy. The scenario itself belongs to `Examples`. -/
 
-namespace CedarPooSpec.AgentPaymentCompiledPlanTest
+namespace VerticalPooSpec.AgentPaymentCompiledPlanTest
 
-open CedarPooSpec.AgentPaymentExample
+open VerticalPooSpec.AgentPaymentExample
 
 theorem inheritedPermit :
     policySlot "PaymentGoverned" paymentBase.id = some (some paymentBase) := by
@@ -32,4 +32,4 @@ theorem restoredPublication :
       paymentModel.compile "PaymentGoverned") = true := by
   exact restoredPoliciesEqualGoverned
 
-end CedarPooSpec.AgentPaymentCompiledPlanTest
+end VerticalPooSpec.AgentPaymentCompiledPlanTest

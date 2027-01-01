@@ -7,9 +7,9 @@ serialize admission with ledger updates. The proof covers the declared finite
 proposal alphabet and starts from the stated initial ledger.
 -/
 
-namespace CedarPooSpec.BoundedSessionHostSafety
+namespace VerticalPooSpec.BoundedSessionHostSafety
 
-open CedarPooSpec.BoundedSessionExample
+open VerticalPooSpec.BoundedSessionExample
 
 /-- The finite set of operations admitted by this Host contract. -/
 inductive Operation where
@@ -17,11 +17,11 @@ inductive Operation where
   deriving DecidableEq, Repr
 
 def Operation.attempt : Operation → Attempt
-  | .readPublic => CedarPooSpec.BoundedSessionExample.readPublic
-  | .readSecret => CedarPooSpec.BoundedSessionExample.readSecret
-  | .sendExternal => CedarPooSpec.BoundedSessionExample.sendExternal
-  | .sendInternal => CedarPooSpec.BoundedSessionExample.sendInternal
-  | .sendOffTask => CedarPooSpec.BoundedSessionExample.sendExternal "off-task"
+  | .readPublic => VerticalPooSpec.BoundedSessionExample.readPublic
+  | .readSecret => VerticalPooSpec.BoundedSessionExample.readSecret
+  | .sendExternal => VerticalPooSpec.BoundedSessionExample.sendExternal
+  | .sendInternal => VerticalPooSpec.BoundedSessionExample.sendInternal
+  | .sendOffTask => VerticalPooSpec.BoundedSessionExample.sendExternal "off-task"
 
 /-- One authenticated receipt binds the submitted operation to the exact
     committed ledger, Cedar request, decision, and Host effect. The equalities
@@ -225,18 +225,18 @@ theorem verifiedClaimsEnclosed (claims : List ClaimedReceipt)
 private theorem safeExternalFromEnclosed (state : Session)
     (h : Enclosed state)
     (allowed : authorized "Integrated" state
-      CedarPooSpec.BoundedSessionExample.sendExternal = true) :
+      VerticalPooSpec.BoundedSessionExample.sendExternal = true) :
     state.sensitiveSeen = false ∧ state.usedExports = 0 := by
   rcases h with h | h | h | h <;> subst state
   · native_decide
   · have denied : authorized "Integrated" state1
-        CedarPooSpec.BoundedSessionExample.sendExternal = false := by native_decide
+        VerticalPooSpec.BoundedSessionExample.sendExternal = false := by native_decide
     simp [denied] at allowed
   · have denied : authorized "Integrated" state2
-        CedarPooSpec.BoundedSessionExample.sendExternal = false := by native_decide
+        VerticalPooSpec.BoundedSessionExample.sendExternal = false := by native_decide
     simp [denied] at allowed
   · have denied : authorized "Integrated" state3
-        CedarPooSpec.BoundedSessionExample.sendExternal = false := by native_decide
+        VerticalPooSpec.BoundedSessionExample.sendExternal = false := by native_decide
     simp [denied] at allowed
 
 theorem externalSendSafe {state : Session} (h : Reachable state)
@@ -245,13 +245,13 @@ theorem externalSendSafe {state : Session} (h : Reachable state)
     state.sensitiveSeen = false ∧ state.usedExports = 0 := by
   apply safeExternalFromEnclosed state (reachableEnclosed h)
   calc
-    authorized "Integrated" state CedarPooSpec.BoundedSessionExample.sendExternal =
+    authorized "Integrated" state VerticalPooSpec.BoundedSessionExample.sendExternal =
         receipt.allowed := by simpa [Operation.attempt] using receipt.decisionExact.symm
     _ = true := allowed
 
 theorem externalSendSafeAfterRun (operations : List Operation)
     (allowed : authorized "Integrated" (run {} operations)
-      CedarPooSpec.BoundedSessionExample.sendExternal = true) :
+      VerticalPooSpec.BoundedSessionExample.sendExternal = true) :
     (run {} operations).sensitiveSeen = false ∧
       (run {} operations).usedExports = 0 :=
   safeExternalFromEnclosed _ (reachableEnclosed (reachableRun operations)) allowed
@@ -260,7 +260,7 @@ theorem externalSendSafeAfterVerifiedClaims (claims : List ClaimedReceipt)
     {result : {after : Session // Reachable after}}
     (accepted : verifyClaims claims = some result)
     (allowed : authorized "Integrated" result.val
-      CedarPooSpec.BoundedSessionExample.sendExternal = true) :
+      VerticalPooSpec.BoundedSessionExample.sendExternal = true) :
     result.val.sensitiveSeen = false ∧ result.val.usedExports = 0 :=
   safeExternalFromEnclosed _ (verifiedClaimsEnclosed claims accepted) allowed
 
@@ -282,11 +282,11 @@ theorem alteredClaimsRejected :
     (verifyReceipt {} { (claimFor {} .readPublic) with
       before := { sensitiveSeen := true } }).isNone = true ∧
     (verifyReceipt {} { (claimFor {} .readPublic) with
-      observedRequest := request {} CedarPooSpec.BoundedSessionExample.sendExternal }).isNone = true ∧
+      observedRequest := request {} VerticalPooSpec.BoundedSessionExample.sendExternal }).isNone = true ∧
     (verifyReceipt {} { (claimFor {} .readPublic) with
       allowed := false }).isNone = true ∧
     (verifyReceipt {} { (claimFor {} .readPublic) with
       after := { sensitiveSeen := true } }).isNone = true := by
   native_decide
 
-end CedarPooSpec.BoundedSessionHostSafety
+end VerticalPooSpec.BoundedSessionHostSafety

@@ -4,7 +4,7 @@
 * Scope and ownership
 
 The migration covers consumer orchestration throughout =Examples/= and
-=CedarPooSpec/=, with =Productions/= included in the import and artifact gates.
+=VerticalPooSpec/=, with =Productions/= included in the import and artifact gates.
 It is not a financial-only slice. The immutable LeanPOO revision remains
 =c03da1ab399ac8ea57fdefd4b460e725541d88e6=; Cedar and Lean pins are unchanged.
 The library and Productions remain independent of Examples and Tests.
@@ -237,7 +237,7 @@ allocations, allocator overhead and temporary realloc internals are outside
 those counters.
 
 The existing Python testing package owns only process/artifact collection via
-=cedar_poo_py_test.resources=. It invokes the native binary with the OS time
+=vertical_poo_py_test.resources=. It invokes the native binary with the OS time
 utility, records its SHA-256, architecture, exit status and process peak RSS in
 bytes, and preserves child failure. RSS includes startup/shared mappings and is
 an observation, not a steady-state heap bound or cold-filesystem measurement.

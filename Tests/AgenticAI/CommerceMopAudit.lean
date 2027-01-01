@@ -1,4 +1,4 @@
-import CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
+import VerticalPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
 import Productions.AgenticAI.CommerceAuditFixture
 
 /-!
@@ -6,11 +6,11 @@ Kernel Verification & Axiom Audit for the Agentic AI Commerce Scheme-Style MOP,
 `LeanPoo.Business` Refutation, and Quint/TLC Vulnerability Audit Suite.
 -/
 
-namespace CedarPooSpec.Tests.AgenticAI.CommerceMopAudit
+namespace VerticalPooSpec.Tests.AgenticAI.CommerceMopAudit
 
 open LeanPoo.Business
-open CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
-open CedarPooSpec.Production.AgenticAI.CommerceAuditFixture
+open VerticalPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
+open VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
 
 #guard commerceProfileContractOk == true
 #guard commerceVulnerabilityReport.length == 5
@@ -51,4 +51,4 @@ open CedarPooSpec.Production.AgenticAI.CommerceAuditFixture
 #print axioms defense_stale_revision_blocked_in_kernel
 #print axioms legitimate_two_hop_purchase_succeeds
 
-end CedarPooSpec.Tests.AgenticAI.CommerceMopAudit
+end VerticalPooSpec.Tests.AgenticAI.CommerceMopAudit

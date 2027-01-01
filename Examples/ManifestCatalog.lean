@@ -1,4 +1,4 @@
-import CedarPooSpec.Transport.SourceCatalog
+import VerticalPooSpec.Transport.SourceCatalog
 import Examples.Enterprise.AWS.FinancialServices.ClaimSettlementExport
 import Examples.Governance.TicketSharingExport
 import Examples.Health.ClinicalBreakGlassExport
@@ -49,60 +49,60 @@ import Examples.Scenarios.TenantDevicePolicyEvolutionExport
 
 /-! Evaluate the same pure manifest definitions in one Lean process. -/
 
-namespace CedarPooSpec.Manifests
+namespace VerticalPooSpec.Manifests
 
 def entries : List (String × Transport.EntryProducer) := [
-  ("claim-settlement-claims", Transport.EntryProducer.of CedarPooSpec.LakehouseGatewayExample.program (fun owner => ((AWS.ClaimSettlementExport.claimsManifest owner)).map Transport.Entry.manifest)),
-  ("claim-settlement-banking", Transport.EntryProducer.of CedarPooSpec.MultiAccountBankingExample.program (fun owner => ((AWS.ClaimSettlementExport.bankingManifest owner)).map Transport.Entry.manifest)),
+  ("claim-settlement-claims", Transport.EntryProducer.of VerticalPooSpec.LakehouseGatewayExample.program (fun owner => ((AWS.ClaimSettlementExport.claimsManifest owner)).map Transport.Entry.manifest)),
+  ("claim-settlement-banking", Transport.EntryProducer.of VerticalPooSpec.MultiAccountBankingExample.program (fun owner => ((AWS.ClaimSettlementExport.bankingManifest owner)).map Transport.Entry.manifest)),
   ("claim-settlement-handoff", Transport.EntryProducer.of AWS.ClaimSettlementExport.handoffs (fun outcome => outcome.map Transport.Entry.data)),
-  ("ticket-sharing", Transport.EntryProducer.of (CedarPooSpec.TicketSharingExample.program, CedarPooSpec.TicketSharingExample.expandedProgram) (fun owner => ((TicketSharingExport.manifest owner)).map Transport.Entry.manifest)),
-  ("clinical", Transport.EntryProducer.of CedarPooSpec.ClinicalBreakGlassExample.program (fun owner => ((ClinicalBreakGlassExport.manifest owner)).map Transport.Entry.manifest)),
-  ("pseudonymization-validated", Transport.EntryProducer.of CedarPooSpec.PseudonymizationExample.program (fun owner => ((PseudonymizationExport.manifest owner)).map Transport.Entry.manifest)),
-  ("pseudonymization-deployable", Transport.EntryProducer.of CedarPooSpec.PseudonymizationExample.program (fun owner => ((PseudonymizationExport.deploymentManifest owner)).map Transport.Entry.artifacts)),
+  ("ticket-sharing", Transport.EntryProducer.of (VerticalPooSpec.TicketSharingExample.program, VerticalPooSpec.TicketSharingExample.expandedProgram) (fun owner => ((TicketSharingExport.manifest owner)).map Transport.Entry.manifest)),
+  ("clinical", Transport.EntryProducer.of VerticalPooSpec.ClinicalBreakGlassExample.program (fun owner => ((ClinicalBreakGlassExport.manifest owner)).map Transport.Entry.manifest)),
+  ("pseudonymization-validated", Transport.EntryProducer.of VerticalPooSpec.PseudonymizationExample.program (fun owner => ((PseudonymizationExport.manifest owner)).map Transport.Entry.manifest)),
+  ("pseudonymization-deployable", Transport.EntryProducer.of VerticalPooSpec.PseudonymizationExample.program (fun owner => ((PseudonymizationExport.deploymentManifest owner)).map Transport.Entry.artifacts)),
   ("pseudonymization-tabular", Transport.EntryProducer.of PseudonymizationExample.Tabular.fixture (fun outcome => outcome.map Transport.Entry.data)),
-  ("agentic-ai-language-model-health-disclosure", Transport.EntryProducer.of CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program (fun owner => ((AgenticAI.LanguageModel.DisclosureExport.manifest owner)).map Transport.Entry.manifest)),
-  ("wearable-triage", Transport.EntryProducer.of CedarPooSpec.WearableTriageExample.program (fun owner => ((WearableTriageExport.manifest owner)).map Transport.Entry.manifest)),
-  ("model-stewardship", Transport.EntryProducer.of CedarPooSpec.ModelStewardshipExample.program (fun owner => ((ModelStewardshipExample.ReplayExport.manifest owner)).map Transport.Entry.manifest)),
-  ("prior-authorization-validated", Transport.EntryProducer.of CedarPooSpec.PriorAuthorizationExample.program (fun owner => ((PriorAuthorizationValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("prior-authorization-malformed", Transport.EntryProducer.of CedarPooSpec.PriorAuthorizationExample.program (fun owner => ((PriorAuthorizationValidatedExport.malformedManifest owner)).map Transport.Entry.manifest)),
-  ("prior-authorization-internal-channels", Transport.EntryProducer.of CedarPooSpec.PriorAuthorizationInternalChannels.program (fun owner => ((PriorAuthorizationInternalChannelsExport.manifest owner)).map Transport.Entry.manifest)),
-  ("my-health-record-consumer-platform", Transport.EntryProducer.of CedarPooSpec.MyHealthRecordExample.program (fun owner => ((MyHealthRecordExample.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("australian-emr-upload", Transport.EntryProducer.of CedarPooSpec.AustralianEMRExample.program (fun owner => ((AustralianEMRExample.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("united-states-payer-exchange", Transport.EntryProducer.of CedarPooSpec.UnitedStatesPayerExample.program (fun owner => ((UnitedStatesPayerExample.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("attested", Transport.EntryProducer.of CedarPooSpec.AttestedDataAccessExample.program (fun owner => ((AttestedDataAccessExport.manifest owner)).map Transport.Entry.manifest)),
-  ("attested-views-validated", Transport.EntryProducer.of CedarPooSpec.AttestedDataAccessExample.program (fun owner => ((AttestedViewsValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("attested-schema-evolution", Transport.EntryProducer.of CedarPooSpec.AttestedDataAccessExample.program (fun owner => (AttestedSchemaEvolutionExport.bundle owner))),
-  ("scope-pattern", Transport.EntryProducer.of CedarPooSpec.ScopeAndPatternExample.program (fun owner => ((ScopeAndPatternExport.manifest owner)).map Transport.Entry.manifest)),
-  ("scope-pattern-validated", Transport.EntryProducer.of CedarPooSpec.ScopeAndPatternExample.program (fun owner => ((ScopeAndPatternValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("namespaced-enum-validated", Transport.EntryProducer.of CedarPooSpec.NamespacedEnumExample.program (fun owner => ((NamespacedEnumValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("network", Transport.EntryProducer.of CedarPooSpec.TrustedNetworkDataAccessExample.networkProgram (fun owner => ((TrustedNetworkDataAccessExport.manifest owner)).map Transport.Entry.manifest)),
-  ("network-validated", Transport.EntryProducer.of CedarPooSpec.TrustedNetworkDataAccessExample.networkProgram (fun owner => ((TrustedNetworkValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("country-approval", Transport.EntryProducer.of CedarPooSpec.CountryApprovalExample.program (fun owner => ((CountryApprovalExport.manifest owner)).map Transport.Entry.manifest)),
-  ("country-approval-validated", Transport.EntryProducer.of CedarPooSpec.CountryApprovalExample.program (fun owner => ((CountryApprovalValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("purchase-approval", Transport.EntryProducer.of CedarPooSpec.PurchaseApprovalExample.program (fun owner => ((PurchaseApprovalExport.manifest owner)).map Transport.Entry.manifest)),
-  ("delegated-approval", Transport.EntryProducer.of CedarPooSpec.DelegatedApprovalExample.delegatedProgram (fun owner => ((DelegatedApprovalExport.manifest owner)).map Transport.Entry.manifest)),
-  ("delegated-matrix", Transport.EntryProducer.of CedarPooSpec.DelegatedApprovalExample.delegatedProgram (fun owner => ((DelegatedApprovalMatrixExport.manifest owner)).map Transport.Entry.manifest)),
-  ("payment-release", Transport.EntryProducer.of CedarPooSpec.PaymentReleaseExample.program (fun owner => ((PaymentReleaseExport.manifest owner)).map Transport.Entry.manifest)),
-  ("agent-delegation", Transport.EntryProducer.of CedarPooSpec.AgentDelegationExample.program (fun owner => ((AgentDelegationExport.manifest owner)).map Transport.Entry.manifest)),
-  ("agent-chain", Transport.EntryProducer.of CedarPooSpec.AgentChainExample.chainProgram (fun owner => ((AgentChainExport.manifest owner)).map Transport.Entry.manifest)),
-  ("agent-payment", Transport.EntryProducer.of CedarPooSpec.AgentPaymentExample.paymentProgram (fun owner => ((AgentPaymentExport.manifest owner)).map Transport.Entry.manifest)),
-  ("agent-payment-validated", Transport.EntryProducer.of CedarPooSpec.AgentPaymentExample.paymentProgram (fun owner => ((AgentPaymentValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("agent-data-flow", Transport.EntryProducer.of CedarPooSpec.AgentDataFlowExample.program (fun owner => ((AgentDataFlowExport.manifest owner)).map Transport.Entry.manifest)),
-  ("agent-data-flow-validated", Transport.EntryProducer.of CedarPooSpec.AgentDataFlowExample.program (fun owner => ((AgentDataFlowValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("lakehouse-gateway-validated", Transport.EntryProducer.of CedarPooSpec.LakehouseGatewayExample.program (fun owner => ((LakehouseGatewayValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("multi-account-banking-validated", Transport.EntryProducer.of CedarPooSpec.MultiAccountBankingExample.program (fun owner => ((MultiAccountBankingValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("reconciliation-validated", Transport.EntryProducer.of CedarPooSpec.AWS.Reconciliation.program (fun owner => ((CedarPooSpec.AWS.Reconciliation.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("expense-governance-validated", Transport.EntryProducer.of CedarPooSpec.AWS.Expense.program (fun owner => ((CedarPooSpec.AWS.Expense.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("bounded-session", Transport.EntryProducer.of CedarPooSpec.BoundedSessionExample.program (fun owner => ((BoundedSessionExport.manifest owner)).map Transport.Entry.manifest)),
-  ("shared-budget", Transport.EntryProducer.of CedarPooSpec.SharedBudgetExample.program (fun owner => ((SharedBudgetExport.manifest owner)).map Transport.Entry.manifest)),
-  ("cross-agent-egress-validated", Transport.EntryProducer.of CedarPooSpec.CrossAgentEgressExample.program (fun owner => ((CrossAgentEgressValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("department-synthesis-validated", Transport.EntryProducer.of CedarPooSpec.DepartmentSynthesisExample.program (fun owner => ((DepartmentSynthesisValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("source-custody-validated", Transport.EntryProducer.of CedarPooSpec.SourceCustodyExample.program (fun owner => ((SourceCustodyValidatedExport.manifest owner)).map Transport.Entry.manifest)),
-  ("supplier-transition", Transport.EntryProducer.of CedarPooSpec.SupplierTransitionExample.program (fun owner => ((SupplierTransitionExport.manifest owner)).map Transport.Entry.manifest)),
-  ("vla-command", Transport.EntryProducer.of CedarPooSpec.VlaCommandBoundaryExample.program (fun owner => ((VlaCommandBoundaryExport.manifest owner)).map Transport.Entry.manifest)),
-  ("mission-successor", Transport.EntryProducer.of CedarPooSpec.SuccessorBoundaryExample.program (fun owner => ((SuccessorBoundaryExport.manifest owner)).map Transport.Entry.manifest)),
-  ("extension-coverage", Transport.EntryProducer.of CedarPooSpec.ExtensionCoverageExample.program (fun owner => ((ExtensionCoverageExport.manifest owner)).map Transport.Entry.manifest)),
-  ("tenant-device", Transport.EntryProducer.of CedarPooSpec.TenantDeviceAuthorizationExample.program (fun owner => ((TenantDevicePolicyEvolutionExport.manifest owner)).map Transport.Entry.manifest))]
+  ("agentic-ai-language-model-health-disclosure", Transport.EntryProducer.of VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program (fun owner => ((AgenticAI.LanguageModel.DisclosureExport.manifest owner)).map Transport.Entry.manifest)),
+  ("wearable-triage", Transport.EntryProducer.of VerticalPooSpec.WearableTriageExample.program (fun owner => ((WearableTriageExport.manifest owner)).map Transport.Entry.manifest)),
+  ("model-stewardship", Transport.EntryProducer.of VerticalPooSpec.ModelStewardshipExample.program (fun owner => ((ModelStewardshipExample.ReplayExport.manifest owner)).map Transport.Entry.manifest)),
+  ("prior-authorization-validated", Transport.EntryProducer.of VerticalPooSpec.PriorAuthorizationExample.program (fun owner => ((PriorAuthorizationValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("prior-authorization-malformed", Transport.EntryProducer.of VerticalPooSpec.PriorAuthorizationExample.program (fun owner => ((PriorAuthorizationValidatedExport.malformedManifest owner)).map Transport.Entry.manifest)),
+  ("prior-authorization-internal-channels", Transport.EntryProducer.of VerticalPooSpec.PriorAuthorizationInternalChannels.program (fun owner => ((PriorAuthorizationInternalChannelsExport.manifest owner)).map Transport.Entry.manifest)),
+  ("my-health-record-consumer-platform", Transport.EntryProducer.of VerticalPooSpec.MyHealthRecordExample.program (fun owner => ((MyHealthRecordExample.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("australian-emr-upload", Transport.EntryProducer.of VerticalPooSpec.AustralianEMRExample.program (fun owner => ((AustralianEMRExample.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("united-states-payer-exchange", Transport.EntryProducer.of VerticalPooSpec.UnitedStatesPayerExample.program (fun owner => ((UnitedStatesPayerExample.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("attested", Transport.EntryProducer.of VerticalPooSpec.AttestedDataAccessExample.program (fun owner => ((AttestedDataAccessExport.manifest owner)).map Transport.Entry.manifest)),
+  ("attested-views-validated", Transport.EntryProducer.of VerticalPooSpec.AttestedDataAccessExample.program (fun owner => ((AttestedViewsValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("attested-schema-evolution", Transport.EntryProducer.of VerticalPooSpec.AttestedDataAccessExample.program (fun owner => (AttestedSchemaEvolutionExport.bundle owner))),
+  ("scope-pattern", Transport.EntryProducer.of VerticalPooSpec.ScopeAndPatternExample.program (fun owner => ((ScopeAndPatternExport.manifest owner)).map Transport.Entry.manifest)),
+  ("scope-pattern-validated", Transport.EntryProducer.of VerticalPooSpec.ScopeAndPatternExample.program (fun owner => ((ScopeAndPatternValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("namespaced-enum-validated", Transport.EntryProducer.of VerticalPooSpec.NamespacedEnumExample.program (fun owner => ((NamespacedEnumValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("network", Transport.EntryProducer.of VerticalPooSpec.TrustedNetworkDataAccessExample.networkProgram (fun owner => ((TrustedNetworkDataAccessExport.manifest owner)).map Transport.Entry.manifest)),
+  ("network-validated", Transport.EntryProducer.of VerticalPooSpec.TrustedNetworkDataAccessExample.networkProgram (fun owner => ((TrustedNetworkValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("country-approval", Transport.EntryProducer.of VerticalPooSpec.CountryApprovalExample.program (fun owner => ((CountryApprovalExport.manifest owner)).map Transport.Entry.manifest)),
+  ("country-approval-validated", Transport.EntryProducer.of VerticalPooSpec.CountryApprovalExample.program (fun owner => ((CountryApprovalValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("purchase-approval", Transport.EntryProducer.of VerticalPooSpec.PurchaseApprovalExample.program (fun owner => ((PurchaseApprovalExport.manifest owner)).map Transport.Entry.manifest)),
+  ("delegated-approval", Transport.EntryProducer.of VerticalPooSpec.DelegatedApprovalExample.delegatedProgram (fun owner => ((DelegatedApprovalExport.manifest owner)).map Transport.Entry.manifest)),
+  ("delegated-matrix", Transport.EntryProducer.of VerticalPooSpec.DelegatedApprovalExample.delegatedProgram (fun owner => ((DelegatedApprovalMatrixExport.manifest owner)).map Transport.Entry.manifest)),
+  ("payment-release", Transport.EntryProducer.of VerticalPooSpec.PaymentReleaseExample.program (fun owner => ((PaymentReleaseExport.manifest owner)).map Transport.Entry.manifest)),
+  ("agent-delegation", Transport.EntryProducer.of VerticalPooSpec.AgentDelegationExample.program (fun owner => ((AgentDelegationExport.manifest owner)).map Transport.Entry.manifest)),
+  ("agent-chain", Transport.EntryProducer.of VerticalPooSpec.AgentChainExample.chainProgram (fun owner => ((AgentChainExport.manifest owner)).map Transport.Entry.manifest)),
+  ("agent-payment", Transport.EntryProducer.of VerticalPooSpec.AgentPaymentExample.paymentProgram (fun owner => ((AgentPaymentExport.manifest owner)).map Transport.Entry.manifest)),
+  ("agent-payment-validated", Transport.EntryProducer.of VerticalPooSpec.AgentPaymentExample.paymentProgram (fun owner => ((AgentPaymentValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("agent-data-flow", Transport.EntryProducer.of VerticalPooSpec.AgentDataFlowExample.program (fun owner => ((AgentDataFlowExport.manifest owner)).map Transport.Entry.manifest)),
+  ("agent-data-flow-validated", Transport.EntryProducer.of VerticalPooSpec.AgentDataFlowExample.program (fun owner => ((AgentDataFlowValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("lakehouse-gateway-validated", Transport.EntryProducer.of VerticalPooSpec.LakehouseGatewayExample.program (fun owner => ((LakehouseGatewayValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("multi-account-banking-validated", Transport.EntryProducer.of VerticalPooSpec.MultiAccountBankingExample.program (fun owner => ((MultiAccountBankingValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("reconciliation-validated", Transport.EntryProducer.of VerticalPooSpec.AWS.Reconciliation.program (fun owner => ((VerticalPooSpec.AWS.Reconciliation.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("expense-governance-validated", Transport.EntryProducer.of VerticalPooSpec.AWS.Expense.program (fun owner => ((VerticalPooSpec.AWS.Expense.ValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("bounded-session", Transport.EntryProducer.of VerticalPooSpec.BoundedSessionExample.program (fun owner => ((BoundedSessionExport.manifest owner)).map Transport.Entry.manifest)),
+  ("shared-budget", Transport.EntryProducer.of VerticalPooSpec.SharedBudgetExample.program (fun owner => ((SharedBudgetExport.manifest owner)).map Transport.Entry.manifest)),
+  ("cross-agent-egress-validated", Transport.EntryProducer.of VerticalPooSpec.CrossAgentEgressExample.program (fun owner => ((CrossAgentEgressValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("department-synthesis-validated", Transport.EntryProducer.of VerticalPooSpec.DepartmentSynthesisExample.program (fun owner => ((DepartmentSynthesisValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("source-custody-validated", Transport.EntryProducer.of VerticalPooSpec.SourceCustodyExample.program (fun owner => ((SourceCustodyValidatedExport.manifest owner)).map Transport.Entry.manifest)),
+  ("supplier-transition", Transport.EntryProducer.of VerticalPooSpec.SupplierTransitionExample.program (fun owner => ((SupplierTransitionExport.manifest owner)).map Transport.Entry.manifest)),
+  ("vla-command", Transport.EntryProducer.of VerticalPooSpec.VlaCommandBoundaryExample.program (fun owner => ((VlaCommandBoundaryExport.manifest owner)).map Transport.Entry.manifest)),
+  ("mission-successor", Transport.EntryProducer.of VerticalPooSpec.SuccessorBoundaryExample.program (fun owner => ((SuccessorBoundaryExport.manifest owner)).map Transport.Entry.manifest)),
+  ("extension-coverage", Transport.EntryProducer.of VerticalPooSpec.ExtensionCoverageExample.program (fun owner => ((ExtensionCoverageExport.manifest owner)).map Transport.Entry.manifest)),
+  ("tenant-device", Transport.EntryProducer.of VerticalPooSpec.TenantDeviceAuthorizationExample.program (fun owner => ((TenantDevicePolicyEvolutionExport.manifest owner)).map Transport.Entry.manifest))]
 
 def evaluate {α : Type} (produce : Unit → Except String α) : IO α :=
   match produce () with
@@ -163,4 +163,4 @@ def run (args : List String) (observe : Bool := false) : IO Unit := do
       | none => throw (IO.userError s!"unknown manifest: {name}")
   | _ => throw (IO.userError "expected a manifest name or all")
 
-end CedarPooSpec.Manifests
+end VerticalPooSpec.Manifests

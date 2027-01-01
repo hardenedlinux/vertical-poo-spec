@@ -16,12 +16,12 @@ remain consumers of the MRR protocol, never dependencies imported by Cedar.
 
 | Existing seam | Established capability | Remaining obligation |
 |---------------+------------------------+----------------------|
-| [[file:../../../CedarPooSpec/AgenticAI/Commerce/SharedBudget.lean][SharedBudget]] | Sequential revision advance, stale-revision refusal and root-cap theorem | A backend must implement the atomic transition across concurrent writers |
+| [[file:../../../VerticalPooSpec/AgenticAI/Commerce/SharedBudget.lean][SharedBudget]] | Sequential revision advance, stale-revision refusal and root-cap theorem | A backend must implement the atomic transition across concurrent writers |
 | [[file:../../../rust/commerce/src/admission.rs][CommerceAdmissionHost]] | Current signed lineage, enrolled keys, policy epoch, expiry and revocation checks | Authenticate live inputs; synchronize changes with reservation and protected acceptance |
 | [[https://github.com/tao3k/mrr-data/blob/3aa76e2a07c7b9c4394e6d5de86c7a866869c2a5/crates/mrr-data-content/src/conditional_port.rs][ConditionalContentCommitPort]] | Explicit commit/replay/unknown interface and atomic head/receipt contract | Backend conformance and durable authority-version comparison |
 | [[https://github.com/tao3k/mrr-data/blob/3aa76e2a07c7b9c4394e6d5de86c7a866869c2a5/crates/mrr-data-commerce/src/consumption.rs][claim_dispatch / DispatchPermit]] | Fresh confirmed claim creates one move-only permit; replay and unknown mint none | Permit is a snapshot; crash after claim loses liveness; no enforced release fence |
 | [[https://github.com/tao3k/mrr-data/blob/3aa76e2a07c7b9c4394e6d5de86c7a866869c2a5/crates/mrr-data-commerce/src/provider.rs][PaymentProviderPort / recover_payment]] | Exact provider request and signed status correspondence | Durable retry ownership, provider-enforced deduplication and declared finality |
-| [[file:../../../CedarPooSpec/AgenticAI/Commerce/Consumption.lean][ProviderReceipt]] | Authenticated receipt corresponds to the exact dispatch | No fulfillment, settlement-finality or compensation state machine |
+| [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Consumption.lean][ProviderReceipt]] | Authenticated receipt corresponds to the exact dispatch | No fulfillment, settlement-finality or compensation state machine |
 
 * Audit findings
 

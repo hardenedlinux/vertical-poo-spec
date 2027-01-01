@@ -1,9 +1,9 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Revision
-import CedarPooSpec.PolicyValidation
-import CedarPooSpec.Soundness
-import CedarPooSpec.Governance.Veto
-import CedarPooSpec.Admission.BoundOperation
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Revision
+import VerticalPooSpec.PolicyValidation
+import VerticalPooSpec.Soundness
+import VerticalPooSpec.Governance.Veto
+import VerticalPooSpec.Admission.BoundOperation
 import Examples.Governance.AttestedManifest
 
 /-!
@@ -13,13 +13,13 @@ These facts are projected by external authorities; Cedar does not verify a
 Nitro attestation document or grant Lake Formation/KMS permissions.
 -/
 
-namespace CedarPooSpec.AttestedDataAccessExample
+namespace VerticalPooSpec.AttestedDataAccessExample
 
 open Cedar.Spec Cedar.Validation Cedar.Data
-open CedarPooSpec.PolicyModules CedarPooSpec.Soundness
-open CedarPooSpec.Governance
-open CedarPooSpec.Admission
-open CedarPooSpec.AttestedManifest
+open VerticalPooSpec.PolicyModules VerticalPooSpec.Soundness
+open VerticalPooSpec.Governance
+open VerticalPooSpec.Admission
+open VerticalPooSpec.AttestedManifest
 open LeanPoo.Proof
 
 def workerType : EntityType := ⟨"DataWorker", []⟩
@@ -211,8 +211,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Prepared against this exact model/schema; requests and entities remain current. -/
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema
     (model.modules.map (·.name)) (by native_decide)
 /-- An owner chain can opt into C4's indivisible inherited suffix. -/
 def strictOwner : Module := { dataOwner with suffix := true }
@@ -507,4 +507,4 @@ example : Cedar.Thm.AllEvaluateToBool snapshot.policies
     snapshot.request snapshot.entities :=
   certifiedAuthorizationSound snapshot certificate
 
-end CedarPooSpec.AttestedDataAccessExample
+end VerticalPooSpec.AttestedDataAccessExample

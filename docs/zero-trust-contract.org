@@ -3,7 +3,7 @@
 
 * Framework ownership
 
-[[file:../CedarPooSpec/ZeroTrust/README.org][ZeroTrust]] is a generic functional
+[[file:../VerticalPooSpec/ZeroTrust/README.org][ZeroTrust]] is a generic functional
 framework with an optional POO interpretation. The top-level Lean file aggregates
 the directory; it contains no Gateway implementation. Read
 [[file:rfc/0010-zero-trust.org][RFC 0010]] for research sources, model boundaries,
@@ -24,7 +24,7 @@ linearization are supplied by a trusted application adapter.
 
 * Applications consume the core
 
-[[file:../CedarPooSpec/Gateway/ZeroTrust.lean][Gateway.ZeroTrust]] specializes the
+[[file:../VerticalPooSpec/Gateway/ZeroTrust.lean][Gateway.ZeroTrust]] specializes the
 framework through its existing POO publication, actual Cedar admission and
 operation/authority consumption. Its Proposal/FinalUse types belong to Gateway.
 The original operation is consumed once; ongoing releases use =continuing= with
@@ -44,7 +44,7 @@ core. =continuing_use_preserves_original_consumption= rejects reconsumption
 against a current history extending the consumed prefix, including a renewed
 Authority. A rolled-back input ledger cannot supply that witness.
 
-[[file:../CedarPooSpec/Authorization/README.org][Authorization]] independently owns
+[[file:../VerticalPooSpec/Authorization/README.org][Authorization]] independently owns
 Cedar policy combination and Delta. Gateway composes both frameworks. Pure
 records/proofs are duplicable; the native executor still needs a fresh one-use
 runtime capability and complete mediation. A final release-completion commit

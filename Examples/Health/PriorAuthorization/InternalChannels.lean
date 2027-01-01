@@ -1,6 +1,6 @@
 import Examples.Health.PriorAuthorization.PriorAuthorization
-import CedarPooSpec.Vertical.Health.DisclosureProfile
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Vertical.Health.DisclosureProfile
+import VerticalPooSpec.Functional.Capabilities
 
 /-!
 The same provider workflow has two internal boundaries that the payer-submit
@@ -8,11 +8,11 @@ policy cannot cover: delegation to a verification agent and shared memory.
 The envelope is a synthetic host projection, not an inspection of LLM text.
 -/
 
-namespace CedarPooSpec.PriorAuthorizationInternalChannels
+namespace VerticalPooSpec.PriorAuthorizationInternalChannels
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Vertical.Health
-open CedarPooSpec.PriorAuthorizationExample
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Vertical.Health
+open VerticalPooSpec.PriorAuthorizationExample
 
 def verifierType : EntityType := ⟨"VerificationAgent", []⟩
 def memoryType : EntityType := ⟨"AgentMemory", []⟩
@@ -49,9 +49,9 @@ def verificationProfile : DisclosureProfile.Object :=
     (by native_decide)
 
 /-- One admission for all projections of this exact immutable profile. -/
-def verificationProfileAccess : CedarPooSpec.Functional.ObjectProfile.Session DisclosureProfile.contract (CedarPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) verificationProfile :=
-  (CedarPooSpec.Functional.ObjectProfile.Session.open DisclosureProfile.contract
-    (CedarPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) verificationProfile).toOption.get (by native_decide)
+def verificationProfileAccess : VerticalPooSpec.Functional.ObjectProfile.Session DisclosureProfile.contract (VerticalPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) verificationProfile :=
+  (VerticalPooSpec.Functional.ObjectProfile.Session.open DisclosureProfile.contract
+    (VerticalPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) verificationProfile).toOption.get (by native_decide)
 
 def verificationObject : DisclosureChannel :=
   (verificationProfileAccess.read .channel).get (by native_decide)
@@ -66,9 +66,9 @@ def memoryProfile : DisclosureProfile.Object :=
       (by native_decide)
 
 /-- One admission for all projections of this exact immutable profile. -/
-def memoryProfileAccess : CedarPooSpec.Functional.ObjectProfile.Session DisclosureProfile.contract (CedarPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) memoryProfile :=
-  (CedarPooSpec.Functional.ObjectProfile.Session.open DisclosureProfile.contract
-    (CedarPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) memoryProfile).toOption.get (by native_decide)
+def memoryProfileAccess : VerticalPooSpec.Functional.ObjectProfile.Session DisclosureProfile.contract (VerticalPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) memoryProfile :=
+  (VerticalPooSpec.Functional.ObjectProfile.Session.open DisclosureProfile.contract
+    (VerticalPooSpec.Functional.ObjectProfile.factory DisclosureProfile.contract) memoryProfile).toOption.get (by native_decide)
 
 def memoryObject : DisclosureChannel :=
   (memoryProfileAccess.read .channel).get (by native_decide)
@@ -111,8 +111,8 @@ def roots : List String :=
   ["VerificationHandoff", "SharedMemory", "ChannelBase", "ChannelPrivacy", "ChannelTemporal",
     "ChannelGoverned", "MemoryRemoved", "ChannelIncident", "ChannelRecovered"]
 
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema roots
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema roots
       (by native_decide)
 
 inductive Payload where
@@ -141,8 +141,8 @@ def request (envelope : Envelope) : Request :=
 
 def admitted
      (root : String) (envelope : Envelope)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationInternalChannels.model CedarPooSpec.PriorAuthorizationInternalChannels.schema :=
-      CedarPooSpec.PriorAuthorizationInternalChannels.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationInternalChannels.model VerticalPooSpec.PriorAuthorizationInternalChannels.schema :=
+      VerticalPooSpec.PriorAuthorizationInternalChannels.program) : Bool :=
   match programContext.authorize root [request envelope] entities with
   | .error _ => false
   | .ok receipt => receipt.allowed
@@ -155,8 +155,8 @@ structure Port (m : Type → Type) (Raw : Type) where
 
 def Port.submit
      [Monad m] (port : Port m Raw) (root : String) (raw : Raw)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationInternalChannels.model CedarPooSpec.PriorAuthorizationInternalChannels.schema :=
-      CedarPooSpec.PriorAuthorizationInternalChannels.program) : m Bool := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationInternalChannels.model VerticalPooSpec.PriorAuthorizationInternalChannels.schema :=
+      VerticalPooSpec.PriorAuthorizationInternalChannels.program) : m Bool := do
   let envelope ← port.project raw
   if (admitted (programContext := programContext)) root envelope then
     port.deliver raw
@@ -234,4 +234,4 @@ theorem externalSubmitPolicyInherited :
             payerSubmit) entities policies).decision == .deny) = true := by
   native_decide
 
-end CedarPooSpec.PriorAuthorizationInternalChannels
+end VerticalPooSpec.PriorAuthorizationInternalChannels

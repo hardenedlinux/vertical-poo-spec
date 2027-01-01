@@ -1,9 +1,9 @@
-import CedarPooSpec.Functional.Compilation
-import CedarPooSpec.Data.Lineage
-import CedarPooSpec.Data.LineageUse
-import CedarPooSpec.Pseudonymization.TokenCatalog
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.Functional.Compilation
+import VerticalPooSpec.Data.Lineage
+import VerticalPooSpec.Data.LineageUse
+import VerticalPooSpec.Pseudonymization.TokenCatalog
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.SchemaJson
 
 /-!
 Synthetic longitudinal study across two hospitals. A research consent change
@@ -12,11 +12,11 @@ Clinical emergency access is an independent treatment owner. The example
 models decisions; hospitals and a Host own real records, consent, and effects.
 -/
 
-namespace CedarPooSpec.MultiHospitalAIExample
+namespace VerticalPooSpec.MultiHospitalAIExample
 
-open Cedar.Spec Cedar.Data CedarPooSpec.PolicyModules
-open CedarPooSpec.Data CedarPooSpec.Data.Lineage
-open CedarPooSpec.Pseudonymization
+open Cedar.Spec Cedar.Data VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Data VerticalPooSpec.Data.Lineage
+open VerticalPooSpec.Pseudonymization
 
 def actorType : EntityType := ⟨"Actor", []⟩
 def artifactType : EntityType := ⟨"Artifact", []⟩
@@ -105,7 +105,7 @@ def lineageControl : LineageUse :=
   { policyId := "research-lineage-current",
     actionScope := .actionInAny [derive, release] }
 
-def incidentControl : CedarPooSpec.Governance.Veto :=
+def incidentControl : VerticalPooSpec.Governance.Veto :=
   { policyId := "research-output-incident",
     actionScope := .actionScope (.eq release),
     denyWhen := .lit (.bool true) }
@@ -129,8 +129,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Compile-stage capability for this schema-free semantic fixture. -/
-protected def program : CedarPooSpec.Functional.Compilation model :=
-  CedarPooSpec.Functional.compilation model
+protected def program : VerticalPooSpec.Functional.Compilation model :=
+  VerticalPooSpec.Functional.compilation model
 
 
 structure Facts where
@@ -169,8 +169,8 @@ def request (actor action resource : EntityUID) (facts : Facts) : Request :=
 
 def decision
      (root revision : String) (req : Request)
-    (programContext : CedarPooSpec.Functional.Compilation CedarPooSpec.MultiHospitalAIExample.model :=
-      CedarPooSpec.MultiHospitalAIExample.program) : Option Decision := do
+    (programContext : VerticalPooSpec.Functional.Compilation VerticalPooSpec.MultiHospitalAIExample.model :=
+      VerticalPooSpec.MultiHospitalAIExample.program) : Option Decision := do
   let response ← (programContext.response root req (entities revision)).toOption
   if response.erroringPolicies.isEmpty then some response.decision else none
 
@@ -178,20 +178,20 @@ def researchDecision
      (root revision : String) (action resource : EntityUID)
     (target : String) (withdrawn : List String)
     (bProfile : TokenProfile := hospitalBProfile)
-    (programContext : CedarPooSpec.Functional.Compilation CedarPooSpec.MultiHospitalAIExample.model :=
-      CedarPooSpec.MultiHospitalAIExample.program) :
+    (programContext : VerticalPooSpec.Functional.Compilation VerticalPooSpec.MultiHospitalAIExample.model :=
+      VerticalPooSpec.MultiHospitalAIExample.program) :
     Except Lineage.Error (Option Decision) := do
   let facts ← factsFor target withdrawn revision bProfile
   return (decision (programContext := programContext)) root revision (request researcher action resource facts)
 
 def clinicalDecision
      (revision : String)
-    (programContext : CedarPooSpec.Functional.Compilation CedarPooSpec.MultiHospitalAIExample.model :=
-      CedarPooSpec.MultiHospitalAIExample.program) : Option Decision :=
+    (programContext : VerticalPooSpec.Functional.Compilation VerticalPooSpec.MultiHospitalAIExample.model :=
+      VerticalPooSpec.MultiHospitalAIExample.program) : Option Decision :=
   (decision (programContext := programContext)) "HospitalStudy" revision <|
     request clinician emergencyRead hospitalB
       { targetArtifact := "hospital-b-record", lineageRevision := revision,
         lineageAvailable := false, purpose := "treatment",
         emergencyActive := true, patientBound := true }
 
-end CedarPooSpec.MultiHospitalAIExample
+end VerticalPooSpec.MultiHospitalAIExample

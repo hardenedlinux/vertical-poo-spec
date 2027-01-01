@@ -3,7 +3,7 @@
 
 * Source-bound scenario family
 
-[[file:../../CedarPooSpec/Scenarios/README.org][The shared functional Scenarios layer]] requires typed metadata and retains
+[[file:../../VerticalPooSpec/Scenarios/README.org][The shared functional Scenarios layer]] requires typed metadata and retains
 actual parent provenance when binding a derived model. The
 [[file:FinancialServices/Wallet/Base.lean][synthetic wallet signing scenario]] is reused by the
 [[file:FinancialServices/Wallet/Binance2026.lean][Binance 2026 incident scenario]]. Its

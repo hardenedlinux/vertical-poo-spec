@@ -552,7 +552,7 @@ fn cached_revision_requires_identical_policy_artifacts() {
 #[test]
 fn direct_cedar_check_detects_policy_drift() {
     let directory =
-        std::env::temp_dir().join(format!("cedar-poo-direct-check-{}", std::process::id()));
+        std::env::temp_dir().join(format!("vertical-poo-direct-check-{}", std::process::id()));
     std::fs::create_dir_all(&directory).expect("temporary directory");
     let path = directory.join("published.cedar");
     let manifest = Manifest {
@@ -603,7 +603,7 @@ fn direct_cedar_check_detects_policy_drift() {
 #[test]
 fn direct_cedar_check_identifies_erroring_policy_with_new_source_ids() {
     let directory =
-        std::env::temp_dir().join(format!("cedar-poo-direct-errors-{}", std::process::id()));
+        std::env::temp_dir().join(format!("vertical-poo-direct-errors-{}", std::process::id()));
     std::fs::create_dir_all(&directory).expect("temporary directory");
     std::fs::write(
         directory.join("published.cedar"),

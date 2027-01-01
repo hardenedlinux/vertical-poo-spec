@@ -3,7 +3,7 @@ use super::{Current, Simulator, field_inventory};
 use crate::gateway::wire::sign;
 use crate::gateway::{FactAuthority, FactBinding, FactStatement, Origin, Signed, Version};
 use crate::{Case, ReplayReceipt, ValidatedProgram, json_sha256};
-use cedar_poo_core::JsonSourceIdentity;
+use vertical_poo_core::JsonSourceIdentity;
 use p256::ecdsa::SigningKey;
 use serde::Serialize;
 use std::{collections::BTreeMap, sync::Arc};

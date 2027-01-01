@@ -1,14 +1,14 @@
 import Examples.Health.MyHealthRecord.ConsumerPlatform
-import CedarPooSpec.Admission.BoundOperation
+import VerticalPooSpec.Admission.BoundOperation
 
 /-!
 Finite Host projection for a consumer-platform workflow. These transitions do
 not call the Australian FHIR Gateway, persist records, or prove deletion.
 -/
 
-namespace CedarPooSpec.MyHealthRecordExample.Lifecycle
+namespace VerticalPooSpec.MyHealthRecordExample.Lifecycle
 
-open Cedar.Spec CedarPooSpec.MyHealthRecordExample CedarPooSpec.Admission
+open Cedar.Spec VerticalPooSpec.MyHealthRecordExample VerticalPooSpec.Admission
 
 inductive Step where
   | fetch | summarize | release | purge
@@ -232,4 +232,4 @@ theorem auditFailureBlocksRelease :
       prepare { state with auditAvailable := false }
         released) = none := by native_decide
 
-end CedarPooSpec.MyHealthRecordExample.Lifecycle
+end VerticalPooSpec.MyHealthRecordExample.Lifecycle

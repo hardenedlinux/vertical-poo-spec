@@ -1,6 +1,6 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Revision
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Revision
+import VerticalPooSpec.PolicyJson
 
 /-!
 A long-running agent session with a trusted action ledger. Each Cedar request
@@ -8,10 +8,10 @@ is checked before the host advances that ledger. The model does not inspect
 prompts or authenticate the host's session facts.
 -/
 
-namespace CedarPooSpec.BoundedSessionExample
+namespace VerticalPooSpec.BoundedSessionExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Soundness CedarPooSpec.PolicyValidation LeanPoo.Proof
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Soundness VerticalPooSpec.PolicyValidation LeanPoo.Proof
 
 def agentType : EntityType := ⟨"Agent", []⟩
 def documentType : EntityType := ⟨"Document", []⟩
@@ -99,8 +99,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 /-- The host owns this ledger and serializes admission and updates. -/
@@ -134,8 +134,8 @@ def request (session : Session) (attempt : Attempt) : Request :=
 
 def authorized
      (root : String) (session : Session) (attempt : Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) : Bool :=
   match programContext.response root (request session attempt) entities with
   | .error _ => false
   | .ok response =>
@@ -152,8 +152,8 @@ def advance (session : Session) (attempt : Attempt) : Session :=
 /-- Record the exact request before each decision, then update on Allow. -/
 def replay
      (root : String) (initial : Session) (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) :
     List (Request × Bool) × Session :=
   let (state, rows) := attempts.foldl (fun (state, rows) attempt =>
     let req := request state attempt
@@ -164,8 +164,8 @@ def replay
 
 def decisions
      (root : String) (initial : Session) (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) :
     List Bool := ((replay (programContext := programContext)) root initial attempts).1.map Prod.snd
 
 def cases : List (String × String × Session × List Attempt × List Bool) := [
@@ -208,8 +208,8 @@ theorem deniedActionLeavesState :
   native_decide
 
 def rootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) : Bool :=
   ["Base", "Intent", "History", "Budget", "Integrated", "Incident",
     "Recovered"].all fun root => (programContext.publish root).isOk
 theorem rootsValidatedExact : rootsValidated = true := by native_decide
@@ -254,4 +254,4 @@ example : Cedar.Thm.AllEvaluateToBool incidentRevision.afterPolicies witness ent
   certifiedAuthorizationSound
     (incidentRevision.afterSnapshot schema witness entities) incidentCertificate
 
-end CedarPooSpec.BoundedSessionExample
+end VerticalPooSpec.BoundedSessionExample

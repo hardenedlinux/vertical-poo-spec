@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Fanout.SharedBudget
 
 /-! Export each admitted or rejected proposal with its pre-admission ledger. -/
 
-namespace CedarPooSpec.SharedBudgetExport
+namespace VerticalPooSpec.SharedBudgetExport
 
-open CedarPooSpec.SharedBudgetExample
+open VerticalPooSpec.SharedBudgetExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.SharedBudgetExample.model CedarPooSpec.SharedBudgetExample.schema :=
-      CedarPooSpec.SharedBudgetExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.SharedBudgetExample.model VerticalPooSpec.SharedBudgetExample.schema :=
+      VerticalPooSpec.SharedBudgetExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, root, initial, workers, _) in cases do
     for ((req, _), index) in ((replay (programContext := owner)) root initial workers).1.zipIdx do
       let receipt ← owner.case
@@ -24,4 +24,4 @@ def manifest
     rows := rows ++ [receipt]
   return { cases := rows }
 
-end CedarPooSpec.SharedBudgetExport
+end VerticalPooSpec.SharedBudgetExport

@@ -1,14 +1,14 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Payment.AgentPayment
 
-namespace CedarPooSpec.AgentPaymentExport
+namespace VerticalPooSpec.AgentPaymentExport
 
-open CedarPooSpec.AgentPaymentExample
+open VerticalPooSpec.AgentPaymentExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentExample.paymentModel CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentExample.paymentProgram) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentExample.paymentModel VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentExample.paymentProgram) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, root, account, origin, requested, _) in cases do
     for ((layerRoot, req), index) in (checks root account origin requested).zipIdx do
       let receipt ← owner.case
@@ -20,4 +20,4 @@ def manifest
     rows := rows ++ [receipt]
   return { cases := rows }
 
-end CedarPooSpec.AgentPaymentExport
+end VerticalPooSpec.AgentPaymentExport

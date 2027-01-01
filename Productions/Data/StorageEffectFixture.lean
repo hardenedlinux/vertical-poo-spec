@@ -1,28 +1,28 @@
-import CedarPooSpec.Data.StorageEffect
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Data.StorageEffect
+import VerticalPooSpec.PolicyJson
 import Lean.Data.Json
 
-namespace CedarPooSpec.Data.StorageEffectFixture
+namespace VerticalPooSpec.Data.StorageEffectFixture
 
-open Cedar.Spec CedarPooSpec.Data Lean
+open Cedar.Spec VerticalPooSpec.Data Lean
 
 private def obj (fields : List (String × Json)) : Json := Json.mkObj fields
 
 private def sourceJson (source : SourceLabel) : Json :=
-  obj [("resource", CedarPooSpec.PolicyJson.entity source.resource),
-    ("owner", CedarPooSpec.PolicyJson.entity source.owner),
+  obj [("resource", VerticalPooSpec.PolicyJson.entity source.resource),
+    ("owner", VerticalPooSpec.PolicyJson.entity source.owner),
     ("tenant", toJson source.tenant), ("restricted", toJson source.restricted)]
 
 private def destinationJson (destination : Destination) (tier : StorageTier) : Json :=
-  obj [("resource", CedarPooSpec.PolicyJson.entity destination.resource),
+  obj [("resource", VerticalPooSpec.PolicyJson.entity destination.resource),
     ("tenant", toJson destination.tenant),
-    ("accepted_owners", toJson (destination.acceptedOwners.map CedarPooSpec.PolicyJson.entity)),
+    ("accepted_owners", toJson (destination.acceptedOwners.map VerticalPooSpec.PolicyJson.entity)),
     ("accepts_restricted", toJson destination.acceptsRestricted),
     ("tier", toJson (if tier == .remote then "remote" else "durable-local"))]
 
 def effectJson (effect : StorageEffect) : Json :=
   obj [("operation_id", toJson effect.operationId),
-    ("subject", CedarPooSpec.PolicyJson.entity effect.subject),
+    ("subject", VerticalPooSpec.PolicyJson.entity effect.subject),
     ("purpose", toJson effect.purpose), ("snapshot_cid", toJson effect.snapshotCid),
     ("sources", toJson (effect.sources.map sourceJson)),
     ("destination", destinationJson effect.destination effect.tier),
@@ -107,10 +107,10 @@ def cases : List (String × StorageEffect × StorageClaim × CurrentStorageState
    ("denied", baseEffect, { baseClaim with allowed := false }, baseCurrent)]
 
 def fixture : Json :=
-  obj [("schema", toJson "cedar-poo-storage-effect-v1"),
+  obj [("schema", toJson "vertical-poo-storage-effect-v1"),
     ("cases", toJson (cases.map fun (name, effect, claim, current) =>
       obj [("name", toJson name), ("effect", effectJson effect),
         ("claim", claimJson claim), ("current", currentJson current),
         ("allow", toJson (effect.rawAdmitted claim current))]))]
 
-end CedarPooSpec.Data.StorageEffectFixture
+end VerticalPooSpec.Data.StorageEffectFixture

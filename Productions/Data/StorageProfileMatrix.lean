@@ -1,6 +1,6 @@
 import Productions.Data.StorageEffectFixture
 import Productions.Data.ProtectedStorageFixture
-import CedarPooSpec.Data.ProtectionProfile
+import VerticalPooSpec.Data.ProtectionProfile
 import Lean.Data.Json
 
 /-!
@@ -10,9 +10,9 @@ governance. Rust replays the checked JSON; the Host still authenticates its
 inputs and enforces the selected path.
 -/
 
-namespace CedarPooSpec.Data.StorageProfileMatrix
+namespace VerticalPooSpec.Data.StorageProfileMatrix
 
-open CedarPooSpec.Data Lean
+open VerticalPooSpec.Data Lean
 
 private def obj (fields : List (String × Json)) : Json := Json.mkObj fields
 
@@ -46,7 +46,7 @@ def protectedAllowed (effect : StorageEffect) (current : CurrentStorageState) : 
   (protectedDecision? effect current).getD false
 
 def fixture : Json :=
-  obj [("schema", toJson "cedar-poo-storage-profiles-v1"),
+  obj [("schema", toJson "vertical-poo-storage-profiles-v1"),
     ("cases", toJson (cases.map fun (name, effect, current) =>
       obj [("name", toJson name),
         ("effect", StorageEffectFixture.effectJson effect),
@@ -59,4 +59,4 @@ def fixture : Json :=
         ("profile_composed", toJson ((protectedDecision? effect current).isSome)),
         ("protected_allow", toJson (protectedAllowed effect current))]))]
 
-end CedarPooSpec.Data.StorageProfileMatrix
+end VerticalPooSpec.Data.StorageProfileMatrix

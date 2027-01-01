@@ -90,7 +90,7 @@ try{
   const path=relative(root,inputPath),raw=await readFile(await repositoryPath(root,path),'utf8');
   catalog=observeCatalog(raw);extraSources[path]=raw;
   await writeFile(resolve(root,generatedModel),catalogSysML(catalog));
-  Object.assign(extraSources,await captureFiles(root,['Examples/ManifestCatalog.lean','CedarPooSpec/Transport/SourceCatalog.lean','lean-toolchain','lakefile.toml','lake-manifest.json']));
+  Object.assign(extraSources,await captureFiles(root,['Examples/ManifestCatalog.lean','VerticalPooSpec/Transport/SourceCatalog.lean','lean-toolchain','lakefile.toml','lake-manifest.json']));
   binaries[producer]=sha(await readFile(await repositoryPath(root,producer)));
   lean={path,sha256:catalog.sha256,formatVersion:catalog.formatVersion,entries:catalog.entries.length,pools:catalog.pools};
  }

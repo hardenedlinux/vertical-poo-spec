@@ -3,12 +3,12 @@ import Examples.Enterprise.Payment.PaymentRelease
 
 /-! Typed industry objects must preserve existing contracts and affect actual
 Cedar decisions after a child override, while the parent remains unchanged. -/
-namespace CedarPooSpec.VerticalProfilesTest
+namespace VerticalPooSpec.VerticalProfilesTest
 
-open Cedar.Spec CedarPooSpec.Vertical.Health CedarPooSpec.Vertical.FinancialServices
+open Cedar.Spec VerticalPooSpec.Vertical.Health VerticalPooSpec.Vertical.FinancialServices
 
 namespace Health
-open CedarPooSpec.PriorAuthorizationInternalChannels
+open VerticalPooSpec.PriorAuthorizationInternalChannels
 
 def expectedMemory : DisclosureChannel :=
   { policyId := "write-shared-memory", action := remember,
@@ -67,7 +67,7 @@ example (profile : DisclosureProfile.Object)
 end Health
 
 namespace Financial
-open CedarPooSpec.PaymentReleaseExample
+open VerticalPooSpec.PaymentReleaseExample
 
 example : controllerRelease = controllerTemplate := by native_decide
 example : controllerPolicy = controllerTemplate.bounded := by native_decide
@@ -84,7 +84,7 @@ example : authorized "Integrated" bob release small = true ∧
     authorized "Restricted" bob release small = false ∧
     authorized "Restricted" carol release small = true ∧
     authorized "Integrated" bob release small = true := by native_decide
-example : (CedarPooSpec.PolicyJson.publish model "Restricted" schema).isOk = true := by
+example : (VerticalPooSpec.PolicyJson.publish model "Restricted" schema).isOk = true := by
   native_decide
 
 def invalidThreshold (text : String) : ControllerReleaseProfile.Object :=
@@ -106,4 +106,4 @@ def forgedControl : ControllerReleaseProfile.Object :=
 example : (ControllerReleaseProfile.policy? forgedControl).isNone = true := by native_decide
 end Financial
 
-end CedarPooSpec.VerticalProfilesTest
+end VerticalPooSpec.VerticalProfilesTest

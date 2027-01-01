@@ -1,5 +1,5 @@
 [package]
-name = "cedar-poo-bridge"
+name = "vertical-poo-bridge"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,8 @@ description = "Cedar conformance command-line application"
 [dependencies]
 cedar-policy.workspace = true
 serde.workspace = true
-cedar-poo-core.workspace = true
-cedar-poo-runtime.workspace = true
+vertical-poo-core.workspace = true
+vertical-poo-runtime.workspace = true
 serde_json.workspace = true
 libc = { version = "=0.2.189", optional = true }
 
@@ -19,7 +19,7 @@ asp-rust.workspace = true
 
 
 [features]
-gateway = ["cedar-poo-runtime/gateway"]
+gateway = ["vertical-poo-runtime/gateway"]
 allocation-observation = ["dep:libc"]
 
 [[test]]

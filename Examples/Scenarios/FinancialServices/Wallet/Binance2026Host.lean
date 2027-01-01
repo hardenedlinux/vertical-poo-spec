@@ -1,11 +1,11 @@
 import Examples.Scenarios.FinancialServices.Wallet.Binance2026
-import CedarPooSpec.Vertical.FinancialServices.PaymentHost
+import VerticalPooSpec.Vertical.FinancialServices.PaymentHost
 
 /-! Synthetic Host interpretation for the existing Binance Scenario. Tokens,
 bytes and receipts below are fixtures, not cryptographic or chain evidence. -/
-namespace CedarPooSpec.Binance2026Scenario.HostBoundary
-open CedarPooSpec.Vertical.FinancialServices CedarPooSpec.ZeroTrust
-open CedarPooSpec.WalletSigningExample PaymentHost
+namespace VerticalPooSpec.Binance2026Scenario.HostBoundary
+open VerticalPooSpec.Vertical.FinancialServices VerticalPooSpec.ZeroTrust
+open VerticalPooSpec.WalletSigningExample PaymentHost
 
 def state : State := ⟨Containment.clean, 7, none, false⟩
 def bytes : Bytes := [2, 7, 42]
@@ -38,7 +38,7 @@ def baseHost : Host where
     revoked := fun _ actual => actual.snapshot.current.gateway.revoked = true
     possession := fun _ raw _ => raw = bytes }
   registrarDecidable := fun _ _ _ => by
-    unfold CedarPooSpec.Gateway.PublicationReview.RegistrarAuthority.admitted
+    unfold VerticalPooSpec.Gateway.PublicationReview.RegistrarAuthority.admitted
     dsimp
     infer_instance
   source := fun actual => ⟨expected actual, fun item => decide (item = expected actual item.field), 10⟩
@@ -60,10 +60,10 @@ def invoke (actual : State) (candidate : Input) : Option (State × Bytes) := do
 
 def surface := model.surface (fun known candidate => reachable known candidate.request) invoke
 
-def foothold : CedarPooSpec.Attackers.State Capability State Bytes := model.initialState state
+def foothold : VerticalPooSpec.Attackers.State Capability State Bytes := model.initialState state
 
-def campaign : List (CedarPooSpec.Attackers.Action Capability Input) :=
-  CedarPooSpec.Binance2026Scenario.campaign.map fun action => match action with
+def campaign : List (VerticalPooSpec.Attackers.Action Capability Input) :=
+  VerticalPooSpec.Binance2026Scenario.campaign.map fun action => match action with
     | .acquire capability => .acquire capability
     | .call request => .call { input state with request }
 
@@ -85,4 +85,4 @@ def observations : List Observation := [
     (input committed) plan ack).isSome⟩,
   ⟨"lost-reply-retry", (PaymentHost.emit host emitted.next (input emitted.next) plan ack).isSome⟩]
 
-end CedarPooSpec.Binance2026Scenario.HostBoundary
+end VerticalPooSpec.Binance2026Scenario.HostBoundary

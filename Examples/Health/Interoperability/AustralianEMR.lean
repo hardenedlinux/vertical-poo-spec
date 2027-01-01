@@ -1,9 +1,9 @@
 import Cedar.Validation.RequestEntityValidator
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.SchemaJson
-import CedarPooSpec.Governance.Veto
-import CedarPooSpec.Vertical.Health.Region.Australia
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.SchemaJson
+import VerticalPooSpec.Governance.Veto
+import VerticalPooSpec.Vertical.Health.Region.Australia
 
 /-!
 Synthetic eMR discharge-document upload. An external FHIR/terminology service
@@ -11,12 +11,12 @@ and the Host validate content, identifiers, and versioned profiles. Cedar
 decides whether this particular patient-bound upload may proceed.
 -/
 
-namespace CedarPooSpec.AustralianEMRExample
+namespace VerticalPooSpec.AustralianEMRExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance
-open CedarPooSpec.Vertical.Health.ClinicalExchange
-open CedarPooSpec.Vertical.Health.Region.Australia
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance
+open VerticalPooSpec.Vertical.Health.ClinicalExchange
+open VerticalPooSpec.Vertical.Health.Region.Australia
 
 def serviceType : EntityType := ⟨"EMRService", []⟩
 def documentType : EntityType := ⟨"ClinicalDocument", []⟩
@@ -103,8 +103,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 
@@ -147,8 +147,8 @@ def cases : List (String × String × Request × Decision) := [
     { patientDeclinedUpload := true }, .deny)]
 
 def casesConform
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AustralianEMRExample.model CedarPooSpec.AustralianEMRExample.schema :=
-      CedarPooSpec.AustralianEMRExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AustralianEMRExample.model VerticalPooSpec.AustralianEMRExample.schema :=
+      VerticalPooSpec.AustralianEMRExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   match programContext.response root req entities with
   | .error _ => false
   | .ok answer =>
@@ -161,4 +161,4 @@ theorem incidentChangesOnePolicy :
     ((model.compileRevision "Governed" "Incident").toOption.get
       (by native_decide)).changedPolicyIds = ["emr-upload-incident"] := by native_decide
 
-end CedarPooSpec.AustralianEMRExample
+end VerticalPooSpec.AustralianEMRExample

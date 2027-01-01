@@ -52,7 +52,7 @@ must compose the new financial signing boundary rather than relabel dispatch.
 
 * Model and composition
 
-[[file:../../../../CedarPooSpec/Vertical/FinancialServices/PaymentSigning.lean][PaymentSigning]] belongs to the financial vertical and imports the existing
+[[file:../../../../VerticalPooSpec/Vertical/FinancialServices/PaymentSigning.lean][PaymentSigning]] belongs to the financial vertical and imports the existing
 payment ledger and shared Gateway effect contract. It introduces no Cedar
 evaluator, deployment service, credential manager or alternative payment
 ledger. =PaymentOperation.authorizedAtUse= factors the existing authorization,
@@ -94,7 +94,7 @@ those finite evaluations from the reusable proofs.
 
 * Explicit attacker view and trace proofs
 
-[[file:../../../../CedarPooSpec/Attackers/ProfileObject.lean][Attackers.ProfileObject]] owns the LeanPoo object family. Its initial-capability,
+[[file:../../../../VerticalPooSpec/Attackers/ProfileObject.lean][Attackers.ProfileObject]] owns the LeanPoo object family. Its initial-capability,
 acquisition-rule, isolated-boundary and goal slots derive a certified model from
 final self. Cooperative C4 extensions add industry contributions. Shared-base
 diamonds remain in one declaration source. =Session= reads use the existing
@@ -105,7 +105,7 @@ The generic =certified_isolation= law obtains its premises from that selected
 model. Payment and health fixture branches exercise the same family in
 =Tests.Attackers.ProfileObject=; the health fixture is not a healthcare runtime.
 
-[[file:../../../../CedarPooSpec/Attackers/Trace.lean][Attackers.Trace]] is the reusable functional execution owner of acquisition rules,
+[[file:../../../../VerticalPooSpec/Attackers/Trace.lean][Attackers.Trace]] is the reusable functional execution owner of acquisition rules,
 capability knowledge, attempted calls, refused attempts and executable traces.
 It has no financial, Gateway, Examples or Tests dependency. Its generic
 =run_preserves_absence= theorem preserves an initially absent capability when
@@ -347,7 +347,7 @@ signature. Undisclosed AI exploit mechanics remain unknown.
 The first composition audit retained a concrete negative control: calling
 =exposure.pause= alone does not update a separate =PaymentSigning.Current=.
 An otherwise valid request can still pass that separate signing image. The new
-[[file:../../../../CedarPooSpec/Vertical/FinancialServices/PaymentContainment.lean][PaymentContainment]] boundary therefore composes the actual current signer and
+[[file:../../../../VerticalPooSpec/Vertical/FinancialServices/PaymentContainment.lean][PaymentContainment]] boundary therefore composes the actual current signer and
 wallet/network-bound exposure in one snapshot. It is a stricter consumer of the
 existing payment signing contract, not an alternative policy evaluator.
 
@@ -384,7 +384,7 @@ physical wallet reproduction.
 
 [[file:HostTrustAudit.org][The Host trust audit]] maps each of the eight original premises to existing
 Lean POO owners, new executable constraints, refusal controls and required native
-evidence. [[file:../../../../CedarPooSpec/Vertical/FinancialServices/PaymentHost.lean][PaymentHost]] composes pinned registrar/fact/decoder interpretations with
+evidence. [[file:../../../../VerticalPooSpec/Vertical/FinancialServices/PaymentHost.lean][PaymentHost]] composes pinned registrar/fact/decoder interpretations with
 an exact prepare/commit/handoff journal. It rechecks at use, consumes the pending
 slot and retains unknown exposure; no physical signer or durable store is added.
 

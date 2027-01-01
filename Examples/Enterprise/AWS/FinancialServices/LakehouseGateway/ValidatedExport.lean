@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.AWS.FinancialServices.LakehouseGateway.LakehouseGateway
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 
-namespace CedarPooSpec.LakehouseGatewayValidatedExport
+namespace VerticalPooSpec.LakehouseGatewayValidatedExport
 
-open CedarPooSpec.LakehouseGatewayExample
+open VerticalPooSpec.LakehouseGatewayExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.LakehouseGatewayExample.model CedarPooSpec.LakehouseGatewayExample.schema :=
-      CedarPooSpec.LakehouseGatewayExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.LakehouseGatewayExample.model VerticalPooSpec.LakehouseGatewayExample.schema :=
+      VerticalPooSpec.LakehouseGatewayExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, user, action, location, _) in sourceCases do
     let source ← owner.case
         name "source-combined" "SourceCombined" (request user action location) entities
@@ -21,6 +21,6 @@ def manifest
       let row ← owner.case
           s!"{root.toLower}-{label}-geography" root.toLower root (request adjusterUS queryClaims location) entities
       rows := rows ++ [row]
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.LakehouseGatewayValidatedExport
+end VerticalPooSpec.LakehouseGatewayValidatedExport

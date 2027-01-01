@@ -84,7 +84,7 @@ impl Lineage {
     pub fn export(&self) -> LineageBatch {
         LineageBatch {
             format_version: 1,
-            kind: "cedar-poo-source-lineage",
+            kind: "vertical-poo-source-lineage",
             edges: self.edges.clone(),
         }
     }

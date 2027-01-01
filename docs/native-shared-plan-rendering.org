@@ -13,7 +13,7 @@ its [[https://github.com/tao3k/lean-poo/actions/runs/41317131525][exact-revision
 The [[file:lean-poo-alignment.org][API/caller/proof map]] follows executable interfaces, not imported index models.
 
 Baseline is Cedar =df982993c8a8b5a4f12032def439d2e6f51dbdd8= with POO
-=79747477d7262e686cbc1da673ed968b0f1ea942=. Its [[https://github.com/hardenedlinux/cedar-poo-spec/blob/df982993c8a8b5a4f12032def439d2e6f51dbdd8/docs/native-shared-plan-rendering.org][pinned audit]] preserves the preceding
+=79747477d7262e686cbc1da673ed968b0f1ea942=. Its [[https://github.com/hardenedlinux/vertical-poo-spec/blob/df982993c8a8b5a4f12032def439d2e6f51dbdd8/docs/native-shared-plan-rendering.org][pinned audit]] preserves the preceding
 allocation increase, all older non-wins, exact CI and unresolved startup evidence.
 At this pass's start the old Cedar build root was absent. Baseline Lean images
 were recovered from the preserved pre-cold backup and match every preceding hot
@@ -154,7 +154,7 @@ library entry is =lake build contextSlotScale=, then for example:
 In SPEC, =just bench-catalog-preparation= builds =manifestLifecycleNative= and
 runs its =benchmark= mode directly. Its workload, warmup, samples, checksum and
 =IO.monoNanosNow= clocks are Lean, with no Python benchmark dependency. Rust's
-existing =cedar-poo-bridge benchmark-catalog= independently measures its SDK work.
+existing =vertical-poo-bridge benchmark-catalog= independently measures its SDK work.
 
 The external process/resource receipts below have a separate role. Python only
 launches fixed children, checks their bytes/identity and reads OS observations;
@@ -475,8 +475,8 @@ This unchanged-code control locates most of this pair's wall regression in the
 Rust stage; it does not identify an exclusive scheduler, allocator or kernel
 cause. Lean encoder gains alone cannot remove that independent variability.
 
-The preceding baseline revision's [[https://github.com/hardenedlinux/cedar-poo-spec/actions/runs/41327182134][four-job semantic/native CI]] and
-[[https://github.com/hardenedlinux/cedar-poo-spec/actions/runs/41327182168][both platform rendering jobs]] pass. Downloaded native logs contain all 832
+The preceding baseline revision's [[https://github.com/hardenedlinux/vertical-poo-spec/actions/runs/41327182134][four-job semantic/native CI]] and
+[[https://github.com/hardenedlinux/vertical-poo-spec/actions/runs/41327182168][both platform rendering jobs]] pass. Downloaded native logs contain all 832
 stage measurements (416 timing and 416 small-allocation counts), the unchanged
 nine ordinary measurements and full-production-wire equality. Final-candidate
 remote CI is a separate required receipt; baseline CI is not reused as its pass.

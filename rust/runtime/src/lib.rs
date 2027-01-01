@@ -16,7 +16,7 @@ pub use observation::ReplayMetrics;
 mod schema;
 mod schema_preparation;
 pub use bridge::check_direct_sources;
-use cedar_poo_core::{CompiledPolicyJson, TemplateSourceJson};
+use vertical_poo_core::{CompiledPolicyJson, TemplateSourceJson};
 pub use input::{Case, Manifest, ReplayReceipt, RequestInput};
 pub use policy_codec::{
     check_template_source, load_policy_set, load_template_source, render_artifacts,

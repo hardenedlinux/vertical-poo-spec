@@ -1,5 +1,5 @@
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use cedar_poo_commerce_mandate::checkout::{
+use vertical_poo_commerce_mandate::checkout::{
     AP2_SOURCE_REVISION, Audience, CheckoutConstraintCoverage, CheckoutContext, MandateError,
     MerchantId, ServerNonce, TransactionContext,
 };
@@ -117,7 +117,7 @@ impl Sample {
             )
         );
         // Parent hash is obtained through the existing independently qualified SHA helper.
-        let digest = cedar_poo_commerce::signatures::sha256_hex(root.as_bytes());
+        let digest = vertical_poo_commerce::signatures::sha256_hex(root.as_bytes());
         let bytes: Vec<_> = digest
             .as_bytes()
             .as_chunks::<2>()
@@ -238,7 +238,7 @@ fn malformed_bounds_and_empty_host_inputs_refuse_verification() {
 }
 
 fn hash_bytes(bytes: &[u8]) -> String {
-    let hex = cedar_poo_commerce::signatures::sha256_hex(bytes);
+    let hex = vertical_poo_commerce::signatures::sha256_hex(bytes);
     let decoded: Vec<_> = hex
         .as_bytes()
         .as_chunks::<2>()

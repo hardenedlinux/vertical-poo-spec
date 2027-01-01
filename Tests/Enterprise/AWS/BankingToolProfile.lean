@@ -1,9 +1,9 @@
 import Examples.Enterprise.AWS.FinancialServices.MultiAccountBanking.MultiAccountBanking
 
-namespace CedarPooSpec.AWS.BankingToolProfileTest
+namespace VerticalPooSpec.AWS.BankingToolProfileTest
 
-open CedarPooSpec.MultiAccountBankingExample
-open CedarPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.MultiAccountBankingExample
+open VerticalPooSpec.Vertical.FinancialServices
 
 def expectedPaused : BankingToolOwner :=
   { transactionTemplate with actions := transactionTools.filter (· != transfer) }
@@ -22,4 +22,4 @@ theorem transactionPauseAndRecoveryUseOneOwnerPrototype :
     resumedTransactionOwner.policy = transactionTemplate.policy := by
   native_decide
 
-end CedarPooSpec.AWS.BankingToolProfileTest
+end VerticalPooSpec.AWS.BankingToolProfileTest

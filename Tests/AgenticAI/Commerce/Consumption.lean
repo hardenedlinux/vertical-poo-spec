@@ -1,8 +1,8 @@
 import Tests.AgenticAI.Commerce.Projection
 
-namespace CedarPooSpec.AgenticAI.CommerceConsumptionTest
-open CedarPooSpec.AgenticAI.Commerce
-open CedarPooSpec.AgenticAI.CommerceProjectionTest
+namespace VerticalPooSpec.AgenticAI.CommerceConsumptionTest
+open VerticalPooSpec.AgenticAI.Commerce
+open VerticalPooSpec.AgenticAI.CommerceProjectionTest
 
 theorem credentialReissueCannotConsumeAgain :
     consumptionAfter.claim 2 sharedAfter { offer with verified := true } sharedPurchase
@@ -32,4 +32,4 @@ theorem differentProviderReceiptDenied :
     dispatch.acceptsReceipt { receipt with providerId := "other" } = false := by decide
 theorem unsignedProviderReceiptDenied :
     dispatch.acceptsReceipt { receipt with verified := false } = false := by decide
-end CedarPooSpec.AgenticAI.CommerceConsumptionTest
+end VerticalPooSpec.AgenticAI.CommerceConsumptionTest

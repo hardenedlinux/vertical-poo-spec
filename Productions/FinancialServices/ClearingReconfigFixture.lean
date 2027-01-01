@@ -1,4 +1,4 @@
-import CedarPooSpec.Vertical.FinancialServices.ClearingReconfigMop
+import VerticalPooSpec.Vertical.FinancialServices.ClearingReconfigMop
 import LeanPoo.Challenge.Audit
 import Lean.Data.Json
 
@@ -21,14 +21,14 @@ production clearing vulnerabilities (pure semantic names, zero numbering):
 Strictly isolated inside `Productions/`: zero `Examples/` or `Tests/` imports.
 -/
 
-namespace CedarPooSpec.Production.FinancialServices.ClearingReconfigFixture
+namespace VerticalPooSpec.Production.FinancialServices.ClearingReconfigFixture
 
 open LeanPoo.Object
 open LeanPoo.Functional.DeclarativeMetadata
 open LeanPoo.Business
 open LeanPoo.Quint
 open LeanPoo.Verification
-open CedarPooSpec.Vertical.FinancialServices.ClearingReconfigMop
+open VerticalPooSpec.Vertical.FinancialServices.ClearingReconfigMop
 
 /-! ## 1. Production Corridors, Signer Pools & States -/
 
@@ -324,4 +324,4 @@ def clearingDynamicPipeline? : Except String (LeanPoo.Challenge.Pipeline LeanPoo
       , ("params", Lean.Json.mkObj [("enableTlcEscalation", .bool true)]) ])
     LeanPoo.Challenge.builtinRegistry
 
-end CedarPooSpec.Production.FinancialServices.ClearingReconfigFixture
+end VerticalPooSpec.Production.FinancialServices.ClearingReconfigFixture

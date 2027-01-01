@@ -1,6 +1,6 @@
-import CedarPooSpec.ZeroTrust
+import VerticalPooSpec.ZeroTrust
 
-namespace CedarPooSpec.ZeroTrustObjectTest
+namespace VerticalPooSpec.ZeroTrustObjectTest
 open ZeroTrust
 
 def original : Requirement Unit Nat := fun _ value => value ≤ 10
@@ -88,4 +88,4 @@ theorem weaker_child_is_not_a_refinement :
 #print axioms raw_override_parent_weakening_counterexample
 #print axioms retained_parent_blocks_that_counterexample
 #print axioms composed_source_reads_and_parent_are_preserved
-end CedarPooSpec.ZeroTrustObjectTest
+end VerticalPooSpec.ZeroTrustObjectTest

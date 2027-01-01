@@ -105,8 +105,8 @@ Cedar permissions or make a provenance graph complete by themselves.
 
 * Reuse boundaries
 
-[[file:../CedarPooSpec/ZeroTrust/Model.lean][ZeroTrust observations]] currently carry generation and typed attributes;
-[[file:../CedarPooSpec/Gateway/ZeroTrust.lean][Gateway current admission]] supplies the active-release join;
+[[file:../VerticalPooSpec/ZeroTrust/Model.lean][ZeroTrust observations]] currently carry generation and typed attributes;
+[[file:../VerticalPooSpec/Gateway/ZeroTrust.lean][Gateway current admission]] supplies the active-release join;
 [[file:../rust/commerce-mandate/src/wire.rs][mandate verification]] already checks ES256 signatures and exact token
 bytes; [[file:../rust/runtime/src/schema.rs][Rust schema replay]] performs SDK validation.
 [[file:rfc/0010-zero-trust.org][RFC 0010]] identifies the existing Weaver final-boundary correspondence
@@ -144,7 +144,7 @@ world-continuity check is retained and strengthened at registration/use boundari
 cross-world publication through that history refuses explicitly.
 
 The POO lifecycle Contracts and kernel laws are in
-[[file:../CedarPooSpec/Gateway/Lifecycle.lean][Gateway.Lifecycle]]. Full-domain native replay includes current facts and
+[[file:../VerticalPooSpec/Gateway/Lifecycle.lean][Gateway.Lifecycle]]. Full-domain native replay includes current facts and
 policy changes as well as retained outcome uncertainty. Physical antirollback,
 issuer truth, live clock readers, complete external IO mediation and temporal
 fairness are still not established by these finite simulations or by a Cedar

@@ -19,11 +19,11 @@ eliminate five production multi-hop agentic commerce vulnerabilities:
 * Layer Isolation & Verification
 
 - [[file:CommerceAuditFixture.lean][CommerceAuditFixture]] imports only
-  =CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop= and =Lean.Data.Json=
+  =VerticalPooSpec.AgenticAI.Commerce.DelegatedCommerceMop= and =Lean.Data.Json=
   (zero =Examples/= or =Tests/= imports), complying with =just check-lean-layers=.
 
 #+begin_src sh
-lake build CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop \
+lake build VerticalPooSpec.AgenticAI.Commerce.DelegatedCommerceMop \
            Productions.AgenticAI.CommerceAuditFixture \
            Tests.AgenticAI.CommerceMopAudit
 just check-lean-layers

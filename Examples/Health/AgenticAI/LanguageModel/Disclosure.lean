@@ -1,11 +1,11 @@
-import CedarPooSpec.Data.LineageProfile
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Data.LineageProfile
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Health.Pseudonymization
-import CedarPooSpec.Data.DerivedArtifact
-import CedarPooSpec.Data.CumulativeDisclosure
-import CedarPooSpec.AgenticAI.Boundary
-import CedarPooSpec.Governance.ScopedApproval
-import CedarPooSpec.Governance.Personnel.Delegation
+import VerticalPooSpec.Data.DerivedArtifact
+import VerticalPooSpec.Data.CumulativeDisclosure
+import VerticalPooSpec.AgenticAI.Boundary
+import VerticalPooSpec.Governance.ScopedApproval
+import VerticalPooSpec.Governance.Personnel.Delegation
 import LeanPoo.Object.Definition
 
 /-!
@@ -15,12 +15,12 @@ The Cedar `agent` principal is its delegated execution identity; source labels,
 approvals, and the shared release counter are Host-owned state.
 -/
 
-namespace CedarPooSpec.AgenticAI.LanguageModel.Disclosure
+namespace VerticalPooSpec.AgenticAI.LanguageModel.Disclosure
 
 open Cedar.Spec Cedar.Data Cedar.Validation
-open CedarPooSpec.PolicyModules CedarPooSpec.Governance CedarPooSpec.Data
-open CedarPooSpec.AgenticAI
-open CedarPooSpec.PseudonymizationExample
+open VerticalPooSpec.PolicyModules VerticalPooSpec.Governance VerticalPooSpec.Data
+open VerticalPooSpec.AgenticAI
+open VerticalPooSpec.PseudonymizationExample
 
 def sinkType : EntityType := ⟨"DisclosureSink", []⟩
 def publish : EntityUID := ⟨actionType, "publish-derived-result"⟩
@@ -56,8 +56,8 @@ def publicationEntities : Entities := Map.make (entities.toList ++ [
 
 def source (resource : EntityUID) : SourceLabel :=
   { resource, owner := steward, tenant := "hospital-a", restricted := true }
-abbrev LineageKey := CedarPooSpec.Data.LineageProfile.Key
-abbrev LineageValue := CedarPooSpec.Data.LineageProfile.Value
+abbrev LineageKey := VerticalPooSpec.Data.LineageProfile.Key
+abbrev LineageValue := VerticalPooSpec.Data.LineageProfile.Value
 
 /-- The inherited computation observes the final source list and digest. -/
 def hospitalPrototype : Except (LeanPoo.Object.Dataflow.Error LineageKey)
@@ -86,7 +86,7 @@ def joinedPrototype : Except String
       (fun _ => "invalid joined prototype")
 
 def joinedResult : DerivedArtifact :=
-  (CedarPooSpec.Data.LineageProfile.artifact?
+  (VerticalPooSpec.Data.LineageProfile.artifact?
     (joinedPrototype.toOption.get (by native_decide))).get (by native_decide)
 
 theorem joinedResultRetainsBothSources :
@@ -158,8 +158,8 @@ def publicationModelResult : Except LeanPoo.C4.Error Model := do
 def publicationModel : Model := publicationModelResult.toOption.get (by native_decide)
 
 /-- Retain checked policies for this exact model/schema, never request decisions. -/
-def program : CedarPooSpec.Functional.Program publicationModel publicationSchema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard publicationModel publicationSchema
+def program : VerticalPooSpec.Functional.Program publicationModel publicationSchema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard publicationModel publicationSchema
     (publicationModel.modules.map (·.name)) (by native_decide)
 
 /-- Only composed roots may be used to prepare an external disclosure. The
@@ -199,7 +199,7 @@ structure State where
   recipientGrants : List (EntityUID × String) := []
   cohort : CumulativeDisclosure.Ledger := {}
   approvals : List ScopedApproval := []
-  delegations : List CedarPooSpec.Governance.Personnel.Delegation := []
+  delegations : List VerticalPooSpec.Governance.Personnel.Delegation := []
   auditReady : Bool := true
   audit : List String := []
   deriving DecidableEq
@@ -208,7 +208,7 @@ def approval (resource : EntityUID) : ScopedApproval :=
   { id := "study-one", approver := steward, actor := agent,
     operation := publish, purpose := "study-one", source := resource,
     target := studyWorkspace, revision := 0, expiresAt := 10 }
-def delegation (resource : EntityUID) : CedarPooSpec.Governance.Personnel.Delegation :=
+def delegation (resource : EntityUID) : VerticalPooSpec.Governance.Personnel.Delegation :=
   { id := "study-one-agent", origin := steward, agent := agent,
     action := publish, asset := resource, destination := studyWorkspace,
     purpose := "study-one", revision := 0, expiresAt := 10 }
@@ -258,7 +258,7 @@ def selectionBound (state : State) (effect : Effect) : Bool :=
   match sink with
   | none => false
   | some sink =>
-      CedarPooSpec.AgenticAI.admitted
+      VerticalPooSpec.AgenticAI.admitted
         { action := if effect.selectionDelta.isSome then .selectionMutation else .contentWrite
           sink, intendedSelection := effect.selectionDelta
           observedSelection := state.observedSelection
@@ -293,8 +293,8 @@ def projectedRequest (state : State) (effect : Effect) : Request :=
 
 def authorized
      (root : String) (state : State) (effect : Effect)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
-      CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
+      VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Bool :=
   match programContext.authorize root [projectedRequest state effect] publicationEntities with
   | .error _ => false
   | .ok receipt => receipt.allowed
@@ -311,8 +311,8 @@ structure Ticket where
 
 def prepare
      (root : DeployableRoot) (state : State) (effect : Effect)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
-      CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option Ticket :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
+      VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option Ticket :=
   if effect.channel.isEmpty || !(authorized (programContext := programContext)) root.name state effect then none
   else some ⟨root, state.epoch, state.approvalRevision, state.delegationRevision,
     state.policyRevision, state.audienceRevision, effect⟩
@@ -321,8 +321,8 @@ def prepare
     and audit before making either channel's external effect visible. -/
 def redeem
      (state : State) (ticket : Ticket) (effect : Effect)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
-      CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
+      VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State :=
   if ticket.epoch != state.epoch ||
       ticket.approvalRevision != state.approvalRevision ||
       ticket.delegationRevision != state.delegationRevision ||
@@ -362,8 +362,8 @@ theorem shared_revision_retires_competing_ticket (state next : State)
 
 def release
      (root : DeployableRoot) (state : State) (effect : Effect)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
-      CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
+      VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State := do
   let ticket ← (prepare (programContext := programContext)) root state effect
   (redeem (programContext := programContext)) state ticket effect
 
@@ -447,8 +447,8 @@ def secondCohort : Effect :=
     candidateIds := ["p3", "p4", "p5", "p6"] }
 
 def cohortAfterFirst
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
-      CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
+      VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State := do
   let next ← (release (programContext := programContext)) .governed cohortInitial firstCohort
   some { next with observedDigest := "cohort-second" }
 
@@ -479,8 +479,8 @@ def selectionSecond : Effect :=
     artifact := { joinedResult with digest := "selection-second" },
     payloadDigest := "selection-second", selectionDelta := some secondSelection }
 def selectionAfterFirst
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
-      CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
+      VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Option State := do
   let next ← (release (programContext := programContext)) .governed selectionInitial selectionFirst
   some { { next with observedDigest := "selection-second" } with
     observedSelection := some secondSelection }
@@ -564,8 +564,8 @@ def cases : List (String × String × State × Effect × Decision) := [
   ("source-recovered", "DerivedPublicationRecovered", initial, workspaceEffect, .allow)]
 
 def casesConform
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel CedarPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
-      CedarPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Bool := cases.all fun (_, root, state, effect, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationModel VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.publicationSchema :=
+      VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.program) : Bool := cases.all fun (_, root, state, effect, expected) =>
   match programContext.authorize root [projectedRequest state effect] publicationEntities with
   | .error _ => false
   | .ok receipt => receipt.responses.all fun answer =>
@@ -573,4 +573,4 @@ def casesConform
 
 theorem casesConformFully : casesConform = true := by native_decide
 
-end CedarPooSpec.AgenticAI.LanguageModel.Disclosure
+end VerticalPooSpec.AgenticAI.LanguageModel.Disclosure

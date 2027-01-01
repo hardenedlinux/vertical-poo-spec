@@ -1,9 +1,9 @@
 import Examples.Cloud.DataProtection.GoogleSdpRelease
 
-namespace CedarPooSpec.Cloud.DataProtection.GoogleSdpReleaseTest
+namespace VerticalPooSpec.Cloud.DataProtection.GoogleSdpReleaseTest
 
-open CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease
-open CedarPooSpec.PolicyModules
+open VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease
+open VerticalPooSpec.PolicyModules
 
 theorem selectedRowUsesNamedContext :
     recipe.select row = .ok selectedInput := by native_decide
@@ -17,7 +17,7 @@ theorem choiceDecisionsExact :
 
 theorem combinedRootsPublish :
     ["CustomerDataRelease", "CustomerIncident", "CustomerRecovered"].all
-      (fun root => (CedarPooSpec.PolicyJson.publish model root schema).isOk) = true := by
+      (fun root => (VerticalPooSpec.PolicyJson.publish model root schema).isOk) = true := by
   native_decide
 
 theorem incidentKeepsRecipeOwner :
@@ -25,4 +25,4 @@ theorem incidentKeepsRecipeOwner :
       (by native_decide)).changedPolicyIds = ["affected-artifact-quarantine"] := by
   native_decide
 
-end CedarPooSpec.Cloud.DataProtection.GoogleSdpReleaseTest
+end VerticalPooSpec.Cloud.DataProtection.GoogleSdpReleaseTest

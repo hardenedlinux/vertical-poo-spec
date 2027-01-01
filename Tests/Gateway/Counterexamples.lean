@@ -1,6 +1,6 @@
 import Tests.Gateway.Fixture
 
-namespace CedarPooSpec.GatewayTest
+namespace VerticalPooSpec.GatewayTest
 
 private def initialResult := consume {} grants "approval"
 
@@ -41,9 +41,9 @@ def weakenedProfile : Gateway.Profile := { profile with requiredChecks := ["sour
 #guard !(authorize (currentContext := { context with policyRevision := 2 })).isOk
 
 -- Equal policy bodies/zero pointwise Delta cannot compare distinct fact worlds.
-#guard !(CedarPooSpec.Authorization.Delta.errorFreeAllow [permitPolicy]
+#guard !(VerticalPooSpec.Authorization.Delta.errorFreeAllow [permitPolicy]
     ⟨request "invoke" false, entities⟩)
-#guard CedarPooSpec.Authorization.Delta.errorFreeAllow [permitPolicy]
+#guard VerticalPooSpec.Authorization.Delta.errorFreeAllow [permitPolicy]
     ⟨request "invoke" true, entities⟩
 
 -- Fresh context at admission says nothing about a later epoch at dispatch.
@@ -59,4 +59,4 @@ private instance : BEq UnlawfulEffect := ⟨fun _ _ => true⟩
     (⟨[⟨"approval", UnlawfulEffect.invoke, 1, 0⟩]⟩ : Admission.AuthorityLedger UnlawfulEffect)
     "approval" UnlawfulEffect.tool).isOk
 
-end CedarPooSpec.GatewayTest
+end VerticalPooSpec.GatewayTest

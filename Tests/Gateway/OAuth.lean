@@ -1,9 +1,9 @@
-import CedarPooSpec.Gateway.OAuth
-import CedarPooSpec.Platform.AWS.AgentCore.Gateway
-import CedarPooSpec.Vertical.Health.FHIR.ConsumerAccess
+import VerticalPooSpec.Gateway.OAuth
+import VerticalPooSpec.Platform.AWS.AgentCore.Gateway
+import VerticalPooSpec.Vertical.Health.FHIR.ConsumerAccess
 
 namespace Tests.Gateway.OAuth
-open CedarPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth
 
 private def actor : Identity := ⟨"https://issuer.example", "agent", "agent-client"⟩
 private def target : Target := ⟨actor, "payments", ["approve"], "POST", "https://gateway.example/pay"⟩
@@ -46,9 +46,9 @@ theorem mtls_requires_the_authenticated_peer :
   native_decide
 
 theorem profiles_use_the_same_oauth_requirement
-    (base : CedarPooSpec.ZeroTrust.Framework E V) (observe : E → V → CurrentUse) :
-    CedarPooSpec.Platform.AWS.AgentCore.withOAuth base observe =
-      CedarPooSpec.Vertical.Health.FHIR.withOAuth base observe := rfl
+    (base : VerticalPooSpec.ZeroTrust.Framework E V) (observe : E → V → CurrentUse) :
+    VerticalPooSpec.Platform.AWS.AgentCore.withOAuth base observe =
+      VerticalPooSpec.Vertical.Health.FHIR.withOAuth base observe := rfl
 
 private def authority : Authority :=
   { activeGrants := [grant], now := 14, maxProofAge := 5 }
@@ -82,10 +82,10 @@ theorem revoked_authority_refuses_fresh_proof_and_bound_mtls :
 
 end Tests.Gateway.OAuth
 
-#print axioms CedarPooSpec.Gateway.OAuth.receipt_requires_current_bound_token
-#print axioms CedarPooSpec.Gateway.OAuth.strengthened_preserves_gateway
-#print axioms CedarPooSpec.Gateway.OAuth.revoked_grant_blocks_continuing_use
+#print axioms VerticalPooSpec.Gateway.OAuth.receipt_requires_current_bound_token
+#print axioms VerticalPooSpec.Gateway.OAuth.strengthened_preserves_gateway
+#print axioms VerticalPooSpec.Gateway.OAuth.revoked_grant_blocks_continuing_use
 
-#print axioms CedarPooSpec.Gateway.OAuth.same_proof_refused_after_commit
-#print axioms CedarPooSpec.Gateway.OAuth.revoke_blocks_next_use
-#print axioms CedarPooSpec.Gateway.OAuth.commit_preserves_revocations
+#print axioms VerticalPooSpec.Gateway.OAuth.same_proof_refused_after_commit
+#print axioms VerticalPooSpec.Gateway.OAuth.revoke_blocks_next_use
+#print axioms VerticalPooSpec.Gateway.OAuth.commit_preserves_revocations

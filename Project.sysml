@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 hardenedlinux Linux Team and Contributors
 // SPDX-License-Identifier: Apache-2.0
 // Project entry and source ownership, not runtime authorization or proof closure.
-package CedarProject {
+package VerticalProject {
  private import ScalarValues::*;
  attribute typescriptRoot : String = "dev/ts";
  attribute sysmlRoot : String = "dev/sysml";

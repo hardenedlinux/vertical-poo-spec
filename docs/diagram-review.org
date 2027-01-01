@@ -193,27 +193,27 @@ references follow reading groups; they are not new proof identities.
 
 | Figure | Reference | Actual declaration |
 |--------+-----------+--------------------|
-| zero-trust-model-proofs | A1 | [[file:../CedarPooSpec/ZeroTrust/Model.lean][CedarPooSpec.ZeroTrust.Framework]] |
-| zero-trust-model-proofs | A2 | [[file:../CedarPooSpec/ZeroTrust/Composition.lean][CedarPooSpec.ZeroTrust.Framework.required]] |
-| zero-trust-model-proofs | A3 | [[file:../CedarPooSpec/ZeroTrust/Composition.lean][CedarPooSpec.ZeroTrust.with_requirement_preserves_framework]] |
-| zero-trust-model-proofs | B1 | [[file:../CedarPooSpec/ZeroTrust/Continuous.lean][CedarPooSpec.ZeroTrust.changed_generation_blocks]] |
-| zero-trust-model-proofs | B2 | [[file:../CedarPooSpec/ZeroTrust/Continuous.lean][CedarPooSpec.ZeroTrust.effect_step_rechecks]] |
-| zero-trust-model-proofs | B3 | [[file:../CedarPooSpec/ZeroTrust/UsageControl.lean][CedarPooSpec.ZeroTrust.usage_retains_core]] |
-| zero-trust-model-proofs | B4 | [[file:../CedarPooSpec/ZeroTrust/UsageControl.lean][CedarPooSpec.ZeroTrust.usage_rechecks_after_recovery]] |
-| zero-trust-model-proofs | C1 | [[file:../CedarPooSpec/ZeroTrust/Continuous.lean][CedarPooSpec.ZeroTrust.run_generation_monotone]] |
-| zero-trust-model-proofs | C2 | [[file:../CedarPooSpec/ZeroTrust/Continuous.lean][CedarPooSpec.ZeroTrust.Observation.retired_cut_refuses_after_run]] |
-| zero-trust-model-proofs | C3 | [[file:../Tests/ZeroTrust/Functional.lean][CedarPooSpec.ZeroTrustTest.authority_rollback_revives_cut_counterexample]] |
-| zero-trust-object-proofs | A1 | [[file:../CedarPooSpec/ZeroTrust/ProfileObject.lean][CedarPooSpec.ZeroTrust.ProfileObject.Profile]] |
-| zero-trust-object-proofs | A2 | [[file:../CedarPooSpec/ZeroTrust/ProfileObject.lean][CedarPooSpec.ZeroTrust.ProfileObject.Session]] |
-| zero-trust-object-proofs | A3 | [[file:../Tests/ZeroTrust/ProfileObject.lean][CedarPooSpec.ZeroTrustObjectTest.raw_override_parent_weakening_counterexample]] |
-| zero-trust-object-proofs | A4 | [[file:../CedarPooSpec/ZeroTrust/ProfileObject.lean][CedarPooSpec.ZeroTrust.ProfileObject.Composed.requirement]] |
-| zero-trust-object-proofs | A5 | [[file:../CedarPooSpec/ZeroTrust/ProfileObject.lean][CedarPooSpec.ZeroTrust.ProfileObject.composed_preserves_actual_parent_and_original]] |
-| zero-trust-object-proofs | B1 | [[file:../CedarPooSpec/Gateway/ZeroTrust.lean][CedarPooSpec.Gateway.ZeroTrust.CommittedPrefix]] |
-| zero-trust-object-proofs | B2 | [[file:../CedarPooSpec/Gateway/ZeroTrust.lean][CedarPooSpec.Gateway.ZeroTrust.continuing_objects_preserve_parent_and_consumption]] |
-| zero-trust-object-proofs | C1 | [[file:../CedarPooSpec/Gateway/PublicationReview.lean][CedarPooSpec.Gateway.PublicationReview.Host.withDeltaReview]] |
-| zero-trust-object-proofs | C2 | [[file:../CedarPooSpec/Gateway/PublicationReview.lean][CedarPooSpec.Gateway.PublicationReview.delta_final_retains_frontier]] |
-| zero-trust-object-proofs | C3 | [[file:../Tests/Gateway/PublicationReview.lean][CedarPooSpec.Gateway.PublicationReviewTest.rolled_back_frontier_allows_same_final_counterexample]] |
-| zero-trust-object-proofs | C4 | [[file:../CedarPooSpec/Gateway/PublicationReview.lean][CedarPooSpec.Gateway.PublicationReview.successive_delta_finals_advance_review_epoch]] |
+| zero-trust-model-proofs | A1 | [[file:../VerticalPooSpec/ZeroTrust/Model.lean][VerticalPooSpec.ZeroTrust.Framework]] |
+| zero-trust-model-proofs | A2 | [[file:../VerticalPooSpec/ZeroTrust/Composition.lean][VerticalPooSpec.ZeroTrust.Framework.required]] |
+| zero-trust-model-proofs | A3 | [[file:../VerticalPooSpec/ZeroTrust/Composition.lean][VerticalPooSpec.ZeroTrust.with_requirement_preserves_framework]] |
+| zero-trust-model-proofs | B1 | [[file:../VerticalPooSpec/ZeroTrust/Continuous.lean][VerticalPooSpec.ZeroTrust.changed_generation_blocks]] |
+| zero-trust-model-proofs | B2 | [[file:../VerticalPooSpec/ZeroTrust/Continuous.lean][VerticalPooSpec.ZeroTrust.effect_step_rechecks]] |
+| zero-trust-model-proofs | B3 | [[file:../VerticalPooSpec/ZeroTrust/UsageControl.lean][VerticalPooSpec.ZeroTrust.usage_retains_core]] |
+| zero-trust-model-proofs | B4 | [[file:../VerticalPooSpec/ZeroTrust/UsageControl.lean][VerticalPooSpec.ZeroTrust.usage_rechecks_after_recovery]] |
+| zero-trust-model-proofs | C1 | [[file:../VerticalPooSpec/ZeroTrust/Continuous.lean][VerticalPooSpec.ZeroTrust.run_generation_monotone]] |
+| zero-trust-model-proofs | C2 | [[file:../VerticalPooSpec/ZeroTrust/Continuous.lean][VerticalPooSpec.ZeroTrust.Observation.retired_cut_refuses_after_run]] |
+| zero-trust-model-proofs | C3 | [[file:../Tests/ZeroTrust/Functional.lean][VerticalPooSpec.ZeroTrustTest.authority_rollback_revives_cut_counterexample]] |
+| zero-trust-object-proofs | A1 | [[file:../VerticalPooSpec/ZeroTrust/ProfileObject.lean][VerticalPooSpec.ZeroTrust.ProfileObject.Profile]] |
+| zero-trust-object-proofs | A2 | [[file:../VerticalPooSpec/ZeroTrust/ProfileObject.lean][VerticalPooSpec.ZeroTrust.ProfileObject.Session]] |
+| zero-trust-object-proofs | A3 | [[file:../Tests/ZeroTrust/ProfileObject.lean][VerticalPooSpec.ZeroTrustObjectTest.raw_override_parent_weakening_counterexample]] |
+| zero-trust-object-proofs | A4 | [[file:../VerticalPooSpec/ZeroTrust/ProfileObject.lean][VerticalPooSpec.ZeroTrust.ProfileObject.Composed.requirement]] |
+| zero-trust-object-proofs | A5 | [[file:../VerticalPooSpec/ZeroTrust/ProfileObject.lean][VerticalPooSpec.ZeroTrust.ProfileObject.composed_preserves_actual_parent_and_original]] |
+| zero-trust-object-proofs | B1 | [[file:../VerticalPooSpec/Gateway/ZeroTrust.lean][VerticalPooSpec.Gateway.ZeroTrust.CommittedPrefix]] |
+| zero-trust-object-proofs | B2 | [[file:../VerticalPooSpec/Gateway/ZeroTrust.lean][VerticalPooSpec.Gateway.ZeroTrust.continuing_objects_preserve_parent_and_consumption]] |
+| zero-trust-object-proofs | C1 | [[file:../VerticalPooSpec/Gateway/PublicationReview.lean][VerticalPooSpec.Gateway.PublicationReview.Host.withDeltaReview]] |
+| zero-trust-object-proofs | C2 | [[file:../VerticalPooSpec/Gateway/PublicationReview.lean][VerticalPooSpec.Gateway.PublicationReview.delta_final_retains_frontier]] |
+| zero-trust-object-proofs | C3 | [[file:../Tests/Gateway/PublicationReview.lean][VerticalPooSpec.Gateway.PublicationReviewTest.rolled_back_frontier_allows_same_final_counterexample]] |
+| zero-trust-object-proofs | C4 | [[file:../VerticalPooSpec/Gateway/PublicationReview.lean][VerticalPooSpec.Gateway.PublicationReview.successive_delta_finals_advance_review_epoch]] |
 
 * Verification and open questions
 
@@ -245,8 +245,8 @@ continuing use and actual effects. Host premises must remain visible: same-world
 Delta no-expansion does not imply cross-world or entire-agent-trajectory safety.
 Cached policy analysis and PyO3 replay receipts are not execution capabilities.
 
-Packaging scope is explicit: =cedar-poo-bridge= uses PyO3/maturin; the external
-=cedar-poo-py-test= process observer remains Python/uv_build. See the
+Packaging scope is explicit: =vertical-poo-bridge= uses PyO3/maturin; the external
+=vertical-poo-py-test= process observer remains Python/uv_build. See the
 [[file:python-native.org][native Python boundary]].
 
 The complete redraw, sources and receipts belong to existing draft PR #12.

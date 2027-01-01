@@ -1,11 +1,11 @@
-import CedarPooSpec.AgenticAI.Commerce.Projection
+import VerticalPooSpec.AgenticAI.Commerce.Projection
 
 /-! Cross-language fixture for the signed mandate and offer consumer test. -/
 
-namespace CedarPooSpec.AgenticAI.CommerceProjectionTest
+namespace VerticalPooSpec.AgenticAI.CommerceProjectionTest
 
 open Cedar.Spec
-open CedarPooSpec.AgenticAI.Commerce
+open VerticalPooSpec.AgenticAI.Commerce
 
 def mandate : Mandate :=
   { mandateId := "trip-root",
@@ -91,7 +91,7 @@ def fixture : Lean.Json := Lean.Json.mkObj [
   ("consumptionBefore", consumptionBefore.claimsJson),
   ("consumptionAfterTemplate", consumptionAfter.claimsJson)]
 
-end CedarPooSpec.AgenticAI.CommerceProjectionTest
+end VerticalPooSpec.AgenticAI.CommerceProjectionTest
 
 def main : IO Unit :=
-  IO.println CedarPooSpec.AgenticAI.CommerceProjectionTest.fixture.compress
+  IO.println VerticalPooSpec.AgenticAI.CommerceProjectionTest.fixture.compress

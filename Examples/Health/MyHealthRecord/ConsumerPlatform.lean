@@ -1,10 +1,10 @@
 import Cedar.Validation.RequestEntityValidator
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.SchemaJson
-import CedarPooSpec.Governance.Veto
-import CedarPooSpec.Vertical.Health.DisclosureChannel
-import CedarPooSpec.Vertical.Health.FHIR.ConsumerAccess
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.SchemaJson
+import VerticalPooSpec.Governance.Veto
+import VerticalPooSpec.Vertical.Health.DisclosureChannel
+import VerticalPooSpec.Vertical.Health.FHIR.ConsumerAccess
 
 /-!
 A synthetic consumer app using My Health Record FHIR Gateway interaction model
@@ -13,11 +13,11 @@ The Australian gateway does not supply the AI service or these Cedar policies.
 The Host owns myGov/OAuth, consent state, FHIR bytes, storage, and audit.
 -/
 
-namespace CedarPooSpec.MyHealthRecordExample
+namespace VerticalPooSpec.MyHealthRecordExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance CedarPooSpec.Vertical.Health
-open CedarPooSpec.Vertical.Health.FHIR
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance VerticalPooSpec.Vertical.Health
+open VerticalPooSpec.Vertical.Health.FHIR
 
 def appType : EntityType := ⟨"ConsumerApp", []⟩
 def recordType : EntityType := ⟨"FhirRecord", []⟩
@@ -167,8 +167,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 
@@ -253,16 +253,16 @@ def cases : List (String × String × Request × Decision) := [
 
 def observed
      (root : String) (req : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MyHealthRecordExample.model CedarPooSpec.MyHealthRecordExample.schema :=
-      CedarPooSpec.MyHealthRecordExample.program) : Decision × Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MyHealthRecordExample.model VerticalPooSpec.MyHealthRecordExample.schema :=
+      VerticalPooSpec.MyHealthRecordExample.program) : Decision × Bool :=
   match programContext.response root req entities with
   | .error _ => (.deny, false)
   | .ok answer =>
     (answer.decision, answer.erroringPolicies.isEmpty)
 
 def casesConform
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MyHealthRecordExample.model CedarPooSpec.MyHealthRecordExample.schema :=
-      CedarPooSpec.MyHealthRecordExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MyHealthRecordExample.model VerticalPooSpec.MyHealthRecordExample.schema :=
+      VerticalPooSpec.MyHealthRecordExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   let answer := (observed (programContext := programContext)) root req
   answer.1 == expected && answer.2
 theorem casesConformFully : casesConform = true := by native_decide
@@ -276,4 +276,4 @@ theorem unrestrictedSummaryRemoved :
     ((model.compile "ConsumerPlatform").toOption.get (by native_decide)).all
       (fun policy => policy.id != unrestrictedSummaryPermit.id) = true := by native_decide
 
-end CedarPooSpec.MyHealthRecordExample
+end VerticalPooSpec.MyHealthRecordExample

@@ -1,7 +1,7 @@
-import CedarPooSpec.Gateway.Lifecycle
+import VerticalPooSpec.Gateway.Lifecycle
 import Productions.Gateway.EffectProtocol
 
-namespace CedarPooSpec.Production.Lifecycle
+namespace VerticalPooSpec.Production.Lifecycle
 open Gateway.EffectProtocol Gateway.Lifecycle
 
 def seed (cedarAllowed : Bool) : State :=
@@ -26,9 +26,9 @@ private def renewAt (state : State) (world : String) (cedarAllowed : Bool) : Exc
     generation := state.factGeneration + 1
     notBefore := state.current.authority.now
     expiresAt := 200 }
-  let authority : CedarPooSpec.ZeroTrust.FactAuthority String String :=
+  let authority : VerticalPooSpec.ZeroTrust.FactAuthority String String :=
     ⟨fun _ => fact, fun _ => true, state.current.authority.now⟩
-  let statements : List (CedarPooSpec.ZeroTrust.FactStatement String String) :=
+  let statements : List (VerticalPooSpec.ZeroTrust.FactStatement String String) :=
     [⟨fact.issuer, 1, 0, [fact]⟩]
   let prepared ← ((sourceContract authority ["world"] (fun _ => true)).invoke
     (prepareStatements authority ["world"] (fun _ => true)) statements).mapError
@@ -65,7 +65,7 @@ private def providerRecovery (original : State) (emptyAllowed worldChanged : Boo
   let pending := retainIntent original intent
   let action : AuditRecord := ⟨"operation", "original"⟩
   let outcome : ProviderOutcome :=
-    ⟨⟨1,0⟩, "cedar-poo/provider-outcome", "witness", ⟨action, intent.commit⟩, [1]⟩
+    ⟨⟨1,0⟩, "vertical-poo/provider-outcome", "witness", ⟨action, intent.commit⟩, [1]⟩
   let observed : ProviderRecoveryEvidence := ⟨[action], [outcome], [intent.commit], true, action⟩
   let missing ← recoverFromProviderChecked providerTrust pending {observed with outcomes := []}
   let invalid ← recoverFromProviderChecked providerTrust pending
@@ -106,8 +106,8 @@ private def scopedRecovery (original : State) : Except String (List Lean.Json) :
   let action : AuditRecord := ⟨"operation", "original"⟩
   let foreign : CommitRef := ⟨"foreign", [2], [3]⟩
   let foreignAction : AuditRecord := ⟨"foreign", "different-source-window"⟩
-  let own : ProviderOutcome := ⟨⟨1,0⟩, "cedar-poo/provider-outcome", "witness", ⟨action, intent.commit⟩, [1]⟩
-  let other : ProviderOutcome := ⟨⟨1,0⟩, "cedar-poo/provider-outcome", "witness", ⟨foreignAction, foreign⟩, [1]⟩
+  let own : ProviderOutcome := ⟨⟨1,0⟩, "vertical-poo/provider-outcome", "witness", ⟨action, intent.commit⟩, [1]⟩
+  let other : ProviderOutcome := ⟨⟨1,0⟩, "vertical-poo/provider-outcome", "witness", ⟨foreignAction, foreign⟩, [1]⟩
   let base : ProviderRecoveryEvidence := ⟨[action], [own], [intent.commit], true, action⟩
   let prefixPending ← recoverFromProviderChecked providerTrust pending
     {base with entries := [foreign, intent.commit]}
@@ -182,4 +182,4 @@ def project (reviewed : Authorization.Delta.ReviewedInteraction) (model : Policy
     ← row "recovered-unknown" recoveredUnknown,
     ← row "failed-refresh" failed, ← row "recovered-failed-refresh" failedRecovered,
     ← row "repaired-refresh" repaired] ++ boundaries ++ providerStates ++ scopedStates))]
-end CedarPooSpec.Production.Lifecycle
+end VerticalPooSpec.Production.Lifecycle

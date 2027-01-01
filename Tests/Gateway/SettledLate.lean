@@ -1,7 +1,7 @@
 import Tests.Gateway.SettledLatePlan
 
 namespace Tests.Gateway.SettledLate
-open CedarPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth
 
 /-- Alternate pre-install crashes, then recover one durable binding across
 repeated lost confirmations. Every recovered step uses the public Contract. -/
@@ -185,33 +185,33 @@ def exercise (image : ReceiptRecovery.Image) (delayed first : ReceiptRecovery.In
 
 end Tests.Gateway.SettledLate
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_cannot_resend
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.recovery_trace
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.recovery_staged_is_before
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.recovery_keeps_original
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.recovery_durable_binds
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_cannot_resend
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.recovery_trace
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.recovery_staged_is_before
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.recovery_keeps_original
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.recovery_durable_binds
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.recovery_keeps_authorization
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.recovery_refused_is_before
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.recovery_fenced_is_before
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.recovery_keeps_authorization
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.recovery_refused_is_before
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.recovery_fenced_is_before
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_receipt_identity
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_receipt_sources
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_receipt_identity
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_receipt_sources
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realized_symbol_and_sources
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realized_source_digests
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realization_wrong_operation
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realization_foreign_receiver
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realization_foreign_provider
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realization_foreign_witness
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realization_wrong_receipt
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.realization_check_exact
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_realization
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realized_symbol_and_sources
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realized_source_digests
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realization_wrong_operation
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realization_foreign_receiver
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realization_foreign_provider
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realization_foreign_witness
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realization_wrong_receipt
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.realization_check_exact
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_realization
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_requires_sources
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_rejects_substitution
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_missing_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_idempotent
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_restoration
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_requires_sources
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_rejects_substitution
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_missing_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.restoration_idempotent
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_restoration
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_retains_oauth_lineage
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_retains_oauth_lineage

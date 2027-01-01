@@ -1,11 +1,11 @@
-use cedar_poo_commerce::admission::{
+use vertical_poo_commerce::admission::{
     AdmissionError, AdmissionRequest, CommerceAdmissionHost, DelegatedAdmissionRequest,
     SignedDelegation,
 };
-use cedar_poo_commerce::projection::{
+use vertical_poo_commerce::projection::{
     LeanMandateClaims, LeanOfferClaims, mandate_claims, offer_claims,
 };
-use cedar_poo_commerce::signatures::{
+use vertical_poo_commerce::signatures::{
     MandateOfferTrust, MandatePayload, OfferPayload, PrincipalId, delegation_signing_bytes,
     sha256_hex,
 };
@@ -128,7 +128,7 @@ impl Fixture {
         claims: (&LeanMandateClaims, &LeanOfferClaims),
         now: u64,
         policy_allows: bool,
-    ) -> Result<cedar_poo_commerce::admission::AdmittedClaims, AdmissionError> {
+    ) -> Result<vertical_poo_commerce::admission::AdmittedClaims, AdmissionError> {
         let mandate_signature: Signature = self.principal_key.sign(&self.mandate.signing_bytes());
         let offer_signature: Signature = self.merchant_key.sign(&self.offer.signing_bytes());
         host.admit(
@@ -213,7 +213,7 @@ impl DelegatedFixture {
         host: &CommerceAdmissionHost,
         lineage: &[LeanMandateClaims],
         offer: &LeanOfferClaims,
-    ) -> Result<cedar_poo_commerce::admission::AdmittedDelegation, AdmissionError> {
+    ) -> Result<vertical_poo_commerce::admission::AdmittedDelegation, AdmissionError> {
         self.admit_with_policy(host, lineage, offer, |claims, actual_offer| {
             claims == lineage && actual_offer == offer
         })
@@ -225,7 +225,7 @@ impl DelegatedFixture {
         lineage: &[LeanMandateClaims],
         offer: &LeanOfferClaims,
         policy_allows: F,
-    ) -> Result<cedar_poo_commerce::admission::AdmittedDelegation, AdmissionError>
+    ) -> Result<vertical_poo_commerce::admission::AdmittedDelegation, AdmissionError>
     where
         F: FnOnce(&[LeanMandateClaims], &LeanOfferClaims) -> bool,
     {

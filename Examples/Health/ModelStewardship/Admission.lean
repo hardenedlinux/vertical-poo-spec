@@ -1,6 +1,6 @@
 import Examples.Health.ModelStewardship
-import CedarPooSpec.Admission.BoundOperation
-import CedarPooSpec.Data.ArtifactAssessment
+import VerticalPooSpec.Admission.BoundOperation
+import VerticalPooSpec.Data.ArtifactAssessment
 
 /-!
 One proposed training, model-publication, or inference effect is projected to
@@ -8,10 +8,10 @@ Cedar from its exact selected bytes and a Host-supplied snapshot. The Host must
 authenticate the snapshot and atomically bind the eventual effect to it.
 -/
 
-namespace CedarPooSpec.ModelStewardshipExample.Admission
+namespace VerticalPooSpec.ModelStewardshipExample.Admission
 
-open Cedar.Spec CedarPooSpec.Admission CedarPooSpec.Data
-open CedarPooSpec.ModelStewardshipExample
+open Cedar.Spec VerticalPooSpec.Admission VerticalPooSpec.Data
+open VerticalPooSpec.ModelStewardshipExample
 
 structure Effect where
   actor : EntityUID
@@ -31,7 +31,7 @@ structure Snapshot where
   catalogRevision : String := "r1"
   governanceRevision : Nat := 1
   now : Nat := 50
-  grant : Option CedarPooSpec.Governance.ScopedApproval := none
+  grant : Option VerticalPooSpec.Governance.ScopedApproval := none
   assessment : Option ArtifactAssessment := none
   patientBinding : Option String := none
   clinicalValidationCurrent : Bool := false
@@ -127,4 +127,4 @@ def admitted (root : String)
   | .ok receipt => receipt.allowed
   | .error _ => false
 
-end CedarPooSpec.ModelStewardshipExample.Admission
+end VerticalPooSpec.ModelStewardshipExample.Admission

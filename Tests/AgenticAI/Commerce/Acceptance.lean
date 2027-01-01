@@ -1,7 +1,7 @@
-import CedarPooSpec.AgenticAI.Commerce.Acceptance
+import VerticalPooSpec.AgenticAI.Commerce.Acceptance
 import Lean
-namespace CedarPooSpec.AgenticAI.CommerceAcceptanceTest
-open CedarPooSpec.AgenticAI.Commerce
+namespace VerticalPooSpec.AgenticAI.CommerceAcceptanceTest
+open VerticalPooSpec.AgenticAI.Commerce
 open Lean
 
 def root : AuthorizationRoot := ⟨"buyer-trip-root", "trip-root"⟩
@@ -46,7 +46,7 @@ private def ownershipJson (s : DispatchOwnership) : Json := Json.mkObj [
   ("owner", toJson s.owner), ("accepted", toJson s.accepted)]
 
 def fixture : Json := Json.mkObj [
-  ("schema", toJson "cedar-poo.commerce.acceptance.v1"),
+  ("schema", toJson "vertical-poo.commerce.acceptance.v1"),
   ("ownership", Json.mkObj [("ready", ownershipJson ready), ("old", ownershipJson oldOwner),
     ("new", ownershipJson newOwner), ("accepted", ownershipJson accepted)]),
   ("cases", toJson ([
@@ -58,6 +58,6 @@ def fixture : Json := Json.mkObj [
     caseJson "wrong-operation" fence ticket "processor" "another" "body-42",
     caseJson "wrong-body" fence ticket "processor" "purchase-42" "altered",
     caseJson "empty-body" fence ticket "processor" "purchase-42" ""] : List Json))]
-end CedarPooSpec.AgenticAI.CommerceAcceptanceTest
+end VerticalPooSpec.AgenticAI.CommerceAcceptanceTest
 
-def main : IO Unit := IO.println CedarPooSpec.AgenticAI.CommerceAcceptanceTest.fixture.compress
+def main : IO Unit := IO.println VerticalPooSpec.AgenticAI.CommerceAcceptanceTest.fixture.compress

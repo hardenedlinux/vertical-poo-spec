@@ -1,5 +1,5 @@
 [package]
-name = "cedar-poo-commerce-case"
+name = "vertical-poo-commerce-case"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,16 +8,16 @@ description = "Independent consumers of Lean commerce fixtures"
 
 [features]
 default = []
-ap2-checkout = ["dep:cedar-poo-commerce-mandate", "cedar-poo-commerce-mandate/ap2-checkout"]
-ap2-receipt = ["cedar-poo-commerce/ap2-receipt"]
-ap2-coordination = ["ap2-receipt", "cedar-poo-commerce/ap2-coordination"]
-acceptance = ["cedar-poo-commerce/acceptance"]
-projection = ["cedar-poo-commerce/projection"]
-admission = ["projection", "cedar-poo-commerce/admission"]
+ap2-checkout = ["dep:vertical-poo-commerce-mandate", "vertical-poo-commerce-mandate/ap2-checkout"]
+ap2-receipt = ["vertical-poo-commerce/ap2-receipt"]
+ap2-coordination = ["ap2-receipt", "vertical-poo-commerce/ap2-coordination"]
+acceptance = ["vertical-poo-commerce/acceptance"]
+projection = ["vertical-poo-commerce/projection"]
+admission = ["projection", "vertical-poo-commerce/admission"]
 
 [dependencies]
-cedar-poo-commerce.workspace = true
-cedar-poo-commerce-mandate = { workspace = true, optional = true }
+vertical-poo-commerce.workspace = true
+vertical-poo-commerce-mandate = { workspace = true, optional = true }
 
 [dev-dependencies]
 asp-rust.workspace = true

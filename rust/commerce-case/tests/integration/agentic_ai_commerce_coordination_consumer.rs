@@ -1,5 +1,5 @@
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use cedar_poo_commerce::{
+use vertical_poo_commerce::{
     coordination::{
         CheckoutCoordinationIdentity, CoordinationCommit, SharedCheckoutState, SharedCheckoutStore,
         commit_presentation, commit_receipt,
@@ -264,7 +264,7 @@ fn changing_policy_identity_can_create_an_independent_fresh_gate() {
 
 fn restored(
     value: &serde_json::Value,
-) -> Result<SharedCheckoutState, cedar_poo_commerce::coordination::CoordinationError> {
+) -> Result<SharedCheckoutState, vertical_poo_commerce::coordination::CoordinationError> {
     SharedCheckoutState::restore_snapshot(&serde_json::to_vec(value).unwrap(), &identity())
 }
 fn two_journal_snapshot() -> serde_json::Value {

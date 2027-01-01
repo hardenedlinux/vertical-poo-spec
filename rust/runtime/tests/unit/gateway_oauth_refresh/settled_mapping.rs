@@ -12,7 +12,7 @@ use crate::gateway::{
     AuditAuthority, FactAuthority, ProviderAuditTrust, ProviderJournal, ProviderOutcome, Signed,
     Witness, WitnessFrontier, verify,
 };
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use std::path::Path;
 
 #[test]

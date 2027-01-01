@@ -4,12 +4,12 @@
 * Status and purpose
 
 This RFC defines the first integration slice between the reusable data
-controls in =cedar-poo-spec= and the physical data plane in =mrr-data=. It is a
+controls in =vertical-poo-spec= and the physical data plane in =mrr-data=. It is a
 feature contract for an implementation PR, not an implementation claim.
 
 The integration is industry-neutral. Healthcare, finance, enterprise
 analytics, and AI-agent consumers select and extend the same controls. The
-[[file:../../CedarPooSpec/Pseudonymization/README.org][Pseudonymization]] capability remains a common model; Google Sensitive Data
+[[file:../../VerticalPooSpec/Pseudonymization/README.org][Pseudonymization]] capability remains a common model; Google Sensitive Data
 Protection is an optional execution provider. Neither Google nor a clinical
 example defines the generic mrr-data API.
 
@@ -27,14 +27,14 @@ flowchart LR
 
 =mrr-data= owns Arrow, immutable snapshot roots, cache, transfer, and physical
 query execution. MRR owns semantic identity, query binding, and result
-admission. =cedar-poo-spec= owns reusable control objects and their Cedar
+admission. =vertical-poo-spec= owns reusable control objects and their Cedar
 projection. The deployment authority owns current policy, principal and
 revocation state. The Host authenticates external labels and approvals,
 controls effects, and records durable receipts. A content CID or physical
 query receipt is never an authorization receipt.
 
 RFC 0008 assigns runtime authority to POO Flow or the deploying Host. The
-existing Rust =cedar-poo-bridge= validates and renders policy artifacts. The separate Rust
+existing Rust =vertical-poo-bridge= validates and renders policy artifacts. The separate Rust
 clinical and Google in-memory Host crates are reference consumers, not a new
 universal authority protocol. The first integration must preserve that
 boundary. It must not add =cedar-policy= to =mrr-data= core or a second
@@ -48,8 +48,8 @@ to that snapshot while leaving the token profile generic. Neither feature
 depends on this repository, Cedar, Google, or a vertical industry. A later
 opt-in Cedar integration package may live in the =mrr-data= workspace and
 depend on pinned workspace packages from this repository. It selects
-=cedar-poo-pseudonymization= for a common token profile, that crate's
-=google-sdp= feature for the provider wire contract, and =cedar-poo-runtime=
+=vertical-poo-pseudonymization= for a common token profile, that crate's
+=google-sdp= feature for the provider wire contract, and =vertical-poo-runtime=
 only for official Cedar validation or replay. Host adapters are separate
 packages. Features follow real Rust modules, not empty switches for Lean-only models.
 

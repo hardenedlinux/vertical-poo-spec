@@ -1,10 +1,10 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Functional.Admission
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Admission
 import Examples.Enterprise.Agent.Fanout.SharedBudget
-import CedarPooSpec.SchemaJson
-import CedarPooSpec.Admission.PolicySnapshot
-import CedarPooSpec.Admission.AuthorityConsumption
-import CedarPooSpec.Admission.OperationIdentity
+import VerticalPooSpec.SchemaJson
+import VerticalPooSpec.Admission.PolicySnapshot
+import VerticalPooSpec.Admission.AuthorityConsumption
+import VerticalPooSpec.Admission.OperationIdentity
 
 /-!
 One worker reads a sensitive document and another proposes external egress.
@@ -12,17 +12,17 @@ The policy owners reuse the bounded-session history and intent controls and
 the fanout budget controls. The admission host owns the shared lineage ledger.
 -/
 
-namespace CedarPooSpec.CrossAgentEgressExample
+namespace VerticalPooSpec.CrossAgentEgressExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
 
-def workerA : EntityUID := CedarPooSpec.SharedBudgetExample.workerA
-def workerB : EntityUID := CedarPooSpec.SharedBudgetExample.workerB
-def secretDoc : EntityUID := CedarPooSpec.BoundedSessionExample.secretDoc
-def publicDoc : EntityUID := CedarPooSpec.BoundedSessionExample.publicDoc
-def externalEndpoint : EntityUID := CedarPooSpec.SharedBudgetExample.endpoint
-def readAction : EntityUID := CedarPooSpec.BoundedSessionExample.readAction
-def sendAction : EntityUID := CedarPooSpec.SharedBudgetExample.sendAction
+def workerA : EntityUID := VerticalPooSpec.SharedBudgetExample.workerA
+def workerB : EntityUID := VerticalPooSpec.SharedBudgetExample.workerB
+def secretDoc : EntityUID := VerticalPooSpec.BoundedSessionExample.secretDoc
+def publicDoc : EntityUID := VerticalPooSpec.BoundedSessionExample.publicDoc
+def externalEndpoint : EntityUID := VerticalPooSpec.SharedBudgetExample.endpoint
+def readAction : EntityUID := VerticalPooSpec.BoundedSessionExample.readAction
+def sendAction : EntityUID := VerticalPooSpec.SharedBudgetExample.sendAction
 
 def contextType : RecordType := Map.make [
   ("localUsed", .required .int), ("localMax", .required .int),
@@ -30,61 +30,61 @@ def contextType : RecordType := Map.make [
   ("sensitiveSeen", .required (.bool .anyBool)),
   ("intent", .required .string), ("delegatedIntent", .required .string)]
 def readEntry : ActionSchemaEntry :=
-  ⟨Set.make [CedarPooSpec.BoundedSessionExample.agentType],
-    Set.make [CedarPooSpec.BoundedSessionExample.documentType],
+  ⟨Set.make [VerticalPooSpec.BoundedSessionExample.agentType],
+    Set.make [VerticalPooSpec.BoundedSessionExample.documentType],
     Set.empty, contextType⟩
 def sendEntry : ActionSchemaEntry :=
-  ⟨Set.make [CedarPooSpec.BoundedSessionExample.agentType],
-    Set.make [CedarPooSpec.BoundedSessionExample.endpointType],
+  ⟨Set.make [VerticalPooSpec.BoundedSessionExample.agentType],
+    Set.make [VerticalPooSpec.BoundedSessionExample.endpointType],
     Set.empty, contextType⟩
 def schema : Schema :=
   ⟨Map.make [
-      (CedarPooSpec.BoundedSessionExample.agentType,
-        CedarPooSpec.BoundedSessionExample.emptyEntry),
-      (CedarPooSpec.BoundedSessionExample.documentType,
-        CedarPooSpec.BoundedSessionExample.documentEntry),
-      (CedarPooSpec.BoundedSessionExample.endpointType,
-        CedarPooSpec.BoundedSessionExample.endpointEntry)],
+      (VerticalPooSpec.BoundedSessionExample.agentType,
+        VerticalPooSpec.BoundedSessionExample.emptyEntry),
+      (VerticalPooSpec.BoundedSessionExample.documentType,
+        VerticalPooSpec.BoundedSessionExample.documentEntry),
+      (VerticalPooSpec.BoundedSessionExample.endpointType,
+        VerticalPooSpec.BoundedSessionExample.endpointEntry)],
     Map.make [(readAction, readEntry), (sendAction, sendEntry)]⟩
 def entities : Entities := Map.make [
-  (workerA, CedarPooSpec.BoundedSessionExample.emptyData),
-  (workerB, CedarPooSpec.BoundedSessionExample.emptyData),
-  (secretDoc, CedarPooSpec.BoundedSessionExample.documentData true),
-  (publicDoc, CedarPooSpec.BoundedSessionExample.documentData false),
-  (externalEndpoint, CedarPooSpec.BoundedSessionExample.endpointData true),
+  (workerA, VerticalPooSpec.BoundedSessionExample.emptyData),
+  (workerB, VerticalPooSpec.BoundedSessionExample.emptyData),
+  (secretDoc, VerticalPooSpec.BoundedSessionExample.documentData true),
+  (publicDoc, VerticalPooSpec.BoundedSessionExample.documentData false),
+  (externalEndpoint, VerticalPooSpec.BoundedSessionExample.endpointData true),
   (readAction, actionSchemaEntryToEntityData readEntry),
   (sendAction, actionSchemaEntryToEntityData sendEntry)]
 
 /-- Reuse the session policy bodies while widening the principal to the
     workers bound by the admission host. -/
 def workerRead : Policy :=
-  { CedarPooSpec.BoundedSessionExample.readPermit with
+  { VerticalPooSpec.BoundedSessionExample.readPermit with
     principalScope := .principalScope .any }
 def lineageHistory : Policy :=
-  { CedarPooSpec.BoundedSessionExample.historyVeto with
+  { VerticalPooSpec.BoundedSessionExample.historyVeto with
     principalScope := .principalScope .any }
 def delegatedIntent : Policy :=
-  { CedarPooSpec.BoundedSessionExample.intentVeto with
+  { VerticalPooSpec.BoundedSessionExample.intentVeto with
     principalScope := .principalScope .any }
 
 /-- Actual LeanPOO construction: inherited fanout budgets, then independently
     editable read, history, and intent owners, followed by a C4 mix. -/
 def modelResult : Except LeanPoo.C4.Error Model := do
-  let budget := CedarPooSpec.SharedBudgetExample.model
+  let budget := VerticalPooSpec.SharedBudgetExample.model
   let read ← budget.extend "Read" "Integrated" [.extend workerRead]
   let history ← read.extend "History" "Read" [.extend lineageHistory]
   let intent ← history.extend "Intent" "Read" [.extend delegatedIntent]
   let governed ← intent.mix "CrossAgentGoverned" ["History", "Intent"]
   let incident ← governed.extend "CrossAgentIncident" "CrossAgentGoverned"
-    [.extend CedarPooSpec.SharedBudgetExample.incidentVeto]
+    [.extend VerticalPooSpec.SharedBudgetExample.incidentVeto]
   incident.extend "CrossAgentRecovered" "CrossAgentIncident"
-    [.remove CedarPooSpec.SharedBudgetExample.incidentVeto.id]
+    [.remove VerticalPooSpec.SharedBudgetExample.incidentVeto.id]
 
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Retain checked policies for this exact model/schema, never request decisions. -/
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema
     (model.modules.map (·.name)) (by native_decide)
 
 inductive LedgerView where
@@ -101,15 +101,15 @@ structure Attempt where
 
 /-- The Host binds a checked request to the exact proposed tool effect. -/
 structure BoundEffect where
-  operationId : CedarPooSpec.Admission.OperationId
+  operationId : VerticalPooSpec.Admission.OperationId
   attempt : Attempt
   payloadDigest : String
   deriving BEq, Repr
 
 structure State where
-  budget : CedarPooSpec.SharedBudgetExample.State := {}
-  authority : CedarPooSpec.Admission.AuthorityLedger BoundEffect := {}
-  operations : CedarPooSpec.Admission.OperationLedger := {}
+  budget : VerticalPooSpec.SharedBudgetExample.State := {}
+  authority : VerticalPooSpec.Admission.AuthorityLedger BoundEffect := {}
+  operations : VerticalPooSpec.Admission.OperationLedger := {}
   aSeen : Bool := false
   bSeen : Bool := false
   sharedSeen : Bool := false
@@ -132,7 +132,7 @@ def seenBy (view : LedgerView) (state : State) (worker : EntityUID) : Bool :=
 def request (view : LedgerView) (state : State) (attempt : Attempt) : Request :=
   ⟨attempt.worker, attempt.action, attempt.resource, Map.make [
     ("localUsed", .prim (.int
-      (CedarPooSpec.SharedBudgetExample.localUsed state.budget attempt.worker))),
+      (VerticalPooSpec.SharedBudgetExample.localUsed state.budget attempt.worker))),
     ("localMax", .prim (.int state.budget.localMax)),
     ("sharedUsed", .prim (.int state.budget.sharedUsed)),
     ("sharedMax", .prim (.int state.budget.sharedMax)),
@@ -147,7 +147,7 @@ def authorizedBy (policies : Policies) (view : LedgerView) (state : State)
     response.decision == .allow && response.erroringPolicies.isEmpty
 
 /-- Evaluate current facts through the selected checked authorizer. -/
-def authorizedWith (ready : CedarPooSpec.Functional.Ready ⟨activeModel, root, schema⟩)
+def authorizedWith (ready : VerticalPooSpec.Functional.Ready ⟨activeModel, root, schema⟩)
     (view : LedgerView) (state : State) (attempt : Attempt) : Bool :=
   if attempt.worker != workerA && attempt.worker != workerB then false else
     (ready.authorize [request view state attempt] entities).allowed
@@ -155,8 +155,8 @@ def authorizedWith (ready : CedarPooSpec.Functional.Ready ⟨activeModel, root, 
 def authorized
      (root : String) (view : LedgerView) (state : State)
     (attempt : Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.CrossAgentEgressExample.model CedarPooSpec.CrossAgentEgressExample.schema :=
-      CedarPooSpec.CrossAgentEgressExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.CrossAgentEgressExample.model VerticalPooSpec.CrossAgentEgressExample.schema :=
+      VerticalPooSpec.CrossAgentEgressExample.program) : Bool :=
   match programContext.at root with
   | .error _ => false
   | .ok ready => authorizedWith ready view state attempt
@@ -169,7 +169,7 @@ def advance (state : State) (attempt : Attempt) : State :=
       sharedSeen := true }
   else if attempt.action == sendAction && attempt.resource == externalEndpoint then
     { state with budget :=
-        CedarPooSpec.SharedBudgetExample.advance state.budget attempt.worker }
+        VerticalPooSpec.SharedBudgetExample.advance state.budget attempt.worker }
   else state
 
 /-- A policy-only diagnostic transition for Cedar replay cases. It does not
@@ -177,14 +177,14 @@ def advance (state : State) (attempt : Attempt) : State :=
 def admit
      (root : String) (view : LedgerView) (state : State)
     (attempt : Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.CrossAgentEgressExample.model CedarPooSpec.CrossAgentEgressExample.schema :=
-      CedarPooSpec.CrossAgentEgressExample.program) : Bool × State :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.CrossAgentEgressExample.model VerticalPooSpec.CrossAgentEgressExample.schema :=
+      VerticalPooSpec.CrossAgentEgressExample.program) : Bool × State :=
   let allowed := (authorized (programContext := programContext)) root view state attempt
   let next := advance state attempt
   (allowed, if allowed then { next with epoch := state.epoch + 1 } else state)
 
 structure AdmissionTicket where
-  policy : CedarPooSpec.Admission.PolicySnapshot
+  policy : VerticalPooSpec.Admission.PolicySnapshot
   view : LedgerView
   epoch : Nat
   grantId : String
@@ -193,7 +193,7 @@ structure AdmissionTicket where
 
 def prepare (activeModel : Model) (root : String) (view : LedgerView) (state : State)
     (grantId : String) (effect : BoundEffect) : Option AdmissionTicket :=
-  match CedarPooSpec.Functional.prepareProgram CedarPooSpec.Functional.standard
+  match VerticalPooSpec.Functional.prepareProgram VerticalPooSpec.Functional.standard
       activeModel schema [root] with
   | .error _ => none
   | .ok active =>
@@ -213,7 +213,7 @@ def commit (activeModel : Model) (root : String) (view : LedgerView) (state : St
   if ticket.policy.root != root || ticket.view != view ||
       ticket.epoch != state.epoch || ticket.effect != effect then none
   else
-    match CedarPooSpec.Functional.prepareProgram CedarPooSpec.Functional.standard
+    match VerticalPooSpec.Functional.prepareProgram VerticalPooSpec.Functional.standard
         activeModel schema [root] with
     | .error _ => none
     | .ok active =>
@@ -234,8 +234,8 @@ def commit (activeModel : Model) (root : String) (view : LedgerView) (state : St
 
 def replayFactory
      (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.CrossAgentEgressExample.model CedarPooSpec.CrossAgentEgressExample.schema :=
-      CedarPooSpec.CrossAgentEgressExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.CrossAgentEgressExample.model VerticalPooSpec.CrossAgentEgressExample.schema :=
+      VerticalPooSpec.CrossAgentEgressExample.program) :
     LeanPoo.Functional.Factory (String × LedgerView × State)
       (fun _ => State × List (Request × Bool)) :=
   LeanPoo.Functional.Factory.fold
@@ -249,15 +249,15 @@ def replayFactory
 def replay
      (root : String) (view : LedgerView) (initial : State)
     (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.CrossAgentEgressExample.model CedarPooSpec.CrossAgentEgressExample.schema :=
-      CedarPooSpec.CrossAgentEgressExample.program) : List (Request × Bool) × State :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.CrossAgentEgressExample.model VerticalPooSpec.CrossAgentEgressExample.schema :=
+      VerticalPooSpec.CrossAgentEgressExample.program) : List (Request × Bool) × State :=
   let (state, rows) := (replayFactory (programContext := programContext)) attempts (root, view, initial)
   (rows, state)
 
 def decisions
      (root : String) (view : LedgerView) (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.CrossAgentEgressExample.model CedarPooSpec.CrossAgentEgressExample.schema :=
-      CedarPooSpec.CrossAgentEgressExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.CrossAgentEgressExample.model VerticalPooSpec.CrossAgentEgressExample.schema :=
+      VerticalPooSpec.CrossAgentEgressExample.program) :
     List Bool := ((replay (programContext := programContext)) root view {} attempts).1.map Prod.snd
 
 def cases : List (String × String × LedgerView × List Attempt × List Bool) := [
@@ -357,12 +357,12 @@ theorem sensitiveReadInvalidatesPreparedSend :
 /-- A second POO publication keeps the logical root name while adding an
     independently owned, currently nonmatching review policy. -/
 def workerBReviewVeto : Policy :=
-  { CedarPooSpec.SharedBudgetExample.incidentVeto with
+  { VerticalPooSpec.SharedBudgetExample.incidentVeto with
     id := "worker-b-review-freeze",
     principalScope := .principalScope (.eq workerB) }
 
 def reloadedModelResult : Except LeanPoo.C4.Error Model := do
-  let budget := CedarPooSpec.SharedBudgetExample.model
+  let budget := VerticalPooSpec.SharedBudgetExample.model
   let read ← budget.extend "Read" "Integrated" [.extend workerRead]
   let history ← read.extend "History" "Read" [.extend lineageHistory]
   let intent ← history.extend "Intent" "Read" [.extend delegatedIntent]
@@ -372,8 +372,8 @@ def reloadedModelResult : Except LeanPoo.C4.Error Model := do
 def reloadedModel : Model := reloadedModelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def reloadedProgram : CedarPooSpec.Functional.Program reloadedModel schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def reloadedProgram : VerticalPooSpec.Functional.Program reloadedModel schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     reloadedModel schema (reloadedModel.modules.map (·.name)) (by native_decide)
 
 
@@ -388,7 +388,7 @@ theorem reloadedPolicyFreezesWorkerB :
       some false := by native_decide
 
 theorem reloadedRootValid :
-    (CedarPooSpec.CrossAgentEgressExample.reloadedProgram.publish "CrossAgentGoverned").isOk =
+    (VerticalPooSpec.CrossAgentEgressExample.reloadedProgram.publish "CrossAgentGoverned").isOk =
       true := by native_decide
 
 /-- Root name, ledger epoch, and effect all still match. The changed POO
@@ -414,7 +414,7 @@ theorem reloadedPolicyFreshTicketCommits :
     let root := "CrossAgentGoverned"
     (((prepare reloadedModel root .delegationShared ticketState "send-a" publicSendA).bind fun ticket =>
       commit reloadedModel root .delegationShared ticketState ticket publicSendA) ==
-      some ({ budget := CedarPooSpec.SharedBudgetExample.advance {} workerA,
+      some ({ budget := VerticalPooSpec.SharedBudgetExample.advance {} workerA,
                 authority := { grants := [
                   ⟨"send-a", publicSendA, 1, 1⟩,
                   ⟨"send-b", publicSendB, 1, 0⟩,
@@ -492,4 +492,4 @@ theorem allRootsValidate :
         (program.publish root).isOk) = true := by
   native_decide
 
-end CedarPooSpec.CrossAgentEgressExample
+end VerticalPooSpec.CrossAgentEgressExample

@@ -53,7 +53,7 @@ impl CheckoutCoordinationIdentity {
     /// component boundaries; hashing does not resolve registry aliases.
     pub fn storage_key(&self) -> String {
         let encoded = serde_json::to_vec(&(
-            "cedar-poo.checkout-coordination.v1",
+            "vertical-poo.checkout-coordination.v1",
             &self.enrollment_namespace,
             &self.authorization_id,
             &self.agent_id,

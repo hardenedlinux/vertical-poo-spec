@@ -36,7 +36,7 @@ claims show the changed policy ID is exactly the freeze and the recovered
 policy set equals =Governed=. The owners are independently editable: a new
 department rule need not copy the role, duty, or state policy bodies.
 
-The two department controls are generated from one [[file:../../../../../CedarPooSpec/PolicyProfile.lean][POO policy profile]].
+The two department controls are generated from one [[file:../../../../../VerticalPooSpec/PolicyProfile.lean][POO policy profile]].
 =TeamDepartment= defines the cross-department expression once.
 =RejectionDepartment= extends that object, changing only the policy ID and
 action from row read to rejection. The inherited computed policy slot reads

@@ -1,8 +1,8 @@
 import Cedar.Validation.RequestEntityValidator
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.SchemaJson
-import CedarPooSpec.Vertical.Health.Region.UnitedStates
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.SchemaJson
+import VerticalPooSpec.Vertical.Health.Region.UnitedStates
 
 /-!
 Synthetic impacted-payer exchange with separate Provider Access and
@@ -10,11 +10,11 @@ Payer-to-Payer paths. The Host supplies authenticated patient and payer
 facts, USCDI/US Core/FHIR validation, treatment attribution, and consent.
 -/
 
-namespace CedarPooSpec.UnitedStatesPayerExample
+namespace VerticalPooSpec.UnitedStatesPayerExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance CedarPooSpec.Vertical.Health.ClinicalExchange
-open CedarPooSpec.Vertical.Health.Region.UnitedStates
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance VerticalPooSpec.Vertical.Health.ClinicalExchange
+open VerticalPooSpec.Vertical.Health.Region.UnitedStates
 
 def actorType : EntityType := ⟨"PayerExchangeActor", []⟩
 def recordType : EntityType := ⟨"PayerClinicalRecord", []⟩
@@ -108,8 +108,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 
@@ -167,8 +167,8 @@ def cases : List (String × String × Request × Decision) := [
     transferToPayer clinicalA { patientOptIn := false }, .deny)]
 
 def casesConform
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.UnitedStatesPayerExample.model CedarPooSpec.UnitedStatesPayerExample.schema :=
-      CedarPooSpec.UnitedStatesPayerExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.UnitedStatesPayerExample.model VerticalPooSpec.UnitedStatesPayerExample.schema :=
+      VerticalPooSpec.UnitedStatesPayerExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   match programContext.response root req entities with
   | .error _ => false
   | .ok answer =>
@@ -179,4 +179,4 @@ theorem incidentChangesOnePolicy :
       (by native_decide)).changedPolicyIds = ["payer-exchange-incident"] := by
   native_decide
 
-end CedarPooSpec.UnitedStatesPayerExample
+end VerticalPooSpec.UnitedStatesPayerExample

@@ -2,11 +2,11 @@ import Examples.Governance.AttestedDataAccess
 
 /-! Local timing probes for an overlay and a reorder in a 1,000-policy Cedar set. -/
 
-namespace CedarPooSpec.PolicyReuseBenchmark
+namespace VerticalPooSpec.PolicyReuseBenchmark
 
 open Cedar.Spec Cedar.Validation
-open CedarPooSpec.PolicyValidation
-open CedarPooSpec.AttestedDataAccessExample
+open VerticalPooSpec.PolicyValidation
+open VerticalPooSpec.AttestedDataAccessExample
 
 def policies (count : Nat) : Policies :=
   (List.range count).map fun index =>
@@ -89,6 +89,6 @@ def main : IO Unit := do
       IO.println s!"measurement: policy.{scenario}.full.sample{sample} {full} ns"
       IO.println s!"measurement: policy.{scenario}.incremental.sample{sample} {incremental} ns"
 
-end CedarPooSpec.PolicyReuseBenchmark
+end VerticalPooSpec.PolicyReuseBenchmark
 
-def main : IO Unit := CedarPooSpec.PolicyReuseBenchmark.main
+def main : IO Unit := VerticalPooSpec.PolicyReuseBenchmark.main

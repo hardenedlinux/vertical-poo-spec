@@ -10,9 +10,9 @@ predicted points with Waymo future waypoint indices 1, 3, ..., 11. That
 sampling alignment is an illustrative adapter choice, not a source claim.
 -/
 
-namespace CedarPooSpec.TrajectoryReplayExample
+namespace VerticalPooSpec.TrajectoryReplayExample
 
-open CedarPooSpec.SuccessorBoundaryExample
+open VerticalPooSpec.SuccessorBoundaryExample
 
 def sampleId : String := "f8c118db32cc16449b2d9cea9c344df4-149"
 def cleanPredictionCm : List Int := [1180, 2358, 3536, 4714, 5892, 7070]
@@ -145,4 +145,4 @@ theorem commandGateAndFallbackAreDistinct :
     authorized "Current" fallback clear = true := by
   native_decide
 
-end CedarPooSpec.TrajectoryReplayExample
+end VerticalPooSpec.TrajectoryReplayExample

@@ -4,7 +4,7 @@
 * Status and scope
 
 The shared capability layer and whole-repository consumer migration are
-implemented on PR 8; see the [[file:../../CedarPooSpec/Functional/README.org][Functional capability implementation]] and
+implemented on PR 8; see the [[file:../../VerticalPooSpec/Functional/README.org][Functional capability implementation]] and
 [[file:../functional-coverage.org][complete coverage matrix]]. This includes typed preparation/publication,
 current-request authorization, effect refresh, bounded root reuse and the
 compile-only Factory for APIs without schema premises. Actual PolicyProfile and
@@ -12,7 +12,7 @@ Handoff Contracts guard consumer projections. The preceding typed-industry
 implementation is described in [[file:../lean-poo-alignment.org][LeanPOO alignment]]. The reference remains LeanPOO
 PR 13, immutable revision =b577371fe4e2717e198a29eefe16ec8ae0380e0d=.
 
-The initial inspected tree at =5b25f80= had 100 =CedarPooSpec= Lean modules and
+The initial inspected tree at =5b25f80= had 100 =VerticalPooSpec= Lean modules and
 129 Example modules; B1 adds PolicyPreparation and Functional.Capabilities,
 C2 adds Functional.Admission, and D adds Functional.Reuse.
 The audit covers the whole library inventory and the construction, preparation,

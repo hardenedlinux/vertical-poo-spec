@@ -1,14 +1,14 @@
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 import Examples.Language.ScopeAndPatternExport
 
-namespace CedarPooSpec.ScopeAndPatternValidatedExport
+namespace VerticalPooSpec.ScopeAndPatternValidatedExport
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.ScopeAndPatternExample.model CedarPooSpec.ScopeAndPatternExample.schema :=
-      CedarPooSpec.ScopeAndPatternExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let rows ← (CedarPooSpec.ScopeAndPatternExport.manifest (owner := owner))
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.ScopeAndPatternExample.model VerticalPooSpec.ScopeAndPatternExample.schema :=
+      VerticalPooSpec.ScopeAndPatternExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let rows ← (VerticalPooSpec.ScopeAndPatternExport.manifest (owner := owner))
   let cases := rows.cases
-  CedarPooSpec.SchemaJson.manifest
-    CedarPooSpec.ScopeAndPatternExample.schema cases
+  VerticalPooSpec.SchemaJson.manifest
+    VerticalPooSpec.ScopeAndPatternExample.schema cases
 
-end CedarPooSpec.ScopeAndPatternValidatedExport
+end VerticalPooSpec.ScopeAndPatternValidatedExport

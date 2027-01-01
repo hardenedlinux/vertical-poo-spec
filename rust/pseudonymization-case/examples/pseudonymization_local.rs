@@ -2,7 +2,7 @@
 //! Google provider receipt or a durable Host transaction.
 
 use aes_siv::{KeyInit, siv::Aes256Siv};
-use cedar_poo_runtime::{ValidatedManifest, replay_validated_manifest};
+use vertical_poo_runtime::{ValidatedManifest, replay_validated_manifest};
 use hmac::{Hmac, Mac};
 use serde::Deserialize;
 use serde_json::json;

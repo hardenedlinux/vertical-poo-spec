@@ -4,7 +4,7 @@ use crate::{
     SchemaPreparation, ValidatedManifest,
 };
 use crate::{preparation::PreparedReplay, syntax_preparation::SyntaxPreparation};
-use cedar_poo_core::SchemaSourceJson;
+use vertical_poo_core::SchemaSourceJson;
 
 /// Explicit catalog lifecycle. Plans describe source use, never SDK validity.
 #[derive(Default)]

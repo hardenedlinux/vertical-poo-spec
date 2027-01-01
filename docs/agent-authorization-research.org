@@ -58,7 +58,7 @@ covers every actual successor. Omitting a dangerous outcome would invalidate the
 implementation refinement. An empty transition relation establishes no progress.
 The predicate is a Lean proof obligation, not a new Rust runtime analyzer.
 
-The [[file:../CedarPooSpec/ZeroTrust/Continuous.lean][shared implementation]] extends the existing framework.
+The [[file:../VerticalPooSpec/ZeroTrust/Continuous.lean][shared implementation]] extends the existing framework.
 It adds no state store, token format, scheduler or alternative Cedar evaluator.
 
 * Countermodels and scope

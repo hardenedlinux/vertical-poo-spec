@@ -5,7 +5,7 @@
 
 As of 2026-10-01, this is a research map and synthetic assurance case, not a
 deployed payment service. The public
-[[file:../../../../CedarPooSpec/Vertical/FinancialServices/PaymentOperation.lean][PaymentOperation]] is a concrete instruction: direct or delegated authority
+[[file:../../../../VerticalPooSpec/Vertical/FinancialServices/PaymentOperation.lean][PaymentOperation]] is a concrete instruction: direct or delegated authority
 mode, payer account, origin, payment instrument or rail, beneficiary, amount,
 asset, network, fee cap, mandate reference, nonce, policy epoch, and expiry.
 A delegated instruction requires a mandate reference; its authenticity and
@@ -49,7 +49,7 @@ requirements, and the Host owns authentication and effects.
 
 * Payment attempt lifecycle and uncertain responses
 
-The public [[file:../../../../CedarPooSpec/Vertical/FinancialServices/PaymentLifecycle.lean][PaymentLifecycle]] separates =reserved=, =submitted=,
+The public [[file:../../../../VerticalPooSpec/Vertical/FinancialServices/PaymentLifecycle.lean][PaymentLifecycle]] separates =reserved=, =submitted=,
 =accepted=, =settled=, and =rejected=. =prepare= pairs the nonce reservation
 with a pending attempt. =submit= permits one transition from =reserved= to
 =submitted= and returns one =ProcessorRequest= carrying the complete payment
@@ -87,7 +87,7 @@ may leave an unsent pending request. If status lookup reports no record, this
 model does not authorize a resend; the Host must hold it for reconciliation or
 use a separately specified provider guarantee for safe same-key retry.
 
-The [[file:../../../../CedarPooSpec/Vertical/FinancialServices/PaymentLedger.lean][PaymentLedger]] makes the Host's request-key record explicit across multiple
+The [[file:../../../../VerticalPooSpec/Vertical/FinancialServices/PaymentLedger.lean][PaymentLedger]] makes the Host's request-key record explicit across multiple
 payments. =prepare= inserts a pending record with nonce reservation;
 =dispatch= requires both that reservation and exactly one matching record,
 changes it to =submitted=, and returns its

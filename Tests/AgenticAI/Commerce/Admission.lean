@@ -1,13 +1,13 @@
-import CedarPooSpec.Vertical.FinancialServices.AgenticCommercePayment
-import CedarPooSpec.AgenticAI.Commerce.SharedBudget
+import VerticalPooSpec.Vertical.FinancialServices.AgenticCommercePayment
+import VerticalPooSpec.AgenticAI.Commerce.SharedBudget
 import Examples.Enterprise.Agent.Payment.AgentPayment
 
-namespace CedarPooSpec.AgenticAI.CommerceTest
+namespace VerticalPooSpec.AgenticAI.CommerceTest
 
-open CedarPooSpec.Vertical.FinancialServices
-open CedarPooSpec.AgenticAI.Commerce
-open CedarPooSpec.AgentDelegationExample
-open CedarPooSpec.AgentPaymentExample
+open VerticalPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.AgenticAI.Commerce
+open VerticalPooSpec.AgentDelegationExample
+open VerticalPooSpec.AgentPaymentExample
 
 def mandate : Mandate :=
   { mandateId := "trip-2026", principal := approvedAccount,
@@ -430,8 +430,8 @@ theorem siblingReservationCannotRefundChild :
     (sharedReservationRetainsHistory siblingsChargeOneRoot) _
 
 theorem revokedAncestorAfterEveryFiniteHistory
-    (framework : CedarPooSpec.ZeroTrust.Framework Unit SharedBudget)
-    (run : CedarPooSpec.ZeroTrust.Run framework (SharedBudget.Step Unit)
+    (framework : VerticalPooSpec.ZeroTrust.Framework Unit SharedBudget)
+    (run : VerticalPooSpec.ZeroTrust.Run framework (SharedBudget.Step Unit)
       (sharedAfterChild.revoke child.mandateId) current) :
     current.reserve current.revision [grant, secondGrant]
       { offer with terms := grandchildTerms } grandchildPurchase = none :=
@@ -473,4 +473,4 @@ theorem oldCheckpointCannotRefundSibling :
 #print axioms SharedBudget.reservation_receipt_lineage_unique
 #print axioms SharedBudget.reservation_receipt_root_cap
 
-end CedarPooSpec.AgenticAI.CommerceTest
+end VerticalPooSpec.AgenticAI.CommerceTest

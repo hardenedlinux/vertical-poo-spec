@@ -14,7 +14,7 @@ use crate::gateway::{
     AuditAuthority, FactAuthority, ProviderAuditTrust, ProviderJournal, ProviderOutcome, Signed,
     Witness, WitnessFrontier, verify,
 };
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -216,7 +216,7 @@ impl Observer {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../.lake/build/gateway-settled-late-plan.json");
         let plan: Plan = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-        assert_eq!(plan.format, "cedar-poo-settled-late-plan-v3");
+        assert_eq!(plan.format, "vertical-poo-settled-late-plan-v3");
         assert_eq!(plan.scope, "late-settled-receipt-step-alignment");
         assert_eq!(
             plan.identity_mapping,

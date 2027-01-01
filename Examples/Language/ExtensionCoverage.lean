@@ -1,12 +1,12 @@
-import CedarPooSpec.Functional.Compilation
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Functional.Compilation
+import VerticalPooSpec.PolicyJson
 
 /-! Exercise every extension function and value constructor in Cedar Lean's
 ExtFun/Ext definitions through the official Rust Cedar boundary. -/
 
-namespace CedarPooSpec.ExtensionCoverageExample
+namespace VerticalPooSpec.ExtensionCoverageExample
 
-open Cedar.Spec Cedar.Data CedarPooSpec.PolicyModules
+open Cedar.Spec Cedar.Data VerticalPooSpec.PolicyModules
 
 def userType : EntityType := ⟨"User", []⟩
 def docType : EntityType := ⟨"Document", []⟩
@@ -77,8 +77,8 @@ def model : Model := { modules := [
       [.extend (policy "negative-duration" negativeDurationCheck)] }] }
 
 /-- Compile-stage capability for this schema-free semantic fixture. -/
-protected def program : CedarPooSpec.Functional.Compilation model :=
-  CedarPooSpec.Functional.compilation model
+protected def program : VerticalPooSpec.Functional.Compilation model :=
+  VerticalPooSpec.Functional.compilation model
 
 def decimalValue : Value :=
   .ext (.decimal ((Cedar.Spec.Ext.Decimal.decimal "1.2500").get (by native_decide)))
@@ -119,8 +119,8 @@ def cases : List (String × String × Request × Decision) := [
     request [("value", negativeDurationValue)], .allow)]
 
 def decisionsExact
-    (programContext : CedarPooSpec.Functional.Compilation CedarPooSpec.ExtensionCoverageExample.model :=
-      CedarPooSpec.ExtensionCoverageExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Compilation VerticalPooSpec.ExtensionCoverageExample.model :=
+      VerticalPooSpec.ExtensionCoverageExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   match programContext.response root req entities with
   | .error _ => false
   | .ok response =>
@@ -128,4 +128,4 @@ def decisionsExact
 
 theorem decisionsExactFully : decisionsExact = true := by native_decide
 
-end CedarPooSpec.ExtensionCoverageExample
+end VerticalPooSpec.ExtensionCoverageExample

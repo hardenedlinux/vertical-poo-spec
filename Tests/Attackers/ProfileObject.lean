@@ -1,7 +1,7 @@
-import CedarPooSpec.Attackers.ProfileObject
+import VerticalPooSpec.Attackers.ProfileObject
 
-namespace CedarPooSpec.AttackersObjectTest
-open CedarPooSpec.Attackers ProfileObject
+namespace VerticalPooSpec.AttackersObjectTest
+open VerticalPooSpec.Attackers ProfileObject
 
 def base : Model String := ⟨["endpoint"], [], ["independent-authority"], ["exact-effect"]⟩
 def paymentExtra : Model String :=
@@ -68,4 +68,4 @@ def collapsedTrust := family.bind fun (_, _, combined) =>
 
 #print axioms selection_retains_actual_parent
 #print axioms certified_isolation
-end CedarPooSpec.AttackersObjectTest
+end VerticalPooSpec.AttackersObjectTest

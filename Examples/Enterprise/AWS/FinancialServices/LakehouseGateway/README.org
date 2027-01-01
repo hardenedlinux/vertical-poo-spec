@@ -48,7 +48,7 @@ unchanged. The model constructs these branches with =Model.extend= and
 This is the concrete maintenance unit POO supplies: an owner can
 change one restriction without copying the other policy bodies.
 
-The EU, restricted, and unresolved controls also form a [[file:../../../../../CedarPooSpec/Data/Lakehouse/LocationProfile.lean][typed POO profile]]
+The EU, restricted, and unresolved controls also form a [[file:../../../../../VerticalPooSpec/Data/Lakehouse/LocationProfile.lean][typed POO profile]]
 family. =RestrictedProfile= changes the policy ID, action scope, and denied
 location while retaining the EU parent's principal, resource, and input
 projection. =UnresolvedProfile= changes the ID and location and enables
@@ -58,9 +58,9 @@ exact =LocationBoundary= consumed by its independent policy owner.
 policy bodies; the Cedar replay checks the composed decisions.
 
 The ownership layers are explicit in the Lean imports:
-[[file:../../../../../CedarPooSpec/Data/Lakehouse/LocationBoundary.lean][Data.Lakehouse.LocationBoundary]] provides the reusable location veto;
-[[file:../../../../../CedarPooSpec/Vertical/FinancialServices/ClaimSummaryVeto.lean][Vertical.FinancialServices.ClaimSummaryVeto]] provides the insurance rule;
-[[file:../../../../../CedarPooSpec/Platform/AWS/AgentCore/Gateway.lean][Platform.AWS.AgentCore.Gateway]] supplies the provider projection. This
+[[file:../../../../../VerticalPooSpec/Data/Lakehouse/LocationBoundary.lean][Data.Lakehouse.LocationBoundary]] provides the reusable location veto;
+[[file:../../../../../VerticalPooSpec/Vertical/FinancialServices/ClaimSummaryVeto.lean][Vertical.FinancialServices.ClaimSummaryVeto]] provides the insurance rule;
+[[file:../../../../../VerticalPooSpec/Platform/AWS/AgentCore/Gateway.lean][Platform.AWS.AgentCore.Gateway]] supplies the provider projection. This
 case chooses concrete actions, group tags, identities, policy IDs, and the
 C4 root for an AWS-hosted insurance workflow.
 

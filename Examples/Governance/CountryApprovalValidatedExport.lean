@@ -1,13 +1,13 @@
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 import Examples.Governance.CountryApprovalExport
 
-namespace CedarPooSpec.CountryApprovalValidatedExport
+namespace VerticalPooSpec.CountryApprovalValidatedExport
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.CountryApprovalExample.model CedarPooSpec.CountryApprovalExample.schema :=
-      CedarPooSpec.CountryApprovalExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let rows ← (CedarPooSpec.CountryApprovalExport.rows (owner := owner))
-  CedarPooSpec.SchemaJson.manifest
-    CedarPooSpec.CountryApprovalExample.schema rows
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.CountryApprovalExample.model VerticalPooSpec.CountryApprovalExample.schema :=
+      VerticalPooSpec.CountryApprovalExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let rows ← (VerticalPooSpec.CountryApprovalExport.rows (owner := owner))
+  VerticalPooSpec.SchemaJson.manifest
+    VerticalPooSpec.CountryApprovalExample.schema rows
 
-end CedarPooSpec.CountryApprovalValidatedExport
+end VerticalPooSpec.CountryApprovalValidatedExport

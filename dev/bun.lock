@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "cedar-poo-spec-dev",
+      "name": "vertical-poo-spec-dev",
       "dependencies": {
         "@deterministic-engineering/render": "git+https://github.com/hardenedlinux/deterministic-engineering.git#6f3113eaeb75effb8b692b8eacae1cbe48767769",
         "@openmbee/opensysml": "0.11.0",

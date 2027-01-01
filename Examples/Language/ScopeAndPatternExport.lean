@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Language.ScopeAndPattern
 
-namespace CedarPooSpec.ScopeAndPatternExport
+namespace VerticalPooSpec.ScopeAndPatternExport
 
-open CedarPooSpec.ScopeAndPatternExample
+open VerticalPooSpec.ScopeAndPatternExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.ScopeAndPatternExample.model CedarPooSpec.ScopeAndPatternExample.schema :=
-      CedarPooSpec.ScopeAndPatternExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.ScopeAndPatternExample.model VerticalPooSpec.ScopeAndPatternExample.schema :=
+      VerticalPooSpec.ScopeAndPatternExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let exported ← cases.mapM fun (name, root, req, _) =>
     owner.case name root.toLower root req entities
   return { cases := exported }
 
-end CedarPooSpec.ScopeAndPatternExport
+end VerticalPooSpec.ScopeAndPatternExport

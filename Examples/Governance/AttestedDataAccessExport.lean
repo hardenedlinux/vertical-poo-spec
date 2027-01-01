@@ -2,20 +2,20 @@ import Examples.Governance.AttestedDataAccess
 
 /-! Export attested-data POO revisions and Lean-computed authorization receipts. -/
 
-namespace CedarPooSpec.AttestedDataAccessExport
+namespace VerticalPooSpec.AttestedDataAccessExport
 
-open CedarPooSpec.AttestedDataAccessExample
-open CedarPooSpec.AttestedManifest
+open VerticalPooSpec.AttestedDataAccessExample
+open VerticalPooSpec.AttestedManifest
 
 private def case
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AttestedDataAccessExample.model CedarPooSpec.AttestedDataAccessExample.schema :=
-      CedarPooSpec.AttestedDataAccessExample.program) (name : String) (root : Root) (req : Cedar.Spec.Request) :
-    Except String CedarPooSpec.Transport.Case :=
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AttestedDataAccessExample.model VerticalPooSpec.AttestedDataAccessExample.schema :=
+      VerticalPooSpec.AttestedDataAccessExample.program) (name : String) (root : Root) (req : Cedar.Spec.Request) :
+    Except String VerticalPooSpec.Transport.Case :=
   owner.case name root.artifactRevision root.name req entities
 
 def rows
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AttestedDataAccessExample.model CedarPooSpec.AttestedDataAccessExample.schema :=
-      CedarPooSpec.AttestedDataAccessExample.program) : Except String (List CedarPooSpec.Transport.Case) := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AttestedDataAccessExample.model VerticalPooSpec.AttestedDataAccessExample.schema :=
+      VerticalPooSpec.AttestedDataAccessExample.program) : Except String (List VerticalPooSpec.Transport.Case) := do
   let stable ← LeanPoo.Functional.Validation.traverse (fun (name, req, _) => do
     let before ← (case (owner := owner)) s!"{name}-baseline" .baseline req
     let after ← (case (owner := owner)) s!"{name}-updated" .strengthened req
@@ -29,8 +29,8 @@ def rows
   return stable.flatten ++ [staleBefore, staleAfter, inherited]
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AttestedDataAccessExample.model CedarPooSpec.AttestedDataAccessExample.schema :=
-      CedarPooSpec.AttestedDataAccessExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AttestedDataAccessExample.model VerticalPooSpec.AttestedDataAccessExample.schema :=
+      VerticalPooSpec.AttestedDataAccessExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   return { cases := (← (rows (owner := owner))) }
 
-end CedarPooSpec.AttestedDataAccessExport
+end VerticalPooSpec.AttestedDataAccessExport

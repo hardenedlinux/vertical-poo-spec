@@ -1,5 +1,5 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
 
 /-!
 Two Cedar namespaces share a policy: an organization owns users and actions,
@@ -7,9 +7,9 @@ while a data namespace owns documents and their enumerated classifications.
 The POO overlay narrows a published grant to public documents.
 -/
 
-namespace CedarPooSpec.NamespacedEnumExample
+namespace VerticalPooSpec.NamespacedEnumExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
 
 def userType : EntityType := ⟨"User", ["Org"]⟩
 def actionType : EntityType := ⟨"Action", ["Org"]⟩
@@ -66,8 +66,8 @@ def model : Model :=
       edits := [.overlay scopedPolicy] }] }
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def request (resource : EntityUID) : Request :=
@@ -80,8 +80,8 @@ def cases : List (String × String × Request × Decision) := [
   ("scoped-restricted", "Scoped", request restrictedDoc, .deny)]
 
 def decisionsExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.NamespacedEnumExample.model CedarPooSpec.NamespacedEnumExample.schema :=
-      CedarPooSpec.NamespacedEnumExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.NamespacedEnumExample.model VerticalPooSpec.NamespacedEnumExample.schema :=
+      VerticalPooSpec.NamespacedEnumExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   match programContext.response root req entities with
   | .error _ => false
   | .ok response =>
@@ -90,10 +90,10 @@ def decisionsExact
 theorem decisionsExactFully : decisionsExact = true := by native_decide
 
 def schemaValidationExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.NamespacedEnumExample.model CedarPooSpec.NamespacedEnumExample.schema :=
-      CedarPooSpec.NamespacedEnumExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.NamespacedEnumExample.model VerticalPooSpec.NamespacedEnumExample.schema :=
+      VerticalPooSpec.NamespacedEnumExample.program) : Bool :=
   ["Published", "Scoped"].all fun root => (programContext.at root).isOk
 
 theorem schemaValidationFully : schemaValidationExact = true := by native_decide
 
-end CedarPooSpec.NamespacedEnumExample
+end VerticalPooSpec.NamespacedEnumExample

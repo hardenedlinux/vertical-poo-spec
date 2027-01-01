@@ -1,12 +1,12 @@
 import Examples.Enterprise.Agent.Payment.PaymentAudit
-import CedarPooSpec.Vertical.FinancialServices.PaymentLedger
+import VerticalPooSpec.Vertical.FinancialServices.PaymentLedger
 
-namespace CedarPooSpec.AgentPaymentAuditTest
+namespace VerticalPooSpec.AgentPaymentAuditTest
 
-open CedarPooSpec.Vertical.FinancialServices
-open CedarPooSpec.AgentPaymentAuditExample
-open CedarPooSpec.AgentPaymentExample
-open CedarPooSpec.AgentDelegationExample
+open VerticalPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.AgentPaymentAuditExample
+open VerticalPooSpec.AgentPaymentExample
+open VerticalPooSpec.AgentDelegationExample
 
 def payment : PaymentOperation :=
   { authorityMode := .delegated,
@@ -362,4 +362,4 @@ theorem dispatchOneKeyLeavesOtherReserved :
       (fun result => result.1.cached secondPayment.nonce) =
       some (some secondPending) := by decide
 
-end CedarPooSpec.AgentPaymentAuditTest
+end VerticalPooSpec.AgentPaymentAuditTest

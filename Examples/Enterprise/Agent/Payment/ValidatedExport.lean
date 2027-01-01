@@ -1,20 +1,20 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Payment.AgentPayment
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 
-namespace CedarPooSpec.AgentPaymentValidatedExport
+namespace VerticalPooSpec.AgentPaymentValidatedExport
 
-open CedarPooSpec.AgentPaymentExample
+open VerticalPooSpec.AgentPaymentExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentExample.paymentModel CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentExample.paymentProgram) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentExample.paymentModel VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentExample.paymentProgram) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, root, account, origin, requested, _) in cases do
     for ((layerRoot, req), index) in (checks root account origin requested).zipIdx do
       let receipt ← owner.case
           s!"{name}-layer-{index}" layerRoot.toLower layerRoot req paymentEntities
       rows := rows ++ [receipt]
-  CedarPooSpec.SchemaJson.manifest paymentSchema rows
+  VerticalPooSpec.SchemaJson.manifest paymentSchema rows
 
-end CedarPooSpec.AgentPaymentValidatedExport
+end VerticalPooSpec.AgentPaymentValidatedExport

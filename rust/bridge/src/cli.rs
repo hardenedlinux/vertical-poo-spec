@@ -1,8 +1,8 @@
 //! Stream a Lean manifest through the Rust Cedar conformance checker.
 
 use crate::output::write_json;
-use cedar_poo_core::{CompiledPolicyJson, TemplateSourceJson};
-use cedar_poo_runtime::{
+use vertical_poo_core::{CompiledPolicyJson, TemplateSourceJson};
+use vertical_poo_runtime::{
     Manifest, SchemaEvolutionBundle, ValidatedManifest, check_direct_sources, check_manifest,
     check_template_source, render_artifacts, render_policy_source, render_validated_policy_sources,
     replay_manifest, replay_schema_only_revision, replay_validated_manifest,
@@ -175,7 +175,7 @@ fn run_manifest_command(manifest: &Manifest, args: &[String]) -> Result<(), Stri
         }
         _ => {
             return Err(
-                "usage: cedar-poo-bridge [render|check-template-source|replay-receipts|replay-validated-receipts|replay-catalog|identified-sources CASE_NAME|replay-schema-only-revision|emit DIRECTORY|check-artifacts DIRECTORY|check-direct DIRECTORY]".into(),
+                "usage: vertical-poo-bridge [render|check-template-source|replay-receipts|replay-validated-receipts|replay-catalog|identified-sources CASE_NAME|replay-schema-only-revision|emit DIRECTORY|check-artifacts DIRECTORY|check-direct DIRECTORY]".into(),
             );
         }
     }

@@ -1,6 +1,6 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Authorization.Delta.Release
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Authorization.Delta.Release
+import VerticalPooSpec.PolicyJson
 import Examples.Enterprise.Agent.Payment.AgentPayment
 
 /-!
@@ -8,10 +8,10 @@ Two independent owners release overlapping holds on an AI-agent payment.
 Each branch remains denied; their C4 mix creates an authorization gain.
 -/
 
-namespace CedarPooSpec.AgentPaymentJointRelease
+namespace VerticalPooSpec.AgentPaymentJointRelease
 
-open Cedar.Spec CedarPooSpec.PolicyModules CedarPooSpec.Authorization.Delta
-open CedarPooSpec.AgentPaymentExample
+open Cedar.Spec VerticalPooSpec.PolicyModules VerticalPooSpec.Authorization.Delta
+open VerticalPooSpec.AgentPaymentExample
 
 def riskHold : Policy := { frozenAccountVeto with id := "risk-payment-hold" }
 def complianceHold : Policy := { frozenAccountVeto with id := "compliance-payment-hold" }
@@ -27,15 +27,15 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model CedarPooSpec.AgentPaymentExample.paymentSchema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
-    model CedarPooSpec.AgentPaymentExample.paymentSchema (model.modules.map (·.name)) (by native_decide)
+protected def program : VerticalPooSpec.Functional.Program model VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
+    model VerticalPooSpec.AgentPaymentExample.paymentSchema (model.modules.map (·.name)) (by native_decide)
 
 
 private def hasPolicy
      (root : String) (id : PolicyID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentJointRelease.model CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentJointRelease.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentJointRelease.model VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentJointRelease.program) : Bool :=
   match programContext.at root with
   | .ok ready => (ready.checked.policies.map Policy.id).contains id
   | .error _ => false
@@ -52,8 +52,8 @@ theorem compiledRoots :
   native_decide
 
 def run
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentJointRelease.model CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentJointRelease.program) : IO Lean.Json := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentJointRelease.model VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentJointRelease.program) : IO Lean.Json := do
   match ← analyzeModelInteraction model "DualHold" "RiskReleased"
       "ComplianceReleased" "PaymentFrozen" paymentSchema with
   | .error (.topology _) => pure ()
@@ -181,7 +181,7 @@ def run
     ("second_commit_rejected", Lean.toJson true),
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson cases)])]
 
-end CedarPooSpec.AgentPaymentJointRelease
+end VerticalPooSpec.AgentPaymentJointRelease
 
 def main : IO Unit := do
-  IO.println (← CedarPooSpec.AgentPaymentJointRelease.run).compress
+  IO.println (← VerticalPooSpec.AgentPaymentJointRelease.run).compress

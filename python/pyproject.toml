@@ -1,5 +1,5 @@
 [project]
-name = "cedar-poo-python-workspace"
+name = "vertical-poo-python-workspace"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = []

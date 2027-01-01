@@ -1,8 +1,8 @@
 import Tests.Gateway.Fixture
 import LeanPoo.Functional.PropertyTesting
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 
-open CedarPooSpec CedarPooSpec.GatewayTest
+open VerticalPooSpec VerticalPooSpec.GatewayTest
 
 private def checkedPlan (before after : String) : IO Gateway.DeltaPlan :=
   match Gateway.prepareDelta model before after schema scope scope with

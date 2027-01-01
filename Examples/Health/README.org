@@ -63,7 +63,7 @@ assumption for exploring composition. It is not reported as the organization
 of any cited deployment.
 
 The Emergency owner instantiates the public
-[[file:../../CedarPooSpec/Vertical/Health/EmergencyAccess.lean][Vertical.Health.EmergencyAccess]] object. Its provisional and bounded
+[[file:../../VerticalPooSpec/Vertical/Health/EmergencyAccess.lean][Vertical.Health.EmergencyAccess]] object. Its provisional and bounded
 policies occupy one Cedar policy slot. =Model.extend= stages the three
 independent owners, and =Model.mix= applies the emergency overlay and
 baseline-grant removal at the integrated root.
@@ -135,7 +135,7 @@ access is justified, bind the grant to a patient and session, verify device
 posture, enforce Cedar's response, and write a durable audit event before
 releasing data. Neither Cedar's Allow nor the proof certificate proves that
 those external actions occurred. A later domain integration must supply and
-verify those effects; the generic =cedar-poo-spec= adapter does not impersonate
+verify those effects; the generic =vertical-poo-spec= adapter does not impersonate
 an EHR or an AWS Verified Permissions service.
 
 #+begin_src sh

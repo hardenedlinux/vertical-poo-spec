@@ -16,9 +16,9 @@ must be evidenced independently.
 
 * Lean module dependency
 
-The cases share the [[file:../../../../CedarPooSpec/Platform/AWS/AgentCore/Gateway.lean][AgentCore Gateway projection]]. The insurance lakehouse case also
-combines [[file:../../../../CedarPooSpec/Data/Lakehouse/LocationBoundary.lean][a general data-location boundary]] with
-[[file:../../../../CedarPooSpec/Vertical/FinancialServices/ClaimSummaryVeto.lean][a financial-services claims rule]]. The cross-domain scenario imports
+The cases share the [[file:../../../../VerticalPooSpec/Platform/AWS/AgentCore/Gateway.lean][AgentCore Gateway projection]]. The insurance lakehouse case also
+combines [[file:../../../../VerticalPooSpec/Data/Lakehouse/LocationBoundary.lean][a general data-location boundary]] with
+[[file:../../../../VerticalPooSpec/Vertical/FinancialServices/ClaimSummaryVeto.lean][a financial-services claims rule]]. The cross-domain scenario imports
 both case models through their actual Lean modules and reuses banking's
 C4/multimethod lineage; imports are acyclic. A direct import from one
 business model into the other would make its local Cedar policy depend on

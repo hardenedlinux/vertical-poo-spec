@@ -1,4 +1,4 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Session.BoundedSession
 
 /-!
@@ -7,17 +7,17 @@ request against facts supplied by a trusted admission host. The host must
 serialize the decision and state transition across workers.
 -/
 
-namespace CedarPooSpec.SharedBudgetExample
+namespace VerticalPooSpec.SharedBudgetExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Soundness CedarPooSpec.PolicyValidation LeanPoo.Proof
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Soundness VerticalPooSpec.PolicyValidation LeanPoo.Proof
 
-def workerA : EntityUID := ⟨CedarPooSpec.BoundedSessionExample.agentType, "worker-a"⟩
-def workerB : EntityUID := ⟨CedarPooSpec.BoundedSessionExample.agentType, "worker-b"⟩
+def workerA : EntityUID := ⟨VerticalPooSpec.BoundedSessionExample.agentType, "worker-a"⟩
+def workerB : EntityUID := ⟨VerticalPooSpec.BoundedSessionExample.agentType, "worker-b"⟩
 def unknownWorker : EntityUID :=
-  ⟨CedarPooSpec.BoundedSessionExample.agentType, "unbound-worker"⟩
-def endpoint : EntityUID := CedarPooSpec.BoundedSessionExample.externalEndpoint
-def sendAction : EntityUID := CedarPooSpec.BoundedSessionExample.sendAction
+  ⟨VerticalPooSpec.BoundedSessionExample.agentType, "unbound-worker"⟩
+def endpoint : EntityUID := VerticalPooSpec.BoundedSessionExample.externalEndpoint
+def sendAction : EntityUID := VerticalPooSpec.BoundedSessionExample.sendAction
 
 def contextType : RecordType := Map.make [
   ("localUsed", .required .int),
@@ -25,20 +25,20 @@ def contextType : RecordType := Map.make [
   ("sharedUsed", .required .int),
   ("sharedMax", .required .int)]
 def sendEntry : ActionSchemaEntry :=
-  ⟨Set.make [CedarPooSpec.BoundedSessionExample.agentType],
-    Set.make [CedarPooSpec.BoundedSessionExample.endpointType],
+  ⟨Set.make [VerticalPooSpec.BoundedSessionExample.agentType],
+    Set.make [VerticalPooSpec.BoundedSessionExample.endpointType],
     Set.empty, contextType⟩
 def schema : Schema :=
   ⟨Map.make [
-      (CedarPooSpec.BoundedSessionExample.agentType,
-        CedarPooSpec.BoundedSessionExample.emptyEntry),
-      (CedarPooSpec.BoundedSessionExample.endpointType,
-        CedarPooSpec.BoundedSessionExample.endpointEntry)],
+      (VerticalPooSpec.BoundedSessionExample.agentType,
+        VerticalPooSpec.BoundedSessionExample.emptyEntry),
+      (VerticalPooSpec.BoundedSessionExample.endpointType,
+        VerticalPooSpec.BoundedSessionExample.endpointEntry)],
     Map.make [(sendAction, sendEntry)]⟩
 def entities : Entities := Map.make [
-  (workerA, CedarPooSpec.BoundedSessionExample.emptyData),
-  (workerB, CedarPooSpec.BoundedSessionExample.emptyData),
-  (endpoint, CedarPooSpec.BoundedSessionExample.endpointData true),
+  (workerA, VerticalPooSpec.BoundedSessionExample.emptyData),
+  (workerB, VerticalPooSpec.BoundedSessionExample.emptyData),
+  (endpoint, VerticalPooSpec.BoundedSessionExample.endpointData true),
   (sendAction, actionSchemaEntryToEntityData sendEntry)]
 
 def fact (key : String) : Expr := .getAttr (.var .context) key
@@ -83,8 +83,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 /-- One ledger for the delegation, plus a local counter for each worker. -/
@@ -118,15 +118,15 @@ def missingShared : Request :=
     ("sharedMax", .prim (.int 1))]⟩
 def cedarAllows
      (root : String) (req : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SharedBudgetExample.model CedarPooSpec.SharedBudgetExample.schema :=
-      CedarPooSpec.SharedBudgetExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SharedBudgetExample.model VerticalPooSpec.SharedBudgetExample.schema :=
+      VerticalPooSpec.SharedBudgetExample.program) : Bool :=
   match programContext.response root req entities with
   | .error _ => false
   | .ok response => response.decision == .allow
 def authorized
      (root : String) (state : State) (worker : EntityUID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SharedBudgetExample.model CedarPooSpec.SharedBudgetExample.schema :=
-      CedarPooSpec.SharedBudgetExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SharedBudgetExample.model VerticalPooSpec.SharedBudgetExample.schema :=
+      VerticalPooSpec.SharedBudgetExample.program) : Bool :=
   if worker != workerA && worker != workerB then false
   else
     match programContext.response root (request state worker) entities with
@@ -144,16 +144,16 @@ def advance (state : State) (worker : EntityUID) : State :=
 /-- The host executes this transition atomically across all workers. -/
 def admit
      (root : String) (state : State) (worker : EntityUID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SharedBudgetExample.model CedarPooSpec.SharedBudgetExample.schema :=
-      CedarPooSpec.SharedBudgetExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SharedBudgetExample.model VerticalPooSpec.SharedBudgetExample.schema :=
+      VerticalPooSpec.SharedBudgetExample.program) :
     Bool × State :=
   let allowed := (authorized (programContext := programContext)) root state worker
   (allowed, if allowed then advance state worker else state)
 
 def replay
      (root : String) (initial : State) (workers : List EntityUID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SharedBudgetExample.model CedarPooSpec.SharedBudgetExample.schema :=
-      CedarPooSpec.SharedBudgetExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SharedBudgetExample.model VerticalPooSpec.SharedBudgetExample.schema :=
+      VerticalPooSpec.SharedBudgetExample.program) :
     List (Request × Bool) × State :=
   let (state, rows) := workers.foldl (fun (state, rows) worker =>
     let req := request state worker
@@ -162,8 +162,8 @@ def replay
   (rows, state)
 def decisions
      (root : String) (initial : State) (workers : List EntityUID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SharedBudgetExample.model CedarPooSpec.SharedBudgetExample.schema :=
-      CedarPooSpec.SharedBudgetExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SharedBudgetExample.model VerticalPooSpec.SharedBudgetExample.schema :=
+      VerticalPooSpec.SharedBudgetExample.program) :
     List Bool := ((replay (programContext := programContext)) root initial workers).1.map Prod.snd
 
 def cases : List (String × String × State × List EntityUID × List Bool) := [
@@ -227,8 +227,8 @@ theorem missingFactsFailClosed :
     cedarAllows "Integrated" missingShared = false := by native_decide
 
 def rootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SharedBudgetExample.model CedarPooSpec.SharedBudgetExample.schema :=
-      CedarPooSpec.SharedBudgetExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SharedBudgetExample.model VerticalPooSpec.SharedBudgetExample.schema :=
+      VerticalPooSpec.SharedBudgetExample.program) : Bool :=
   ["Base", "Local", "Shared", "Integrated", "Incident", "Recovered"].all
     fun root => (programContext.publish root).isOk
 theorem rootsValidatedExact : rootsValidated = true := by native_decide
@@ -274,4 +274,4 @@ example : Cedar.Thm.AllEvaluateToBool incidentRevision.afterPolicies witness ent
   certifiedAuthorizationSound
     (incidentRevision.afterSnapshot schema witness entities) incidentCertificate
 
-end CedarPooSpec.SharedBudgetExample
+end VerticalPooSpec.SharedBudgetExample

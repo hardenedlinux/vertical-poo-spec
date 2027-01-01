@@ -1,10 +1,10 @@
-import CedarPooSpec.Data.ProtectedRead
+import VerticalPooSpec.Data.ProtectedRead
 import Productions.Data.StorageEffectFixture
 import Lean.Data.Json
 
-namespace CedarPooSpec.Data.ProtectedStorageFixture
+namespace VerticalPooSpec.Data.ProtectedStorageFixture
 
-open CedarPooSpec.Data CedarPooSpec.Data.StorageEffectFixture Lean
+open VerticalPooSpec.Data VerticalPooSpec.Data.StorageEffectFixture Lean
 
 private def obj (fields : List (String × Json)) : Json := Json.mkObj fields
 
@@ -44,15 +44,15 @@ private def dispositionJson : ProtectedCommitDisposition → Json
   | .reject => toJson "reject"
 
 private def readerJson (reader : Destination) : Json :=
-  obj [("resource", CedarPooSpec.PolicyJson.entity reader.resource),
+  obj [("resource", VerticalPooSpec.PolicyJson.entity reader.resource),
     ("tenant", toJson reader.tenant),
     ("accepted_owners", toJson
-      (reader.acceptedOwners.map CedarPooSpec.PolicyJson.entity)),
+      (reader.acceptedOwners.map VerticalPooSpec.PolicyJson.entity)),
     ("accepts_restricted", toJson reader.acceptsRestricted)]
 
 private def readJson (read : ProtectedReadIntent) : Json :=
   obj [("operation_id", toJson read.operationId),
-    ("subject", CedarPooSpec.PolicyJson.entity read.subject),
+    ("subject", VerticalPooSpec.PolicyJson.entity read.subject),
     ("purpose", toJson read.purpose),
     ("receipt", receiptJson read.receipt),
     ("reader", readerJson read.reader),
@@ -266,7 +266,7 @@ def readReleaseCases : List
       baseCurrent, some baseReceipt)]
 
 def fixture : Json :=
-  obj [("schema", toJson "cedar-poo-protected-storage-v1"),
+  obj [("schema", toJson "vertical-poo-protected-storage-v1"),
     ("intent_cases", toJson (intentCases.map fun (name, intent, claim, current) =>
       obj [("name", toJson name), ("intent", intentJson intent),
         ("claim", claimJson claim), ("current", currentJson current),
@@ -299,4 +299,4 @@ def fixture : Json :=
         ("allow", toJson (read.releaseAdmitted claim before after
           committedBefore committedAfter))]))]
 
-end CedarPooSpec.Data.ProtectedStorageFixture
+end VerticalPooSpec.Data.ProtectedStorageFixture

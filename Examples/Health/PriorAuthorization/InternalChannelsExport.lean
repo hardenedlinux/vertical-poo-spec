@@ -1,14 +1,14 @@
 import Examples.Health.PriorAuthorization.InternalChannels
 
-namespace CedarPooSpec.PriorAuthorizationInternalChannelsExport
+namespace VerticalPooSpec.PriorAuthorizationInternalChannelsExport
 
-open CedarPooSpec.PriorAuthorizationInternalChannels
+open VerticalPooSpec.PriorAuthorizationInternalChannels
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationInternalChannels.model CedarPooSpec.PriorAuthorizationInternalChannels.schema :=
-      CedarPooSpec.PriorAuthorizationInternalChannels.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationInternalChannels.model VerticalPooSpec.PriorAuthorizationInternalChannels.schema :=
+      VerticalPooSpec.PriorAuthorizationInternalChannels.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let rows ← LeanPoo.Functional.Validation.traverse (fun (name, root, envelope, _) =>
     owner.case name root root (request envelope) entities) cases
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.PriorAuthorizationInternalChannelsExport
+end VerticalPooSpec.PriorAuthorizationInternalChannelsExport

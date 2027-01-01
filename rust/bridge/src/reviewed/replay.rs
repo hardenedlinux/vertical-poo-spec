@@ -1,11 +1,11 @@
 //! Trusted Lean review fixtures to the shared native publication/effect owner.
-use cedar_poo_core::{CompiledPolicyJson, SchemaSourceJson};
-use cedar_poo_runtime::gateway::{
+use vertical_poo_core::{CompiledPolicyJson, SchemaSourceJson};
+use vertical_poo_runtime::gateway::{
     AnalysisKind, EffectIo, Outcome, ProviderJournal, PublicationDelivery, ReleaseIdentity,
     ReviewAuthority, ReviewRecord, ReviewSubmission, Signed, Simulator, Version, Witness,
     reconcile,
 };
-use cedar_poo_runtime::{Case, ValidatedManifest, replay_validated_manifest};
+use vertical_poo_runtime::{Case, ValidatedManifest, replay_validated_manifest};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::io::Write;
@@ -104,7 +104,7 @@ struct Totals {
 
 fn source_hash(value: &impl serde::Serialize) -> Result<String, String> {
     // Domain identities use the same public SHA-256 receipt primitive.
-    cedar_poo_runtime::gateway_source_sha256(value)
+    vertical_poo_runtime::gateway_source_sha256(value)
 }
 fn policy_hash(value: &CompiledPolicyJson) -> Result<String, String> {
     source_hash(&**value)

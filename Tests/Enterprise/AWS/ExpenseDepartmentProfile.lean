@@ -1,8 +1,8 @@
 import Examples.Enterprise.AWS.AgenticPlatform.Expense.Expense
 
-namespace CedarPooSpec.AWS.ExpenseDepartmentProfileTest
+namespace VerticalPooSpec.AWS.ExpenseDepartmentProfileTest
 
-open CedarPooSpec.AWS.Expense
+open VerticalPooSpec.AWS.Expense
 
 theorem departmentRuleIsInheritedAcrossDistinctOwners :
     (teamDepartmentProfile.read .setting).map (·.action) = some listTeam ∧
@@ -17,4 +17,4 @@ theorem departmentRuleIsInheritedAcrossDistinctOwners :
         (unequal (attr .principal "department") (attr .resource "department")) := by
   native_decide
 
-end CedarPooSpec.AWS.ExpenseDepartmentProfileTest
+end VerticalPooSpec.AWS.ExpenseDepartmentProfileTest

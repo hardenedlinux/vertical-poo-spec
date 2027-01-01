@@ -1,6 +1,6 @@
 import Tests.Functional.ProfileWorkloads
-import CedarPooSpec.PolicyProfile
-import CedarPooSpec.Functional.ObjectProfile
+import VerticalPooSpec.PolicyProfile
+import VerticalPooSpec.Functional.ObjectProfile
 import Examples.Enterprise.AWS.FinancialServices.MultiAccountBanking.MultiAccountBanking
 import Examples.Enterprise.AWS.FinancialServices.LakehouseGateway.LakehouseGateway
 import Examples.Enterprise.AWS.FinancialServices.ClaimSettlementHandoff
@@ -9,11 +9,11 @@ import Examples.Health.AgenticAI.LanguageModel.Disclosure
 import Examples.Health.PriorAuthorization.InternalChannels
 import Examples.Enterprise.Payment.PaymentRelease
 import Productions.Data.ProtectedStorageFixture
-import CedarPooSpec.Data.ProtectionProfile
+import VerticalPooSpec.Data.ProtectionProfile
 import Lean.Data.Json
 
-namespace CedarPooSpec.FunctionalProfilesTest
-open Cedar.Spec LeanPoo CedarPooSpec
+namespace VerticalPooSpec.FunctionalProfilesTest
+open Cedar.Spec LeanPoo VerticalPooSpec
 
 /-- Actual materializer work is checked for every domain, including shared dependencies. -/
 private def materializesOnce {Key : Type} {Value : Key → Type} [DecidableEq Key] [BEq Key]
@@ -225,4 +225,4 @@ example (contract : Functional.ObjectProfile.Check PolicyProfile.Key (PolicyProf
     have _ : Functional.ObjectProfile.Session contract _right profile := _session
   trivial
 
-end CedarPooSpec.FunctionalProfilesTest
+end VerticalPooSpec.FunctionalProfilesTest

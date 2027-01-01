@@ -1,5 +1,5 @@
-import CedarPooSpec.Authorization.Delta.EffectiveReasons
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Authorization.Delta.EffectiveReasons
+import VerticalPooSpec.PolicyJson
 import Tests.Governance.AuthorizationDeltaReasonModels
 
 /-!
@@ -8,10 +8,10 @@ to Cedar's final determining-policy set. It also checks an effect flip and an
 owner-only overlay without treating POO provenance as Cedar semantics.
 -/
 
-namespace CedarPooSpec.AuthorizationDeltaEffectiveReasonTest
+namespace VerticalPooSpec.AuthorizationDeltaEffectiveReasonTest
 
-open Cedar.Spec CedarPooSpec.PolicyModules CedarPooSpec.Authorization.Delta
-open CedarPooSpec.AuthorizationDeltaReasonModels CedarPooSpec.TicketSharingExample
+open Cedar.Spec VerticalPooSpec.PolicyModules VerticalPooSpec.Authorization.Delta
+open VerticalPooSpec.AuthorizationDeltaReasonModels VerticalPooSpec.TicketSharingExample
 
 def effectModel : Model :=
   (sharedModel.extend "EffectFlip" "Shared"
@@ -79,11 +79,11 @@ def run : IO Lean.Json := do
   match ← analyzeReasons afterDuplicate schema with
   | .error (.duplicatePolicyIds "after") => pure ()
   | _ => throw (IO.userError "duplicate after-policy ID was admitted by conservative reasons")
-  let .ok beforeCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok beforeCase := VerticalPooSpec.PolicyJson.authorizationCase
       "effective-reason-before" "Shared" sharedModel "Shared"
       witness.witness.request witness.witness.entities
     | throw (IO.userError "could not export before reason witness")
-  let .ok afterCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok afterCase := VerticalPooSpec.PolicyJson.authorizationCase
       "effective-reason-after" "OneGrantRemoved" sharedModel "OneGrantRemoved"
       witness.witness.request witness.witness.entities
     | throw (IO.userError "could not export after reason witness")
@@ -102,7 +102,7 @@ def run : IO Lean.Json := do
     ("duplicate_ids_rejected", Lean.toJson true),
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson [beforeCase, afterCase])])]
 
-end CedarPooSpec.AuthorizationDeltaEffectiveReasonTest
+end VerticalPooSpec.AuthorizationDeltaEffectiveReasonTest
 
 def main : IO Unit := do
-  IO.println (← CedarPooSpec.AuthorizationDeltaEffectiveReasonTest.run).compress
+  IO.println (← VerticalPooSpec.AuthorizationDeltaEffectiveReasonTest.run).compress

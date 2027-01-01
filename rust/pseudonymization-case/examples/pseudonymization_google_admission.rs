@@ -1,8 +1,8 @@
 //! Offline Host admission and release with synthetic Google-shaped responses.
 
-use cedar_poo_google_sdp_host::{InMemoryGoogleSdpHost, TableEffect, TableEffectInput};
-use cedar_poo_pseudonymization::google_sdp::{SelectedTabularInput, WrappedKeyBinding};
-use cedar_poo_runtime::{ValidatedManifest, replay_validated_manifest};
+use vertical_poo_google_sdp_host::{InMemoryGoogleSdpHost, TableEffect, TableEffectInput};
+use vertical_poo_pseudonymization::google_sdp::{SelectedTabularInput, WrappedKeyBinding};
+use vertical_poo_runtime::{ValidatedManifest, replay_validated_manifest};
 use serde_json::{Value, json};
 use std::{env, fs, process};
 

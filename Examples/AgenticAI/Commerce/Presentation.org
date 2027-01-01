@@ -67,7 +67,7 @@ new send. No network client, database or automatic resend is supplied.
 
 * Executable evidence
 
-- [[file:../../../CedarPooSpec/AgenticAI/Commerce/Presentation.lean][Lean lifecycle]] proves spent/pending scopes cannot present and unverified
+- [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Presentation.lean][Lean lifecycle]] proves spent/pending scopes cannot present and unverified
   receipts cannot complete. Executable fixtures check rejection, success and
   rejection replay against a later attempt.
 - [[file:../../../Tests/AgenticAI/Commerce/Presentation.lean][Actual Lean export]] feeds the independent Rust consumer.

@@ -1,8 +1,8 @@
 import Productions.Data.ProtectedStorageFixture
 
-namespace CedarPooSpec.Data.ProtectedStorageTests
+namespace VerticalPooSpec.Data.ProtectedStorageTests
 
-open CedarPooSpec.Data.ProtectedStorageFixture
+open VerticalPooSpec.Data.ProtectedStorageFixture
 
 theorem exactIntentDecisions :
     (intentCases.map fun (_, intent, claim, current) => intent.admitted claim current) =
@@ -36,4 +36,4 @@ theorem exactReadReleaseDecisions :
       [true, true] ++ List.replicate 9 false := by
   native_decide
 
-end CedarPooSpec.Data.ProtectedStorageTests
+end VerticalPooSpec.Data.ProtectedStorageTests

@@ -1,6 +1,6 @@
-import CedarPooSpec.ZeroTrust
+import VerticalPooSpec.ZeroTrust
 
-namespace CedarPooSpec.ZeroTrust.UsageControlTest
+namespace VerticalPooSpec.ZeroTrust.UsageControlTest
 
 structure View where
   epoch : Nat
@@ -70,4 +70,4 @@ theorem terminal_alone_cannot_release_unknown :
 #print axioms witnessed_use
 #print axioms allow_only_counterexample
 #print axioms recovery_is_not_reauthorization
-end CedarPooSpec.ZeroTrust.UsageControlTest
+end VerticalPooSpec.ZeroTrust.UsageControlTest

@@ -1,5 +1,5 @@
 [package]
-name = "cedar-poo-pseudonymization-case"
+name = "vertical-poo-pseudonymization-case"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,14 +8,14 @@ description = "Local and Google SDP pseudonymization cases"
 
 [features]
 default = []
-local = ["dep:cedar-poo-runtime"]
-google-contract = ["cedar-poo-pseudonymization/google-sdp"]
-google-admission = ["google-contract", "dep:cedar-poo-google-sdp-host", "dep:cedar-poo-runtime"]
+local = ["dep:vertical-poo-runtime"]
+google-contract = ["vertical-poo-pseudonymization/google-sdp"]
+google-admission = ["google-contract", "dep:vertical-poo-google-sdp-host", "dep:vertical-poo-runtime"]
 
 [dependencies]
-cedar-poo-runtime = { workspace = true, optional = true }
-cedar-poo-pseudonymization.workspace = true
-cedar-poo-google-sdp-host = { workspace = true, optional = true }
+vertical-poo-runtime = { workspace = true, optional = true }
+vertical-poo-pseudonymization.workspace = true
+vertical-poo-google-sdp-host = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 

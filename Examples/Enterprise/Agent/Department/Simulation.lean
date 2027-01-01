@@ -6,7 +6,7 @@ The example below supplies synthetic records. A downstream host supplies its
 own record and delivery implementation together with trusted authority state.
 -/
 
-namespace CedarPooSpec.DepartmentSynthesisExample.Simulation
+namespace VerticalPooSpec.DepartmentSynthesisExample.Simulation
 
 /-- Data and effect operations required by the workflow. An implementation may
     use real records, but must enforce its own identity, storage, and execution
@@ -134,4 +134,4 @@ theorem deniedSendDoesNotCallPort :
       [.readSales, .sendReport]).run 0).2 = 101 := by
   native_decide
 
-end CedarPooSpec.DepartmentSynthesisExample.Simulation
+end VerticalPooSpec.DepartmentSynthesisExample.Simulation

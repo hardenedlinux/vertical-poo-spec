@@ -6,9 +6,9 @@ The descriptions identify assets, damage scenarios, and treatment owners;
 they do not assign ISO/SAE 21434 impact, feasibility, or risk ratings.
 -/
 
-namespace CedarPooSpec.TaraProjectionExample
+namespace VerticalPooSpec.TaraProjectionExample
 
-open CedarPooSpec.SuccessorBoundaryExample
+open VerticalPooSpec.SuccessorBoundaryExample
 
 structure RiskAxis where
   id : String
@@ -46,4 +46,4 @@ theorem everyProjectedDecisionChecked :
     matrixCases.all (fun (_, root, action, candidate, expected) =>
       authorized root action candidate == expected) = true := matrixExact
 
-end CedarPooSpec.TaraProjectionExample
+end VerticalPooSpec.TaraProjectionExample

@@ -19,8 +19,8 @@ They provide source context for the selected authorization cases.
 * Australian eMR upload
 
 [[file:AustralianEMR.lean][AustralianEMR.lean]] stages independent POO owners
-from the public [[file:../../../CedarPooSpec/Vertical/Health/ClinicalExchange.lean][ClinicalExchange]] and
-[[file:../../../CedarPooSpec/Vertical/Health/Region/README.org][Region.Australia]] modules. =Governed=
+from the public [[file:../../../VerticalPooSpec/Vertical/Health/ClinicalExchange.lean][ClinicalExchange]] and
+[[file:../../../VerticalPooSpec/Vertical/Health/Region/README.org][Region.Australia]] modules. =Governed=
 mixes the owners, strengthens the upload permit, and removes an inherited
 broad agent permit. =Incident= adds one temporary veto; =Recovered= removes
 only that veto. The finite cases exercise identity swaps, missing IHI
@@ -32,12 +32,12 @@ documents are synthetic.
 =Admission.BoundOperation= API to bind an exact document digest and Host
 snapshot to the Cedar request. The scenario's selected content reference is
 AUCDI Release 2. Its AU Core package reference comes from the
-[[file:../../../CedarPooSpec/Vertical/Health/Region/README.org][pinned publication metadata]];
+[[file:../../../VerticalPooSpec/Vertical/Health/Region/README.org][pinned publication metadata]];
 the NCTS terminology release is explicitly synthetic. The Host must check the
 applicable implementation-guide version for its deployment,
 validate codes with the applicable terminology service, validate the IHI,
 and verify the document bytes. The public
-[[file:../../../CedarPooSpec/Vertical/Health/ClinicalEvidence.lean][ClinicalEvidence.Attestation]]
+[[file:../../../VerticalPooSpec/Vertical/Health/ClinicalEvidence.lean][ClinicalEvidence.Attestation]]
 binds the package, patient, digest, and validation identifier to this operation.
 The equality checks here only prevent a
 different payload or evidence snapshot from reusing an earlier decision.

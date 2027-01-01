@@ -21,7 +21,7 @@ and proofs retain their existing memory/tick limits separately.
 =just bench-policy-reuse= and =just bench-functional-reuse= build and directly
 run Lean executables without Python. =just bench-functional-native= additionally
 observes the native workloads with the external Python testing package.
-Python in =cedar_poo_py_test=, including its =dataflow_lifecycle= process coordinator, only launches fixed
+Python in =vertical_poo_py_test=, including its =dataflow_lifecycle= process coordinator, only launches fixed
 processes, records identities, compares complete wire bytes and observes OS
 clocks/RSS. It implements no Cedar policy or POO benchmark algorithm. Building
 or consuming the Lean library requires no Python. An in-process timer cannot
@@ -127,8 +127,8 @@ CI uploads native receipts and logs even after a failed check. Download from the
 run's Artifacts section or use:
 
 #+begin_src sh
-gh run download RUN_ID --repo hardenedlinux/cedar-poo-spec --name native-evidence-lean
-gh run download RUN_ID --repo hardenedlinux/cedar-poo-spec --name native-evidence-cedar-conformance
+gh run download RUN_ID --repo hardenedlinux/vertical-poo-spec --name native-evidence-lean
+gh run download RUN_ID --repo hardenedlinux/vertical-poo-spec --name native-evidence-cedar-conformance
 #+end_src
 
 Availability follows the repository's configured retention. Download evidence
@@ -144,7 +144,7 @@ They can bracket loader diagnostics without changing the native workloads.
 The 120-second child deadline and separate sampler cleanup budget remain fixed.
 
 The existing =just bench-dataflow-lifecycle ARTIFACTS OUTPUT BASELINE= entrypoint
-now invokes =python -m cedar_poo_py_test.dataflow_lifecycle= in the testing
+now invokes =python -m vertical_poo_py_test.dataflow_lifecycle= in the testing
 package. =Benchmarks/= contains Lean workloads and their documentation/recipes;
 external observation belongs to the existing Python testing package. There is
 no compatibility runner at the old =Benchmarks/DataflowLifecycle.py= path.

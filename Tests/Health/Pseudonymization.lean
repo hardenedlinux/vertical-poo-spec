@@ -2,9 +2,9 @@ import Examples.Health.Pseudonymization
 
 /-! Executable regression checks for the hospital composition scenario. -/
 
-namespace CedarPooSpec.PseudonymizationTest
+namespace VerticalPooSpec.PseudonymizationTest
 
-open Cedar.Spec CedarPooSpec.PseudonymizationExample
+open Cedar.Spec VerticalPooSpec.PseudonymizationExample
 
 theorem scenarioConformsFully : scenarioConforms = true := by native_decide
 
@@ -30,4 +30,4 @@ theorem recoveryWithdrawsIncidentVeto :
     | _, _ => false) = true := by
   native_decide
 
-end CedarPooSpec.PseudonymizationTest
+end VerticalPooSpec.PseudonymizationTest

@@ -1,7 +1,7 @@
 //! Fixed native catalog benchmark with explicit lifecycle and cleanup costs.
 use crate::catalog::replay_observed;
 use crate::catalog_observation::CatalogObservation;
-use cedar_poo_runtime::ReplayMetrics;
+use vertical_poo_runtime::ReplayMetrics;
 use serde_json::{Value, json};
 use std::time::Instant;
 

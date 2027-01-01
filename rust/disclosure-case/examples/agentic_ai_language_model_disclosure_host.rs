@@ -1,13 +1,13 @@
 //! Offline, process-local Host execution for a tool-using language-model system.
 
-use cedar_poo_agentic::boundary::SelectionDelta;
-use cedar_poo_core::authority_consumption::{AuthorityGrant, AuthorityId, AuthorityLedger};
-use cedar_poo_core::operation_identity::OperationId;
-use cedar_poo_disclosure_host::{
+use vertical_poo_agentic::boundary::SelectionDelta;
+use vertical_poo_core::authority_consumption::{AuthorityGrant, AuthorityId, AuthorityLedger};
+use vertical_poo_core::operation_identity::OperationId;
+use vertical_poo_disclosure_host::{
     DispatchOutcome, Effect, Evidence, Grant, InMemoryDisclosureHost, RecipientGrant,
     ValidatedDisclosurePolicy,
 };
-use cedar_poo_runtime::ValidatedManifest;
+use vertical_poo_runtime::ValidatedManifest;
 use serde_json::json;
 use std::{env, fs, process, sync::Arc, thread};
 
@@ -548,10 +548,10 @@ fn check_restarted_dispatch(
     policy: &ValidatedDisclosurePolicy,
     first: &Effect,
 ) -> Result<(), String> {
-    use cedar_poo_disclosure_host::{
+    use vertical_poo_disclosure_host::{
         DisclosureOutcome, DisclosureReceiver, PersistentDisclosureHost, ReceiverCut,
     };
-    use cedar_poo_runtime::gateway::{Signed, verify};
+    use vertical_poo_runtime::gateway::{Signed, verify};
     use p256::ecdsa::{Signature, SigningKey, signature::Signer};
 
     let path = env::temp_dir().join(format!("cedar-disclosure-restart-{}", process::id()));
@@ -607,7 +607,7 @@ fn check_restarted_dispatch(
                 signature: signature.to_bytes().to_vec(),
             }
         };
-        let sign_outcome = |binding: &cedar_poo_disclosure_host::DispatchBinding| {
+        let sign_outcome = |binding: &vertical_poo_disclosure_host::DispatchBinding| {
             serde_json::to_vec(&DisclosureOutcome {
                 domain: DisclosureOutcome::DOMAIN.into(),
                 binding: binding.clone(),
@@ -791,7 +791,7 @@ fn check_restarted_dispatch(
         copy_replica(&sender_path, &promoted_sender)?;
         copy_replica(&receiver_path, &promoted_receiver)?;
         copy_replica(&receiver_path, &missing_receipt)?;
-        let receipt_hash = cedar_poo_runtime::gateway_source_sha256(&first.operation_id.0)?;
+        let receipt_hash = vertical_poo_runtime::gateway_source_sha256(&first.operation_id.0)?;
         fs::remove_file(missing_receipt.join(format!("outcome-{receipt_hash}.json")))
             .map_err(|e| e.to_string())?;
         assert!(DisclosureReceiver::open_failover(&missing_receipt, &receiver_point).is_err());
@@ -851,7 +851,7 @@ fn check_restarted_dispatch(
         );
         assert!(latest.reconcile(&first.operation_id, &signed, key.as_bytes())?);
         let operation = &uncertain.operation_id;
-        let digest = cedar_poo_runtime::gateway_source_sha256(&operation.0)?;
+        let digest = vertical_poo_runtime::gateway_source_sha256(&operation.0)?;
         let staged = receiver_path.join(format!("outcome-{digest}.staged"));
         fs::create_dir(&staged).map_err(|e| e.to_string())?;
         let ticket = latest

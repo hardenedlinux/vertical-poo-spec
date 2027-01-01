@@ -1,23 +1,23 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Platform.AWS.AgentCore.Gateway
-import CedarPooSpec.Revision
-import CedarPooSpec.PolicyProfile
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Platform.AWS.AgentCore.Gateway
+import VerticalPooSpec.Revision
+import VerticalPooSpec.PolicyProfile
 
 /-! Cedar Gateway projection of the AWS reconciliation-agent sample. The
 Gateway policies authorize individual calls; the sample's persisted proposal,
 evidence-quality, status-transition, and email-draft checks are owned by its
 request interceptor and are not asserted by this model. -/
 
-namespace CedarPooSpec.AWS.Reconciliation
+namespace VerticalPooSpec.AWS.Reconciliation
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Platform.AWS.AgentCore
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Platform.AWS.AgentCore
 
 def iamType : EntityType := ⟨"IamEntity", ["AgentCore"]⟩
 def agent : EntityUID := ⟨iamType, "recon-agent"⟩
 def worker : EntityUID := ⟨iamType, "recon-worker"⟩
 def platform : EntityUID := ⟨iamType, "recon-bff"⟩
-def gateway : EntityUID := CedarPooSpec.Platform.AWS.AgentCore.gateway "recon-egress-gateway"
+def gateway : EntityUID := VerticalPooSpec.Platform.AWS.AgentCore.gateway "recon-egress-gateway"
 
 def searchLedger : EntityUID := action "general-ledger___search_ledger"
 def searchNotices : EntityUID := action "notices___search_notices"
@@ -93,36 +93,36 @@ def writeGate (threshold : String) : Policy :=
     gateway (.actionScope (.eq setDrawStatus))
     [{ kind := .when, body := confidenceAtLeast threshold }]
 
-def writeProfile : CedarPooSpec.PolicyProfile.Object String :=
-  (CedarPooSpec.PolicyProfile.define "Write85" "85.0" writeGate)
+def writeProfile : VerticalPooSpec.PolicyProfile.Object String :=
+  (VerticalPooSpec.PolicyProfile.define "Write85" "85.0" writeGate)
     |>.toOption.get (by native_decide)
 
-def raisedWriteProfile : CedarPooSpec.PolicyProfile.Object String :=
-  (CedarPooSpec.PolicyProfile.revise writeProfile "Write90" "90.0")
+def raisedWriteProfile : VerticalPooSpec.PolicyProfile.Object String :=
+  (VerticalPooSpec.PolicyProfile.revise writeProfile "Write90" "90.0")
     |>.toOption.get (by native_decide)
 
-def correspondenceProfile : CedarPooSpec.PolicyProfile.Object (List EntityUID) :=
-  (CedarPooSpec.PolicyProfile.define "CorrespondenceOpen"
+def correspondenceProfile : VerticalPooSpec.PolicyProfile.Object (List EntityUID) :=
+  (VerticalPooSpec.PolicyProfile.define "CorrespondenceOpen"
     correspondenceActions
     (permit "recon_correspondence_reads" (.principalScope .any)))
     |>.toOption.get (by native_decide)
 
 def pausedCorrespondenceProfile :
-    CedarPooSpec.PolicyProfile.Object (List EntityUID) :=
-  (CedarPooSpec.PolicyProfile.revise correspondenceProfile
+    VerticalPooSpec.PolicyProfile.Object (List EntityUID) :=
+  (VerticalPooSpec.PolicyProfile.revise correspondenceProfile
     "CorrespondencePaused" (correspondenceActions.filter (· != graphSend)))
     |>.toOption.get (by native_decide)
 
 def write85 : Policy :=
-  (CedarPooSpec.PolicyProfile.policy? writeProfile).get (by native_decide)
+  (VerticalPooSpec.PolicyProfile.policy? writeProfile).get (by native_decide)
 def write90 : Policy :=
-  (CedarPooSpec.PolicyProfile.policy? raisedWriteProfile).get
+  (VerticalPooSpec.PolicyProfile.policy? raisedWriteProfile).get
     (by native_decide)
 def correspondenceReads : Policy :=
-  (CedarPooSpec.PolicyProfile.policy? correspondenceProfile).get
+  (VerticalPooSpec.PolicyProfile.policy? correspondenceProfile).get
     (by native_decide)
 def correspondencePaused : Policy :=
-  (CedarPooSpec.PolicyProfile.policy? pausedCorrespondenceProfile).get
+  (VerticalPooSpec.PolicyProfile.policy? pausedCorrespondenceProfile).get
     (by native_decide)
 
 /-! The source scopes these platform grants to IAM role names using principal.id
@@ -160,14 +160,14 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def decideAt
      (root : String) (request : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AWS.Reconciliation.model CedarPooSpec.AWS.Reconciliation.schema :=
-      CedarPooSpec.AWS.Reconciliation.program) : Option Decision := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AWS.Reconciliation.model VerticalPooSpec.AWS.Reconciliation.schema :=
+      VerticalPooSpec.AWS.Reconciliation.program) : Option Decision := do
   let response ← (programContext.response root request entities).toOption
   if response.erroringPolicies.isEmpty then some response.decision else none
 
@@ -219,7 +219,7 @@ theorem jointIncidentAndRecovery :
 theorem allRootsValidated :
     ["SourceCombined", "OwnerCombined", "Threshold90", "GraphPaused",
       "JointIncident", "Recovered"].all (fun root =>
-        (CedarPooSpec.AWS.Reconciliation.program.publish root).isOk) = true := by
+        (VerticalPooSpec.AWS.Reconciliation.program.publish root).isOk) = true := by
   native_decide
 
-end CedarPooSpec.AWS.Reconciliation
+end VerticalPooSpec.AWS.Reconciliation

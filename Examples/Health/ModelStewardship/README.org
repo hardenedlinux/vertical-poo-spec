@@ -31,10 +31,10 @@ flowchart LR
 =Training=, =Publication=, and =Clinical= each begin as a standalone LeanPOO
 object and introduce a Cedar permit. =Lineage= is a fourth independent object
 that introduces the reusable
-[[file:../../../CedarPooSpec/Data/LineageUse.lean][LineageUse]] veto, binding
+[[file:../../../VerticalPooSpec/Data/LineageUse.lean][LineageUse]] veto, binding
 artifact identity, lineage revision, and Host-projected availability to all
 three actions. =MedicalModel= composes the four first-class owners through
-[[file:../../../CedarPooSpec/PolicyModules.lean][Model.combine]];
+[[file:../../../VerticalPooSpec/PolicyModules.lean][Model.combine]];
 LeanPOO checks that their node families are disjoint. =ModelIncident=
 extends the result with a local publication and inference veto; =Recovered=
 withdraws that incident policy slot. The incident leaves the training owner
@@ -48,12 +48,12 @@ objects when Cedar rejects a conflicting edit.
 
 [[file:Admission.lean][Admission]] projects each Cedar request from an exact
 training, publication, or inference =Effect= and a =Snapshot=. It uses the
-public [[file:../../../CedarPooSpec/Admission/BoundOperation.lean][BoundOperation]]
+public [[file:../../../VerticalPooSpec/Admission/BoundOperation.lean][BoundOperation]]
 API to reject an effect or snapshot substituted after preparation. The
-[[file:../../../CedarPooSpec/Governance/ScopedApproval.lean][ScopedApproval]]
+[[file:../../../VerticalPooSpec/Governance/ScopedApproval.lean][ScopedApproval]]
 grant binds actor, operation, purpose, source, destination, governance
 revision, and expiry. The public
-[[file:../../../CedarPooSpec/Data/ArtifactAssessment.lean][ArtifactAssessment]]
+[[file:../../../VerticalPooSpec/Data/ArtifactAssessment.lean][ArtifactAssessment]]
 claim binds an assessment kind, artifact, exact selected digest, governance
 revision, result, and expiry. Training requires a matching de-identification
 assessment; publication requires a matching model review. The assessment

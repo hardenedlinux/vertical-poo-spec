@@ -17,8 +17,8 @@ Audits:
 
 namespace Tests.Health.EmergencyDisclosureAudit
 
-open CedarPooSpec.Vertical.Health.EmergencyDisclosureMop
-open CedarPooSpec.Production.Health.EmergencyDisclosureFixture
+open VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop
+open VerticalPooSpec.Production.Health.EmergencyDisclosureFixture
 
 /-! ## 1. POO Profile Contract Checks -/
 
@@ -54,12 +54,12 @@ open CedarPooSpec.Production.Health.EmergencyDisclosureFixture
 
 /-! ## 4. Kernel Axiom Hygiene Audit -/
 
-#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.healthProfile_requires_contract
-#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.invokeClinicalChecked_guarantees
-#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_blocks_revoked_read
-#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_blocks_cross_patient_read
-#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_advances_audit_on_emergency_read
-#print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalQntSpec_frames_untouched_slots
-#print axioms CedarPooSpec.Production.Health.EmergencyDisclosureFixture.buggy_cached_breakglass_refuted_in_kernel
+#print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.healthProfile_requires_contract
+#print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.invokeClinicalChecked_guarantees
+#print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_blocks_revoked_read
+#print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_blocks_cross_patient_read
+#print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_advances_audit_on_emergency_read
+#print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalQntSpec_frames_untouched_slots
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.buggy_cached_breakglass_refuted_in_kernel
 
 end Tests.Health.EmergencyDisclosureAudit

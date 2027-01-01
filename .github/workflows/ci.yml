@@ -21,7 +21,7 @@ jobs:
     - uses: ./.github/actions/setup-verification
       with:
         rust: 'false'
-    - run: uv run --project python --package cedar-poo-py-test --locked python -m unittest discover -s python/tests
+    - run: uv run --project python --package vertical-poo-py-test --locked python -m unittest discover -s python/tests
         -v
     - run: just check-lean
   rust:

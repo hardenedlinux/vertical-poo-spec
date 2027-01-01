@@ -1,8 +1,8 @@
 import Examples.Health.MultiHospitalAI
 
-namespace CedarPooSpec.MultiHospitalAITest
+namespace VerticalPooSpec.MultiHospitalAITest
 
-open Cedar.Spec CedarPooSpec.MultiHospitalAIExample
+open Cedar.Spec VerticalPooSpec.MultiHospitalAIExample
 
 theorem catalogIsAcyclic : catalog.validate = .ok () := by native_decide
 
@@ -21,12 +21,12 @@ theorem unknownSourceFailsClosed :
 
 theorem cyclicCatalogRejected :
     (⟨[⟨"a", .fragment, ["b"]⟩, ⟨"b", .fragment, ["a"]⟩]⟩ :
-      CedarPooSpec.Data.Lineage.Catalog).validate =
+      VerticalPooSpec.Data.Lineage.Catalog).validate =
       .error (.missingParent "a" "b") := by native_decide
 
 theorem duplicateArtifactRejected :
     (⟨[⟨"a", .source, []⟩, ⟨"a", .result, ["a"]⟩]⟩ :
-      CedarPooSpec.Data.Lineage.Catalog).validate =
+      VerticalPooSpec.Data.Lineage.Catalog).validate =
       .error (.duplicate "a") := by native_decide
 
 theorem researchCanDeriveBeforeWithdrawal :
@@ -69,7 +69,7 @@ theorem wrongArtifactCannotReuseAvailability :
       let facts ← factsFor "study-result" []
       return decision "HospitalStudy" "r1"
         (request researcher derive jointIndex facts)) =
-      (.ok (some .deny) : Except CedarPooSpec.Data.Lineage.Error (Option Decision)) := by
+      (.ok (some .deny) : Except VerticalPooSpec.Data.Lineage.Error (Option Decision)) := by
   native_decide
 
 theorem oldLineageRevisionCannotReuseAvailability :
@@ -77,7 +77,7 @@ theorem oldLineageRevisionCannotReuseAvailability :
       let facts ← factsFor "joint-index" [] "r1"
       return decision "HospitalStudy" "r2"
         (request researcher derive jointIndex facts)) =
-      (.ok (some .deny) : Except CedarPooSpec.Data.Lineage.Error (Option Decision)) := by
+      (.ok (some .deny) : Except VerticalPooSpec.Data.Lineage.Error (Option Decision)) := by
   native_decide
 
 theorem incidentOnlyBlocksResultRelease :
@@ -88,4 +88,4 @@ theorem recoveryRestoresResearchRelease :
     researchDecision "Recovered" "r1" release studyResult "study-result" [] =
       .ok (some .allow) := by native_decide
 
-end CedarPooSpec.MultiHospitalAITest
+end VerticalPooSpec.MultiHospitalAITest

@@ -4,10 +4,10 @@
 use cedar_policy::{
     Authorizer, Context, Decision, Entities, EntityUid, PolicySet, Request, Schema,
 };
-use cedar_poo_agentic::boundary::{self, BoundaryFacts, SelectionDelta, SinkClass, ToolAction};
-use cedar_poo_core::authority_consumption::{AuthorityId, AuthorityLedger};
-use cedar_poo_core::operation_identity::{OperationId, OperationLedger};
-use cedar_poo_runtime::{
+use vertical_poo_agentic::boundary::{self, BoundaryFacts, SelectionDelta, SinkClass, ToolAction};
+use vertical_poo_core::authority_consumption::{AuthorityId, AuthorityLedger};
+use vertical_poo_core::operation_identity::{OperationId, OperationLedger};
+use vertical_poo_runtime::{
     ValidatedManifest, load_policy_set, render_validated_policy_sources, replay_validated_manifest,
 };
 use serde::{Deserialize, Serialize};
@@ -170,7 +170,7 @@ impl PolicyBundle {
         let policies = load_policy_set(&case.policies)?;
         Ok(Self {
             #[cfg(unix)]
-            identity: cedar_poo_runtime::gateway_source_sha256(&(
+            identity: vertical_poo_runtime::gateway_source_sha256(&(
                 &*manifest.schema,
                 &*case.entities,
                 &*case.policies,

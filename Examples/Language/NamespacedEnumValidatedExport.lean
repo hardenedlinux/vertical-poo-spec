@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.SchemaJson
 import Examples.Language.NamespacedEnum
 
-namespace CedarPooSpec.NamespacedEnumValidatedExport
+namespace VerticalPooSpec.NamespacedEnumValidatedExport
 
-open CedarPooSpec.NamespacedEnumExample
+open VerticalPooSpec.NamespacedEnumExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.NamespacedEnumExample.model CedarPooSpec.NamespacedEnumExample.schema :=
-      CedarPooSpec.NamespacedEnumExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.NamespacedEnumExample.model VerticalPooSpec.NamespacedEnumExample.schema :=
+      VerticalPooSpec.NamespacedEnumExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let rows ← cases.mapM fun (name, root, req, _) =>
     owner.case name root.toLower root req entities
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.NamespacedEnumValidatedExport
+end VerticalPooSpec.NamespacedEnumValidatedExport

@@ -1,11 +1,11 @@
-import CedarPooSpec.Gateway.EffectProtocol
+import VerticalPooSpec.Gateway.EffectProtocol
 import Lean.Data.Json
 
 /-! Shared Production oracle for all schema-qualified vertical consumers.
 No domain-specific policy or example/test module is imported. The catalogue
 consumer supplies real Lean/Cedar decisions independently replayed by Rust. -/
-namespace CedarPooSpec.Production.EffectProtocol
-open Gateway.EffectProtocol CedarPooSpec.ZeroTrust
+namespace VerticalPooSpec.Production.EffectProtocol
+open Gateway.EffectProtocol VerticalPooSpec.ZeroTrust
 
 inductive Fault where
   | none | version | issuer | subject | audience | source | value | factGeneration
@@ -117,4 +117,4 @@ def fixture : Lean.Json := Lean.Json.mkObj [
   ("cases", Lean.toJson ([false, true].flatMap fun allowed => faults.map fun fault =>
     Lean.Json.mkObj [("fault", Lean.toJson ((reprStr fault).splitOn ".").getLast!),
       ("cedar_allowed", Lean.toJson allowed), ("expected", outcomeJson (simulate fault allowed))]))]
-end CedarPooSpec.Production.EffectProtocol
+end VerticalPooSpec.Production.EffectProtocol

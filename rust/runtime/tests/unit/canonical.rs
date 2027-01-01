@@ -90,7 +90,7 @@ fn schema_owned_wire_digest_matches_independent_canonical_writer() {
         json!([]),
         json!(null),
     ] {
-        let source: cedar_poo_core::SchemaSourceJson =
+        let source: vertical_poo_core::SchemaSourceJson =
             serde_json::from_value(value.clone()).unwrap();
         assert_eq!(
             super::schema_sha256(&source).unwrap(),

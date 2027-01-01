@@ -2,7 +2,7 @@
 
 * Selected grouping
 
-=cedar-poo-commerce/ap2-coordination= groups Checkout aliases with the tuple:
+=vertical-poo-commerce/ap2-coordination= groups Checkout aliases with the tuple:
 Host enrollment namespace, canonical authorization ID, enrolled agent ID and
 policy ID. The Host supplies these registry values after current authority
 validation; =CheckoutCoordinationIdentity::enrolled= checks shape only.
@@ -59,7 +59,7 @@ inspection; versioned structural restoration is implemented. Authenticated durab
 head/incarnation continuity and a production persistence adapter remain open. No complete AP2 admission or deployed durability claim.
 
 #+begin_src sh
-cargo test --locked -p cedar-poo-commerce-case --no-default-features --features ap2-coordination --test agentic_ai_commerce_coordination_consumer
+cargo test --locked -p vertical-poo-commerce-case --no-default-features --features ap2-coordination --test agentic_ai_commerce_coordination_consumer
 #+end_src
 
 Ten [[file:../../../rust/commerce-case/tests/integration/agentic_ai_commerce_coordination_consumer.rs][independent consumer tests]] use a mutex-backed reference store, real
@@ -77,7 +77,7 @@ atomic persistence adapter; changing a pin alone supplies none of those.
 
 * Versioned structural snapshot restoration
 
-=SharedCheckoutState::snapshot_bytes= emits =cedar-poo.checkout-state.v1=.
+=SharedCheckoutState::snapshot_bytes= emits =vertical-poo.checkout-state.v1=.
 =restore_snapshot= accepts at most 512 KiB and nesting depth 12, refuses duplicate
 members including decoded journal-key aliases, unknown fields, unsupported
 versions, missing explicit pending/null fields and floating-point revisions.

@@ -21,15 +21,15 @@ test('Zero Trust is a model Component; diagram scopes do not promote it to the o
  expect(overview.projection.bindings.zeroTrust?.name).toBe('CedarArchitecture::zeroTrust');
  expect(overview.author.model!.relations.some(edge=>edge.src==='model'&&edge.dst==='zeroTrust')).toBe(true);
  expect(overview.author.model!.relations.some(edge=>edge.src==='zeroTrust'&&edge.dst==='leanPoo')).toBe(false);
- const exports=await readFile(new URL('CedarPooSpec.lean',root),'utf8');
- expect(exports).toContain('import CedarPooSpec.ZeroTrust');
+ const exports=await readFile(new URL('VerticalPooSpec.lean',root),'utf8');
+ expect(exports).toContain('import VerticalPooSpec.ZeroTrust');
 });
 test('every implemented vertical and platform has its own source-bound subject',async()=>{
  const {author,projection}=await declaration('verticals-platforms');
  for(const scope of ['Vertical','Platform']){
-  const dirs=(await readdir(new URL(`CedarPooSpec/${scope}/`,root),{withFileTypes:true})).filter(entry=>entry.isDirectory());
+  const dirs=(await readdir(new URL(`VerticalPooSpec/${scope}/`,root),{withFileTypes:true})).filter(entry=>entry.isDirectory());
   for(const dir of dirs){
-   const prefix=`CedarPooSpec/${scope}/${dir.name}/`;
+   const prefix=`VerticalPooSpec/${scope}/${dir.name}/`;
    const references=Object.entries(author.references).filter(([,source])=>source.startsWith(prefix));
    expect(references.length).toBeGreaterThan(0);
    expect(references.some(([ref])=>Object.hasOwn(projection.bindings,ref.replace(/Source$/,'')))).toBe(true);

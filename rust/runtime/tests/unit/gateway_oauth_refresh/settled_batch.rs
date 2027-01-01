@@ -6,7 +6,7 @@ use crate::gateway::Signed;
 use crate::gateway::checkpoint_store::CheckpointStage;
 use crate::gateway::oauth_refresh_durable::{DurableEffectRecovery, DurableRefreshLedger};
 use crate::gateway::provider_durable::{DurableReceiver, LegacyReceiverTrust, ReceiverCut};
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use std::path::Path;
 
 #[test]

@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Health.WearableTriage
 
 /-! Export each stage of a two-decision remote monitoring flow to Cedar. -/
 
-namespace CedarPooSpec.WearableTriageExport
+namespace VerticalPooSpec.WearableTriageExport
 
-open CedarPooSpec.WearableTriageExample
+open VerticalPooSpec.WearableTriageExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.WearableTriageExample.model CedarPooSpec.WearableTriageExample.schema :=
-      CedarPooSpec.WearableTriageExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.WearableTriageExample.model VerticalPooSpec.WearableTriageExample.schema :=
+      VerticalPooSpec.WearableTriageExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, root, observation, facts, _) in cases do
     for ((_, request), index) in (checks root observation facts).zipIdx do
       let receipt ← owner.case
@@ -18,4 +18,4 @@ def manifest
       rows := rows ++ [receipt]
   return { cases := rows }
 
-end CedarPooSpec.WearableTriageExport
+end VerticalPooSpec.WearableTriageExport

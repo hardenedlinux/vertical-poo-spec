@@ -4,9 +4,9 @@ requires-python = ">=3.11"
 
 [manifest]
 members = [
-    "cedar-poo-bridge",
-    "cedar-poo-py-test",
-    "cedar-poo-python-workspace",
+    "vertical-poo-bridge",
+    "vertical-poo-py-test",
+    "vertical-poo-python-workspace",
 ]
 
 [[package]]
@@ -17,38 +17,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/5f/56/a8120250d128bed16
 wheels = [
     { url = "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl", hash = "sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0", size = 13427, upload-time = "2026-07-23T20:16:12.938Z" },
 ]
-
-[[package]]
-name = "cedar-poo-bridge"
-version = "0.1.0"
-source = { editable = "packages/bridge" }
-
-[[package]]
-name = "cedar-poo-py-test"
-version = "0.1.0"
-source = { editable = "packages/testing" }
-
-[package.optional-dependencies]
-ap2-sdk = [
-    { name = "cryptography" },
-    { name = "jwcrypto" },
-    { name = "pydantic" },
-    { name = "sd-jwt" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cryptography", marker = "extra == 'ap2-sdk'", specifier = "==46.0.5" },
-    { name = "jwcrypto", marker = "extra == 'ap2-sdk'", specifier = "==1.5.6" },
-    { name = "pydantic", marker = "extra == 'ap2-sdk'", specifier = "==2.12.5" },
-    { name = "sd-jwt", marker = "extra == 'ap2-sdk'", specifier = "==0.10.4" },
-]
-provides-extras = ["ap2-sdk"]
-
-[[package]]
-name = "cedar-poo-python-workspace"
-version = "0.1.0"
-source = { virtual = "." }
 
 [[package]]
 name = "cffi"
@@ -429,3 +397,35 @@ sdist = { url = "https://files.pythonhosted.org/packages/a3/26/b09b8010994eccc3c
 wheels = [
     { url = "https://files.pythonhosted.org/packages/67/81/4add07e5172b7ac40d8ed5ff580409a7801a4fe26d529bdd915401dabfbe/typing_inspection-0.4.4-py3-none-any.whl", hash = "sha256:65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147", size = 14750, upload-time = "2026-08-12T12:37:24.648Z" },
 ]
+
+[[package]]
+name = "vertical-poo-bridge"
+version = "0.1.0"
+source = { editable = "packages/bridge" }
+
+[[package]]
+name = "vertical-poo-py-test"
+version = "0.1.0"
+source = { editable = "packages/testing" }
+
+[package.optional-dependencies]
+ap2-sdk = [
+    { name = "cryptography" },
+    { name = "jwcrypto" },
+    { name = "pydantic" },
+    { name = "sd-jwt" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cryptography", marker = "extra == 'ap2-sdk'", specifier = "==46.0.5" },
+    { name = "jwcrypto", marker = "extra == 'ap2-sdk'", specifier = "==1.5.6" },
+    { name = "pydantic", marker = "extra == 'ap2-sdk'", specifier = "==2.12.5" },
+    { name = "sd-jwt", marker = "extra == 'ap2-sdk'", specifier = "==0.10.4" },
+]
+provides-extras = ["ap2-sdk"]
+
+[[package]]
+name = "vertical-poo-python-workspace"
+version = "0.1.0"
+source = { virtual = "." }

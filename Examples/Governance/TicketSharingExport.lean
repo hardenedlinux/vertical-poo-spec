@@ -1,13 +1,13 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Functional.CompilationJson
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.CompilationJson
+import VerticalPooSpec.PolicyJson
 import Examples.Governance.TicketSharing
 
 /-! Machine-readable cases computed from the Lean POO/Cedar source objects. -/
 
-namespace CedarPooSpec.TicketSharingExport
+namespace VerticalPooSpec.TicketSharingExport
 
-open CedarPooSpec.TicketSharingExample
+open VerticalPooSpec.TicketSharingExample
 
 theorem unsupportedScopeRejected :
     (match PolicyJson.policy
@@ -24,14 +24,14 @@ theorem duplicateIdsRejected :
      | _ => false) = true := by
   native_decide
 
-private def case {model : CedarPooSpec.PolicyModules.Model}
-    (source : CedarPooSpec.Functional.Program model schema) (name root : String)
+private def case {model : VerticalPooSpec.PolicyModules.Model}
+    (source : VerticalPooSpec.Functional.Program model schema) (name root : String)
     (req : Cedar.Spec.Request) (store : Cedar.Spec.Entities) :
-    Except String CedarPooSpec.Transport.Case :=
+    Except String VerticalPooSpec.Transport.Case :=
   source.case name root.toLower root req store
 
-def manifest (source : CedarPooSpec.Functional.Program model schema ×
-    CedarPooSpec.Functional.Program expandedModel schema := (CedarPooSpec.TicketSharingExample.program, CedarPooSpec.TicketSharingExample.expandedProgram)) : Except String CedarPooSpec.Transport.Manifest := do
+def manifest (source : VerticalPooSpec.Functional.Program model schema ×
+    VerticalPooSpec.Functional.Program expandedModel schema := (VerticalPooSpec.TicketSharingExample.program, VerticalPooSpec.TicketSharingExample.expandedProgram)) : Except String VerticalPooSpec.Transport.Manifest := do
   let baselineCases ← List.mapM (fun (name, root, req, store) =>
     case source.1 name root req store) [
     ("published-alice", "Published", request alice ticketA false, entities),
@@ -47,4 +47,4 @@ def manifest (source : CedarPooSpec.Functional.Program model schema ×
     (request bob ticketB true) entities
   return { cases := (baselineCases ++ [newGrant, stillRevoked]) }
 
-end CedarPooSpec.TicketSharingExport
+end VerticalPooSpec.TicketSharingExport

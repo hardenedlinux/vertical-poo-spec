@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.PolicyProfile
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.PolicyProfile
 
 /-! A proposed Cedar projection of two operations in AWS's agentic platform
 expense sample. The source tool currently lists all expenses for listTeamExpenses
 and updates a rejection without an AVP call. Base models those observable gaps;
 the composed roots are proposed controls, not deployed AWS policies. -/
 
-namespace CedarPooSpec.AWS.Expense
+namespace VerticalPooSpec.AWS.Expense
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
 
 def userType : EntityType := ⟨"User", ["AnyCompany"]⟩
 def groupType : EntityType := ⟨"Group", ["AnyCompany"]⟩
@@ -107,22 +107,22 @@ def departmentVeto (setting : DepartmentSetting) : Policy :=
   veto setting.policyId setting.action
     (unequal (attr .principal "department") (attr .resource "department"))
 
-def teamDepartmentProfile : CedarPooSpec.PolicyProfile.Object DepartmentSetting :=
-  (CedarPooSpec.PolicyProfile.define "TeamDepartment"
+def teamDepartmentProfile : VerticalPooSpec.PolicyProfile.Object DepartmentSetting :=
+  (VerticalPooSpec.PolicyProfile.define "TeamDepartment"
     { policyId := "team-row-boundary", action := listTeam } departmentVeto)
     |>.toOption.get (by native_decide)
 
-def rejectionDepartmentProfile : CedarPooSpec.PolicyProfile.Object DepartmentSetting :=
-  (CedarPooSpec.PolicyProfile.revise teamDepartmentProfile
+def rejectionDepartmentProfile : VerticalPooSpec.PolicyProfile.Object DepartmentSetting :=
+  (VerticalPooSpec.PolicyProfile.revise teamDepartmentProfile
     "RejectionDepartment"
     { policyId := "reject-department-boundary", action := reject })
     |>.toOption.get (by native_decide)
 
 def crossDepartment : Policy :=
-  (CedarPooSpec.PolicyProfile.policy? teamDepartmentProfile).get
+  (VerticalPooSpec.PolicyProfile.policy? teamDepartmentProfile).get
     (by native_decide)
 def rejectScope : Policy :=
-  (CedarPooSpec.PolicyProfile.policy? rejectionDepartmentProfile).get
+  (VerticalPooSpec.PolicyProfile.policy? rejectionDepartmentProfile).get
     (by native_decide)
 def nonApprover : Policy :=
   veto "reject-role-boundary" reject
@@ -156,8 +156,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 /-- The composition is the LeanPOO C4 order, not a handwritten conjunction
@@ -180,8 +180,8 @@ theorem governedComposition :
 
 def decideAt
      (root : String) (req : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AWS.Expense.model CedarPooSpec.AWS.Expense.schema :=
-      CedarPooSpec.AWS.Expense.program) : Option Decision := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AWS.Expense.model VerticalPooSpec.AWS.Expense.schema :=
+      VerticalPooSpec.AWS.Expense.program) : Option Decision := do
   let response ← (programContext.response root req entities).toOption
   if response.erroringPolicies.isEmpty then some response.decision else none
 
@@ -250,7 +250,7 @@ theorem incidentLocality :
 theorem everyRootValid :
     ["SourceProjection", "Team", "ApprovalScope", "Role", "Duties", "State", "Governed",
       "Incident", "Recovered"].all (fun root =>
-        (CedarPooSpec.AWS.Expense.program.publish root).isOk) = true := by
+        (VerticalPooSpec.AWS.Expense.program.publish root).isOk) = true := by
   native_decide
 
-end CedarPooSpec.AWS.Expense
+end VerticalPooSpec.AWS.Expense

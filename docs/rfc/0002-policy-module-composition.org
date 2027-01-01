@@ -87,7 +87,7 @@ patch still touches the policy key.
 
 ** Template-linked policy revisions
 
-[[file:../../CedarPooSpec/TemplateValidation.lean][TemplateValidation.lean]] keeps Cedar's template map and links together
+[[file:../../VerticalPooSpec/TemplateValidation.lean][TemplateValidation.lean]] keeps Cedar's template map and links together
 with the exact materialized policy list. =LinkedSet.create= and
 =LinkedSet.tryRefresh= call upstream =Cedar.Spec.link?=, then Cedar's full
 validator or the proven incremental validator. The dependent =linked= field

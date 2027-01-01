@@ -1,19 +1,19 @@
-import CedarPooSpec.Gateway.OAuthReceiver
-import CedarPooSpec.Gateway.OAuthReceiptRecovery
+import VerticalPooSpec.Gateway.OAuthReceiver
+import VerticalPooSpec.Gateway.OAuthReceiptRecovery
 import Tests.Gateway.RecoveryPlan
 import Tests.Gateway.SettledBatch
 import Tests.Gateway.CurrentCommit
 
 namespace Tests.Gateway.OAuthRefresh
-open CedarPooSpec.Gateway.OAuth
-open CedarPooSpec.Gateway.OAuth.Refresh
+open VerticalPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth.Refresh
 
-private def inventoryIntent : CedarPooSpec.Gateway.EffectProtocol.CommitRef :=
+private def inventoryIntent : VerticalPooSpec.Gateway.EffectProtocol.CommitRef :=
   ⟨"inventory-operation", [1], [2]⟩
 
 private def inventoryEntry : Revocation.Crash.Retained :=
   { intent := inventoryIntent,
-    anchor := CedarPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" [inventoryIntent],
+    anchor := VerticalPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" [inventoryIntent],
     providerKey := "provider" }
 
 private def restoreInventory (rows : Option (List (String × Revocation.Crash.Retained))) :
@@ -57,7 +57,7 @@ private def recoveryStatusName : Revocation.Crash.EffectStatus → String
   | .unresolved => "unresolved"
   | .reconciled => "reconciled"
 
-private def receiptRole (actual expected : Option CedarPooSpec.Gateway.EffectProtocol.ProviderOutcome) : String :=
+private def receiptRole (actual expected : Option VerticalPooSpec.Gateway.EffectProtocol.ProviderOutcome) : String :=
   if actual.isNone then "missing" else if actual = expected then "original" else "conflict"
 
 private structure MappingChecks where
@@ -447,9 +447,9 @@ private def overlappingRecoveryExercise (takeover : Receiver.LegacyBatchInput)
 private def crashExercise (durable : Revocation.Recovery.Store)
     (read : Revocation.ReplicaRead) : Bool := Id.run do
   let openRevocation : Revocation.Crash.Image := { oauth := durable }
-  let intent : CedarPooSpec.Gateway.EffectProtocol.CommitRef := ⟨"effect", [1], [2]⟩
+  let intent : VerticalPooSpec.Gateway.EffectProtocol.CommitRef := ⟨"effect", [1], [2]⟩
   let history : Revocation.Crash.History :=
-    ⟨"log", [intent], true, some (CedarPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" [intent])⟩
+    ⟨"log", [intent], true, some (VerticalPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" [intent])⟩
   let begin : Revocation.Crash.BeginInput :=
     ⟨openRevocation, 0, 0, read, intent.operation, intent, "provider", history, none⟩
   let .ok started := Revocation.Crash.beginContract.invoke Revocation.Crash.prepareBegin begin | return false
@@ -463,16 +463,16 @@ private def crashExercise (durable : Revocation.Recovery.Store)
   let some revoked := Revocation.Crash.revoke handed 1 (verified digest) | return false
   let stale := Revocation.Crash.recoverImage .staged handed revoked
   let live := Revocation.Crash.recoverImage .durable handed revoked
-  let source : CedarPooSpec.ZeroTrust.FactAuthority String String :=
+  let source : VerticalPooSpec.ZeroTrust.FactAuthority String String :=
     ⟨fun field => ⟨"issuer", "subject", "fhir", "source", field, "value", 0, .observed, 0, 20⟩, fun _ => true, 14⟩
-  let trust : CedarPooSpec.Gateway.EffectProtocol.ProviderAuditTrust :=
+  let trust : VerticalPooSpec.Gateway.EffectProtocol.ProviderAuditTrust :=
     ⟨"provider", "log", fun _ outcome => outcome.signature == [7], fun _ _ _ => true⟩
-  let action : CedarPooSpec.Gateway.EffectProtocol.AuditRecord := ⟨intent.operation, "result"⟩
-  let outcome : CedarPooSpec.Gateway.EffectProtocol.ProviderOutcome :=
-    ⟨{}, "cedar-poo/provider-outcome", "log", ⟨action, intent⟩, [7]⟩
-  let cut : CedarPooSpec.Admission.ReceiverCut := ⟨"receiver", 0⟩
+  let action : VerticalPooSpec.Gateway.EffectProtocol.AuditRecord := ⟨intent.operation, "result"⟩
+  let outcome : VerticalPooSpec.Gateway.EffectProtocol.ProviderOutcome :=
+    ⟨{}, "vertical-poo/provider-outcome", "log", ⟨action, intent⟩, [7]⟩
+  let cut : VerticalPooSpec.Admission.ReceiverCut := ⟨"receiver", 0⟩
   let receiver : Receiver.Image := { cut := cut }
-  let dispatch : CedarPooSpec.Admission.DispatchBinding := ⟨⟨intent.operation⟩, "effect-digest", cut⟩
+  let dispatch : VerticalPooSpec.Admission.DispatchBinding := ⟨⟨intent.operation⟩, "effect-digest", cut⟩
   let delivery : Receiver.Delivery := ⟨dispatch, "channel-one", outcome⟩
   let request : Receiver.Input := ⟨receiver, delivery, dispatch, "channel-one", intent, true⟩
   let .ok delivered := Receiver.contract.invoke Receiver.prepare request | return false
@@ -496,10 +496,10 @@ private def crashExercise (durable : Revocation.Recovery.Store)
   let some revokedWriter := Revocation.Crash.revoke finalWriter 2 (verified digest) | return false
   let .ok unknownAfterRevoke := Revocation.Crash.statusContract.invoke Revocation.Crash.prepareStatus
     ⟨revokedWriter, 2, intent.operation⟩ | return false
-  let changedIntent : CedarPooSpec.Gateway.EffectProtocol.CommitRef := ⟨intent.operation, [3], [4]⟩
+  let changedIntent : VerticalPooSpec.Gateway.EffectProtocol.CommitRef := ⟨intent.operation, [3], [4]⟩
   let reviewed : Revocation.Crash.History :=
     ⟨"log", [changedIntent], true,
-      some (CedarPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" [changedIntent])⟩
+      some (VerticalPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" [changedIntent])⟩
   let retryAuthorization : Revocation.Crash.BeginInput :=
     ⟨finalWriter, 2, 2, read, intent.operation, changedIntent, "provider", reviewed, none⟩
   let newCut := { dispatch with cut := second.result.image.cut }
@@ -534,11 +534,11 @@ private def crashExercise (durable : Revocation.Recovery.Store)
     newDispatch, "channel-two", intent, true⟩
   let reconcile : Revocation.Crash.ReconcileInput := ⟨live, 1, intent.operation, trust, source, history, [action], [outcome]⟩
   let .ok settled := Revocation.Crash.reconcileContract.invoke Revocation.Crash.prepareReconcile reconcile | return false
-  let unrelated : CedarPooSpec.Gateway.EffectProtocol.CommitRef := ⟨"later-effect", [9], [10]⟩
+  let unrelated : VerticalPooSpec.Gateway.EffectProtocol.CommitRef := ⟨"later-effect", [9], [10]⟩
   let extendedEntries := history.entries ++ [unrelated]
   let extended : Revocation.Crash.History :=
     ⟨"log", extendedEntries, true,
-      some (CedarPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" extendedEntries)⟩
+      some (VerticalPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" extendedEntries)⟩
   let late : Revocation.Crash.ReconcileInput :=
     ⟨revokedWriter, 2, intent.operation, trust, source, extended, [action], [outcome]⟩
   let .ok lateSettlement := Revocation.Crash.reconcileContract.invoke Revocation.Crash.prepareReconcile late
@@ -571,7 +571,7 @@ private def crashExercise (durable : Revocation.Recovery.Store)
   let migration : Receiver.LegacyMigration := ⟨legacyRecovery, successor.result.binding⟩
   let .ok migrated := Receiver.legacyMigrationContract.invoke Receiver.prepareLegacyMigration migration | return false
   let missingEntry : Revocation.Crash.Retained :=
-    ⟨unrelated, CedarPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" extendedEntries,
+    ⟨unrelated, VerticalPooSpec.Gateway.Lifecycle.WitnessFrontier.observe "log" extendedEntries,
       "provider", none, true⟩
   let batchImage := { legacyImage with retained := missingEntry :: legacyImage.retained }
   let missingAudit := { legacyAudit with operation := unrelated.operation, actions := [], outcomes := [] }
@@ -892,145 +892,145 @@ theorem stale_snapshot_counterexample_and_current_refusal :
 
 end Tests.Gateway.OAuthRefresh
 
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.enrollment_retains_sender
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.refresh_preserves_sender
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.wrong_sender_refused
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.revocation_retains_lineage
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.revocation_blocks_refresh
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.revoked_family_blocks_resource_contract
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.enrollment_retains_sender
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.refresh_preserves_sender
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.wrong_sender_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.revocation_retains_lineage
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.revocation_blocks_refresh
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.revoked_family_blocks_resource_contract
 
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.committed_run_preserves_revocation
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.committed_descendant_blocks_access
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.committed_descendant_blocks_refresh
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.committed_run_preserves_revocation
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.committed_descendant_blocks_access
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.committed_descendant_blocks_refresh
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.mediation_retains_original_and_frontier
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.revoked_descendant_refused
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.final_use_refused_without_current_check
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.mediation_retains_original_and_frontier
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.revoked_descendant_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.final_use_refused_without_current_check
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Recovery.recovery_retains_independent_store
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Recovery.persisted_revocation_marks_family
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Recovery.final_retains_checkpoint_and_reservation
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Recovery.durable_revocation_blocks_final
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Recovery.durable_reservation_blocks_final
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Recovery.persisted_revoke_refuses_final
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Recovery.recovery_retains_independent_store
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Recovery.persisted_revocation_marks_family
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Recovery.final_retains_checkpoint_and_reservation
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Recovery.durable_revocation_blocks_final
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Recovery.durable_reservation_blocks_final
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Recovery.persisted_revoke_refuses_final
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.durable_revoke_retains_marker
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.old_writer_fenced_after_handoff
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.begin_records_burn
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.reconciliation_preserves_burn_and_revocations
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.unclean_evidence_cannot_settle
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.settlement_cannot_reopen_operation
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.durable_revoke_retains_marker
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.old_writer_fenced_after_handoff
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.begin_records_burn
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.reconciliation_preserves_burn_and_revocations
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.unclean_evidence_cannot_settle
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.settlement_cannot_reopen_operation
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.receive_retains_reservation_and_outcome
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.committed_cut_refuses_old_dispatch
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.cut_advance_keeps_no_resend
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.committed_receipt_recovered
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.receive_retains_reservation_and_outcome
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.committed_cut_refuses_old_dispatch
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.cut_advance_keeps_no_resend
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.committed_receipt_recovered
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.promotion_retains_acknowledged_delivery
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.promotion_fences_previous_placement
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.promotion_keeps_signed_evidence
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.promoted_receiver_refuses_same_operation
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.fenced_placement_cannot_receive
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.promotion_retains_acknowledged_delivery
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.promotion_fences_previous_placement
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.promotion_keeps_signed_evidence
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.promoted_receiver_refuses_same_operation
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.fenced_placement_cannot_receive
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.promotion_cannot_consume_checkpoint_twice
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.committed_promotion_ack_can_recover
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.inactive_placement_cannot_recover_promotion
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.promotion_cannot_consume_checkpoint_twice
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.committed_promotion_ack_can_recover
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.inactive_placement_cannot_recover_promotion
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.promotion_preserves_oauth_authority
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.consecutive_promotions_keep_signed_evidence
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.revoked_grant_cannot_receive
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.stale_oauth_replica_cannot_receive
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.promotion_preserves_oauth_authority
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.consecutive_promotions_keep_signed_evidence
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.revoked_grant_cannot_receive
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.stale_oauth_replica_cannot_receive
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.reservation_without_receiver_commit
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.reserved_operation_refused_after_failover
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.handoff_preserves_effect_state
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.revocation_preserves_effect_state
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.missing_outcome_cannot_settle
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.effect_status_survives_failover
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.managed_retains_oauth_reservation
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.conflicting_outcome_cannot_replace_settlement
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.reservation_without_receiver_commit
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.reserved_operation_refused_after_failover
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.handoff_preserves_effect_state
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.revocation_preserves_effect_state
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.missing_outcome_cannot_settle
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.effect_status_survives_failover
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.managed_retains_oauth_reservation
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.conflicting_outcome_cannot_replace_settlement
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.serialized_conflict_cannot_win
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.committed_settlement_survives_recovery
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.serialized_conflict_cannot_win
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.committed_settlement_survives_recovery
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.conflict_first_cannot_settle
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.managed_reconciliation_pins_committed_outcome
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.conflict_first_cannot_settle
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.managed_reconciliation_pins_committed_outcome
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.foreign_receiver_cannot_migrate
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacy_migration_preserves_authority_and_burn
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.migration_pins_committed_outcome
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.missing_committed_outcome_refuses_migration
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.foreign_receiver_cannot_migrate
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacy_migration_preserves_authority_and_burn
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.migration_pins_committed_outcome
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.missing_committed_outcome_refuses_migration
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.retired_replica_cannot_migrate
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.retired_writer_cannot_migrate
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.retired_replica_cannot_migrate
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.retired_writer_cannot_migrate
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_resume_prefix
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_preserves_authority
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_cannot_reopen_operation
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_resume_prefix
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_preserves_authority
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_cannot_reopen_operation
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_stops_at_retired_replica
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_stopped_keeps_state
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_stops_at_retired_replica
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_stopped_keeps_state
 
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_stops_at_stale_receiver_image
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_pending_keeps_image
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.confirmed_migration_is_read_only
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.missing_committed_outcome_cannot_migrate
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_confirmed_keeps_image
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.staged_migration_cannot_reopen_operation
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.committed_migration_survives_takeover
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.revoke_and_handoff_agree
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_stops_at_retired_writer
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.committed_migration_cannot_reopen_after_failover
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_fenced_suffix_keeps_prefix
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_read_only_fold_keeps_image
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyBatch_read_only_crash_survives_takeovers
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyRecoveryTrace_keeps_original_receipt
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyRecoveryTrace_cannot_reopen_operation
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_stops_at_stale_receiver_image
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_pending_keeps_image
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.confirmed_migration_is_read_only
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.missing_committed_outcome_cannot_migrate
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_confirmed_keeps_image
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.staged_migration_cannot_reopen_operation
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.committed_migration_survives_takeover
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.revoke_and_handoff_agree
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_stops_at_retired_writer
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.committed_migration_cannot_reopen_after_failover
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_fenced_suffix_keeps_prefix
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_read_only_fold_keeps_image
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyBatch_read_only_crash_survives_takeovers
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyRecoveryTrace_keeps_original_receipt
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyRecoveryTrace_cannot_reopen_operation
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.accepted_mapping
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.wrong_operation_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.wrong_symbolic_operation_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.foreign_receiver_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.foreign_provider_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.changed_source_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.changed_intent_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.mapping_survives_recovery
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptIdentity.foreign_witness_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.accepted_mapping
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.wrong_operation_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.wrong_symbolic_operation_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.foreign_receiver_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.foreign_provider_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.changed_source_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.changed_intent_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.mapping_survives_recovery
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptIdentity.foreign_witness_refused
 
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.persistence_records
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.persistence_keeps_original
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_original
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.durable_mapping_recovers_without_ack
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.stale_writer_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.replacement_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.mismatched_audit_root_refused
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_preserves_authority_and_burn
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_requires_prior_completion
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_missing_receipt_refused
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_detached_refused
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.retained_digest_required
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.batch_keeps_original
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.old_writer_stops
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.old_replica_stops
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.refused_keeps_image
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.fenced_suffix_keeps_prefix
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.append_resumes_same_fold
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.persistence_keeps_authorization
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_intents
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.batch_cannot_resend
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.accepted_step_binds
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptBatch.suffix_keeps_committed
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.persistence_records
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.persistence_keeps_original
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_original
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.durable_mapping_recovers_without_ack
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.stale_writer_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.replacement_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.mismatched_audit_root_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_preserves_authority_and_burn
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_requires_prior_completion
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_missing_receipt_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.settled_migration_detached_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.retained_digest_required
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.batch_keeps_original
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.old_writer_stops
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.old_replica_stops
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.refused_keeps_image
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.fenced_suffix_keeps_prefix
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.append_resumes_same_fold
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.persistence_keeps_authorization
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.trace_preserves_intents
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.batch_cannot_resend
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.accepted_step_binds
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptBatch.suffix_keeps_committed
 
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.step_retains_lineage
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.protected_lineage_preserves_run
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.historical_access_cannot_rebind
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.committed_historical_access_refused
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Recovery.persisted_revocation_retains_lineage
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.begin_retains_oauth_checkpoint
-#print axioms CedarPooSpec.Gateway.OAuth.Receiver.legacyRecoveryTrace_retains_oauth_lineage
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.step_retains_lineage
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.protected_lineage_preserves_run
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.historical_access_cannot_rebind
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.committed_historical_access_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Recovery.persisted_revocation_retains_lineage
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.begin_retains_oauth_checkpoint
+#print axioms VerticalPooSpec.Gateway.OAuth.Receiver.legacyRecoveryTrace_retains_oauth_lineage
 
 namespace Tests.Gateway.OAuthRefresh
-open CedarPooSpec.Gateway.OAuth.Refresh
+open VerticalPooSpec.Gateway.OAuth.Refresh
 
 /-- Even identical duplicate rows have no authoritative unique lookup. -/
 theorem duplicate_digest_lookup_is_refused (first second : Access)
@@ -1041,16 +1041,16 @@ theorem duplicate_digest_lookup_is_refused (first second : Access)
 end Tests.Gateway.OAuthRefresh
 #print axioms Tests.Gateway.OAuthRefresh.duplicate_digest_lookup_is_refused
 
-#print axioms CedarPooSpec.Gateway.OAuth.Refresh.protected_lineage_retains_base
+#print axioms VerticalPooSpec.Gateway.OAuth.Refresh.protected_lineage_retains_base
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.restored_inventory_exact
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.inventory_receipt_unique
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.restored_inventory_cannot_begin
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.inventory_trace_cannot_resend
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.restored_inventory_exact
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.inventory_receipt_unique
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.restored_inventory_cannot_begin
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.inventory_trace_cannot_resend
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.status_receipt_uses_current_writer
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.status_receipt_uses_current_writer
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.begin_preserves_operation_uniqueness
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.history_preserves_burn
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.history_preserves_uniqueness
-#print axioms CedarPooSpec.Gateway.OAuth.ReceiptRecovery.inventory_history_cannot_resend
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.begin_preserves_operation_uniqueness
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.history_preserves_burn
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.history_preserves_uniqueness
+#print axioms VerticalPooSpec.Gateway.OAuth.ReceiptRecovery.inventory_history_cannot_resend

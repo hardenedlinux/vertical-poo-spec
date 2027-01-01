@@ -1,6 +1,6 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.AWS.FinancialServices.MultiAccountBanking.MultiAccountBanking
-import CedarPooSpec.Authorization.Compound
+import VerticalPooSpec.Authorization.Compound
 import LeanPoo.C4.Linearize
 import LeanPoo.Object.Multimethod
 
@@ -9,9 +9,9 @@ It describes checks at separate authorities; it does not attest that an AWS
 deployment performed them. SourceM2M matches the sample's credential mode.
 GatewayBoundM2M and OBO are AWS-documented deployment alternatives. -/
 
-namespace CedarPooSpec.MultiAccountBankingLineage
+namespace VerticalPooSpec.MultiAccountBankingLineage
 
-open CedarPooSpec.MultiAccountBankingExample
+open VerticalPooSpec.MultiAccountBankingExample
 
 /-- Each constructor names a relation that must be established by its owner. -/
 inductive Requirement where
@@ -104,8 +104,8 @@ def routeWellRelated : Bool :=
 
 def gatewayAllowsCalls
      (root : String) (calls : List RouteCall)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Bool :=
   if !calls.all (fun call => belongsTo call.lob call.action) then false
   else
     match programContext.authorize
@@ -115,8 +115,8 @@ def gatewayAllowsCalls
 
 def gatewayAllowsRoute
      (root : String)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Bool :=
   (gatewayAllowsCalls (programContext := programContext)) root transferRoute
 
 def routeRequirements (mode : String) : Option (List (List Requirement)) :=
@@ -133,8 +133,8 @@ structure PlannedCall where
 
 def plannedCalls
      (mode root : String) (calls : List RouteCall)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) :
     Option (List PlannedCall) := do
   if !calls.all (fun call => belongsTo call.lob call.action) then none else do
     let receipt ← (programContext.authorize
@@ -147,21 +147,21 @@ def plannedCalls
 
 def plannedCall
      (mode root : String) (call : RouteCall)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Option PlannedCall := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Option PlannedCall := do
   let calls ← (plannedCalls (programContext := programContext)) mode root [call]
   calls.head?
 
 def plannedRoute
      (mode root : String)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Option (List PlannedCall) :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Option (List PlannedCall) :=
   (plannedCalls (programContext := programContext)) mode root transferRoute
 
 def plannedRouteAllowed
      (mode root : String)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Bool :=
   match (plannedRoute (programContext := programContext)) mode root with
   | none => false
   | some calls => !calls.isEmpty && calls.all fun call =>
@@ -242,4 +242,4 @@ theorem oboAlternativeShape :
         checks.contains .userAtLob ∧
         !checks.contains .m2mGatewayToLob) = true := by native_decide
 
-end CedarPooSpec.MultiAccountBankingLineage
+end VerticalPooSpec.MultiAccountBankingLineage

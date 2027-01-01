@@ -2,7 +2,7 @@ use super::{receipt, validated};
 use crate::gateway::{Signed, Simulator};
 use p256::ecdsa::{Signature, SigningKey, signature::Signer};
 
-pub(super) fn setup() -> (crate::Case, cedar_poo_core::SchemaSourceJson, Simulator) {
+pub(super) fn setup() -> (crate::Case, vertical_poo_core::SchemaSourceJson, Simulator) {
     let case = receipt();
     let schema = validated(case.clone()).schema;
     let simulator = Simulator::new(&case, Some(&schema)).unwrap();

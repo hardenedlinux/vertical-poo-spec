@@ -1,4 +1,4 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Vehicle.Mission.SuccessorBoundary
 
 /-!
@@ -7,9 +7,9 @@ route-approved context fact. The six roots inherit one Base edit. Direct
 Cedar snapshots for the same change live in DirectChangePolicies/.
 -/
 
-namespace CedarPooSpec.MaintenanceComparisonExample
+namespace VerticalPooSpec.MaintenanceComparisonExample
 
-open CedarPooSpec.SuccessorBoundaryExample CedarPooSpec.PolicyModules
+open VerticalPooSpec.SuccessorBoundaryExample VerticalPooSpec.PolicyModules
 
 def guardedFallback : Cedar.Spec.Policy :=
   { safeFallback with condition := [
@@ -22,9 +22,9 @@ def changedModel : Model :=
       else module }
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def changedProgram : CedarPooSpec.Functional.Program changedModel CedarPooSpec.SuccessorBoundaryExample.schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
-    changedModel CedarPooSpec.SuccessorBoundaryExample.schema (changedModel.modules.map (·.name)) (by native_decide)
+protected def changedProgram : VerticalPooSpec.Functional.Program changedModel VerticalPooSpec.SuccessorBoundaryExample.schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
+    changedModel VerticalPooSpec.SuccessorBoundaryExample.schema (changedModel.modules.map (·.name)) (by native_decide)
 
 def deniedFallback : Candidate := { routeApproved := false }
 def roots : List String :=
@@ -32,12 +32,12 @@ def roots : List String :=
 
 def changedAllows
      (root : String) (candidate : Candidate)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MaintenanceComparisonExample.changedModel CedarPooSpec.SuccessorBoundaryExample.schema :=
-      CedarPooSpec.MaintenanceComparisonExample.changedProgram) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MaintenanceComparisonExample.changedModel VerticalPooSpec.SuccessorBoundaryExample.schema :=
+      VerticalPooSpec.MaintenanceComparisonExample.changedProgram) : Bool :=
   match programContext.authorizeLayers
       [(root, request fallback candidate)] entities with
   | .error _ => false
-  | .ok receipts => CedarPooSpec.Authorization.Compound.layersAllowed receipts
+  | .ok receipts => VerticalPooSpec.Authorization.Compound.layersAllowed receipts
 
 theorem oneOwnerEditChangesEveryRevision :
     roots.length = 6 ∧
@@ -48,8 +48,8 @@ theorem oneOwnerEditChangesEveryRevision :
   native_decide
 
 def manifest
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MaintenanceComparisonExample.changedModel CedarPooSpec.SuccessorBoundaryExample.schema :=
-      CedarPooSpec.MaintenanceComparisonExample.changedProgram) : Except String Lean.Json := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MaintenanceComparisonExample.changedModel VerticalPooSpec.SuccessorBoundaryExample.schema :=
+      VerticalPooSpec.MaintenanceComparisonExample.changedProgram) : Except String Lean.Json := do
   let mut rows : List Lean.Json := []
   for root in roots do
     let receipt ← programContext.authorizationCase
@@ -60,9 +60,9 @@ def manifest
     rows := rows ++ [receipt]
   return Lean.Json.mkObj [("cases", Lean.toJson rows)]
 
-end CedarPooSpec.MaintenanceComparisonExample
+end VerticalPooSpec.MaintenanceComparisonExample
 
 def main : IO Unit := do
-  match CedarPooSpec.MaintenanceComparisonExample.manifest with
+  match VerticalPooSpec.MaintenanceComparisonExample.manifest with
   | .ok value => IO.println value.compress
   | .error error => throw (IO.userError error)

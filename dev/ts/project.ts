@@ -13,18 +13,18 @@ function text(value:SysMLValue):string{
 }
 /** The official SDK owns SysML parsing, name resolution and attribute values. */
 export async function readProjectLayout(model:Pick<Model,'eval'>):Promise<ProjectLayout>{
- const typescriptRoot=text(await model.eval('CedarProject::typescriptRoot'));
- const sysmlRoot=text(await model.eval('CedarProject::sysmlRoot'));
- const quintRoot=text(await model.eval('CedarProject::quintRoot'));
+ const typescriptRoot=text(await model.eval('VerticalProject::typescriptRoot'));
+ const sysmlRoot=text(await model.eval('VerticalProject::sysmlRoot'));
+ const quintRoot=text(await model.eval('VerticalProject::quintRoot'));
  if(typescriptRoot!=='dev/ts'||sysmlRoot!=='dev/sysml'||quintRoot!=='dev/qnt')throw new Error('Project development roots do not match their declared owners');
- const sources=await model.eval('CedarProject::modelSources');
+ const sources=await model.eval('VerticalProject::modelSources');
  if(sources.kind!=='sequence')throw new Error('Project model sources must be an SDK sequence');
  const modelSources=sources.elements.map(text);
  if(!modelSources.length||new Set(modelSources).size!==modelSources.length)throw new Error('Project model source inventory is empty or duplicated');
  for(const source of modelSources){
   if(!source.startsWith(sysmlRoot+'/')||!source.endsWith('.sysml')||source.split('/').some(part=>!part||part==='.'||part==='..'))throw new Error('Project SysML source escapes its owner: '+source);
  }
- const figures=await model.eval('CedarProject::scenarioFigures');
+ const figures=await model.eval('VerticalProject::scenarioFigures');
  if(figures.kind!=='sequence')throw new Error('Project scenario figures must be an SDK sequence');
  const scenarioFigures=figures.elements.map(text);
  if(!scenarioFigures.length||new Set(scenarioFigures).size!==scenarioFigures.length)throw new Error('Scenario figure inventory is empty or duplicated');

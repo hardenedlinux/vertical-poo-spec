@@ -16,13 +16,13 @@ Verifies end-to-end with zero `sorryAx` and zero `native_decide`:
 5. Single-source Quint/TLC frame completeness and Scheme callsite guard checks.
 -/
 
-namespace CedarPooSpec.Tests.FinancialServices.ClearingReconfigAudit
+namespace VerticalPooSpec.Tests.FinancialServices.ClearingReconfigAudit
 
 open LeanPoo.Object
 open LeanPoo.Business
 open LeanPoo.Verification
-open CedarPooSpec.Vertical.FinancialServices.ClearingReconfigMop
-open CedarPooSpec.Production.FinancialServices.ClearingReconfigFixture
+open VerticalPooSpec.Vertical.FinancialServices.ClearingReconfigMop
+open VerticalPooSpec.Production.FinancialServices.ClearingReconfigFixture
 
 /-! ## 1. Monad-Free `MOP.Generic` + Orthogonal `Contract` Checks -/
 
@@ -122,4 +122,4 @@ theorem clearing_monitor_preserves_conservation_and_rounding
 
 #eval IO.println "CLEARING-RECONFIG-AUDIT-OK"
 
-end CedarPooSpec.Tests.FinancialServices.ClearingReconfigAudit
+end VerticalPooSpec.Tests.FinancialServices.ClearingReconfigAudit

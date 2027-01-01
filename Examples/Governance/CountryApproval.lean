@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.Governance.MemberGrant
-import CedarPooSpec.Governance.Veto
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.Governance.MemberGrant
+import VerticalPooSpec.Governance.Veto
 
 /-!
 Resource-specific approver roles follow Cedar's documented country timesheet
@@ -9,10 +9,10 @@ pattern. The broad baseline grant and classification veto are explicit local
 revision assumptions, with fictive identities and records.
 -/
 
-namespace CedarPooSpec.CountryApprovalExample
+namespace VerticalPooSpec.CountryApprovalExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance
 
 def userType : EntityType := ⟨"User", []⟩
 def roleType : EntityType := ⟨"Role", []⟩
@@ -144,8 +144,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 
@@ -160,8 +160,8 @@ theorem approvalObjectsPopulatePolicies :
         (fun policy => policy.id == object.policyId)) = true := by native_decide
 
 def schemaValidationExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.CountryApprovalExample.model CedarPooSpec.CountryApprovalExample.schema :=
-      CedarPooSpec.CountryApprovalExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.CountryApprovalExample.model VerticalPooSpec.CountryApprovalExample.schema :=
+      VerticalPooSpec.CountryApprovalExample.program) : Bool :=
   ["Base", "Expansion", "Sensitive", "Integrated"].all fun root => (programContext.at root).isOk
 
 theorem schemaValidationFully : schemaValidationExact = true := by native_decide
@@ -185,8 +185,8 @@ def cases : List (String × String × Request × Decision) := [
   ("restricted-after-veto", "Integrated", request charlie approve restrictedSheet, .deny)]
 
 def decisionsExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.CountryApprovalExample.model CedarPooSpec.CountryApprovalExample.schema :=
-      CedarPooSpec.CountryApprovalExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.CountryApprovalExample.model VerticalPooSpec.CountryApprovalExample.schema :=
+      VerticalPooSpec.CountryApprovalExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   match programContext.response root req entities with
   | .error _ => false
   | .ok response =>
@@ -224,8 +224,8 @@ def incompleteEntities : Entities := Map.make [
   (france, data)]
 
 theorem incompleteHierarchyRejected :
-    (match CedarPooSpec.PolicyJson.entities incompleteEntities with
+    (match VerticalPooSpec.PolicyJson.entities incompleteEntities with
      | .error (.incompleteEntityAncestors _) => true
      | _ => false) = true := by native_decide
 
-end CedarPooSpec.CountryApprovalExample
+end VerticalPooSpec.CountryApprovalExample

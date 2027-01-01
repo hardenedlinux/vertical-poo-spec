@@ -3,7 +3,7 @@
 
 * Purpose
 
-=cedar-poo-spec= is a Cedar-specific library above Lean-POO and Cedar's
+=vertical-poo-spec= is a Cedar-specific library above Lean-POO and Cedar's
 upstream specification. It lets independent owners contribute typed control
 objects, inherit or revise them through POO, and publish ordinary Cedar
 policies with explicit validation evidence. It does not implement a second
@@ -43,9 +43,9 @@ root. This manifest does not authenticate deployment state.
 
 #+begin_src mermaid
 flowchart TD
-  L[Lean-POO: objects, C4, patches, proof reuse] --> P[cedar-poo-spec]
+  L[Lean-POO: objects, C4, patches, proof reuse] --> P[vertical-poo-spec]
   C[cedar-spec: language, schema, validation, authorizer, theorems] --> P
-  P --> B[cedar-poo-runtime: validated artifact and conformance]
+  P --> B[vertical-poo-runtime: validated artifact and conformance]
   V[Lambda Episteme: Scenario, Profile, Case, Source] --> F[POO Flow Cedar Provider]
   F --> A[poo-flow-cedar-authority: Rust authority and FFI]
   B --> A
@@ -58,14 +58,14 @@ artifact and runtime admission boundary. Lambda does not import Lean
 declarations into Gerbil at runtime. A Profile or Case contributes meaning;
 the Host authenticates the actual inputs and selects the accepted composition.
 POO Flow's Cedar binding owns the Rust dependency on this repository's
-=cedar-poo-core= and =cedar-poo-runtime= at a pinned revision. This repository does not maintain
+=vertical-poo-core= and =vertical-poo-runtime= at a pinned revision. This repository does not maintain
 a second POO Flow receiver, synthetic =Bootstrap=, or conformance crate.
 POO Flow's Rust =Bootstrap= already carries policy sources, schema and
 entities, Profile provenance, a revision, and revocation epoch; its
 =Proposal= and =AuthorizationSubject= bind a request and authority
 digests. The proposed artifact handoff should map into those existing
 types and preserve their ownership, rather than adding a second runtime
-authorization protocol inside =cedar-poo-bridge=.
+authorization protocol inside =vertical-poo-bridge=.
 
 The wire seam is specific. This repository validates a compiled Cedar
 policy-set JSON artifact. Its Rust
@@ -90,7 +90,7 @@ cannot substitute one for another.
 
 ** AST export boundary
 
-The =cedar-poo-spec= AST is a Lean implementation detail. Its public
+The =vertical-poo-spec= AST is a Lean implementation detail. Its public
 deployment boundary is Cedar's policy-set JSON format, with the original
 policy IDs and Cedar schema, entity, and request formats where applicable.
 =PolicyJson.publish= compiles the selected POO root and records its Cedar
@@ -111,7 +111,7 @@ The bridge uses Cedar's public formats and official parsers.
 
 The binding belongs in POO Flow's =bindings/cedar-gerbil= workspace,
 alongside =cedar-authority= and the Gerbil projection. Its Rust dependency
-points to this repository's =cedar-poo-runtime= library at an immutable
+points to this repository's =vertical-poo-runtime= library at an immutable
 revision. The bridge
 supplies checked Cedar policy sources and artifact evidence; POO Flow remains
 the sole owner of =Bootstrap=, =Proposal=, authority admission, signing,
@@ -256,7 +256,7 @@ flowchart BT
     C --> O[Lean-POO C4 root and Cedar publication]
 #+end_src
 
-The first library object, [[file:../../CedarPooSpec/Governance/Veto.lean][Governance.Veto]],
+The first library object, [[file:../../VerticalPooSpec/Governance/Veto.lean][Governance.Veto]],
 retains Cedar's =PolicyID=, =ActionScope=, =PrincipalScope=,
 =ResourceScope=, and =Expr=. It emits an ordinary Cedar =forbid= policy
 and a Lean-POO =extend= or =overlay= edit. A family of action-specific
@@ -264,7 +264,7 @@ vetoes can share one owner module. The existing enterprise attested-data
 and health pseudonymization examples now consume that API; it does not
 attempt to represent every kind of governance control.
 
-[[file:../../CedarPooSpec/Governance/MemberGrant.lean][Governance.MemberGrant]] owns one Cedar permit slot bounded by principal
+[[file:../../VerticalPooSpec/Governance/MemberGrant.lean][Governance.MemberGrant]] owns one Cedar permit slot bounded by principal
 and resource group membership and an action scope. Its conditions remain
 Cedar expressions; =introduce=, =revise=, and =withdraw= map to Lean-POO
 edits. The country-approval and procurement examples use the same object
@@ -273,13 +273,13 @@ facts. Both build revision branches with =Model.extend= and merge owners
 with =Model.mix=. The country object still owns local role and group entity
 ancestry; only its reusable grant projection moved into the library.
 
-[[file:../../CedarPooSpec/Governance/SeparationOfDuties.lean][Governance.SeparationOfDuties]] binds a Cedar forbid to the current
+[[file:../../VerticalPooSpec/Governance/SeparationOfDuties.lean][Governance.SeparationOfDuties]] binds a Cedar forbid to the current
 principal equaling a resource's recorded prior actor. Procurement supplies
 =requester= and payment release supplies =preparedBy=. The common semantic
 rule and edit live in Governance; the provenance of those attributes and
 each workflow's transaction boundary remain with their applications.
 
-[[file:../../CedarPooSpec/Vertical/Health/DisclosureChannel.lean][Vertical.Health.DisclosureChannel]] owns a disclosure action and destination,
+[[file:../../VerticalPooSpec/Vertical/Health/DisclosureChannel.lean][Vertical.Health.DisclosureChannel]] owns a disclosure action and destination,
 its purpose and minimum payload class, and the edit from a broad permit to
 a constrained one. The prior-authorization example instantiates it for
 verification handoff and shared memory. The context keys can be mapped by
@@ -289,7 +289,7 @@ The channel's =minimum= predicate requires the delegation field to exist;
 the independent temporal veto decides whether delegation is active. This
 keeps the two owner revisions observable in isolation.
 
-[[file:../../CedarPooSpec/Vertical/Health/EmergencyAccess.lean][Vertical.Health.EmergencyAccess]] owns one patient-bound emergency permit
+[[file:../../VerticalPooSpec/Vertical/Health/EmergencyAccess.lean][Vertical.Health.EmergencyAccess]] owns one patient-bound emergency permit
 slot. Its provisional and bounded policies let a hospital add the grant
 owner separately from privacy and device controls, then overlay the slot
 after patient, session, incapacity, treatment-purpose, and device evidence
@@ -297,25 +297,25 @@ is required. The clinical break-glass example now composes those branches
 through =Model.extend= and =Model.mix=. A trusted grant service, clinical
 justification, and audit event remain outside this Lean object.
 
-[[file:../../CedarPooSpec/Platform/AWS/AgentCore/Gateway.lean][Platform.AWS.AgentCore.Gateway]] is a public projection of AgentCore
+[[file:../../VerticalPooSpec/Platform/AWS/AgentCore/Gateway.lean][Platform.AWS.AgentCore.Gateway]] is a public projection of AgentCore
 Gateway's Cedar entity and action shapes, used by three independently
 sourced financial-services cases. Its AWS-specific shape is not a banking
 control; the business policies remain independently owned.
 
-[[file:../../CedarPooSpec/Data/Lakehouse/LocationBoundary.lean][Data.Lakehouse.LocationBoundary]] owns a platform-neutral location forbid
+[[file:../../VerticalPooSpec/Data/Lakehouse/LocationBoundary.lean][Data.Lakehouse.LocationBoundary]] owns a platform-neutral location forbid
 slot. The insurance example instantiates it for =EU= individual claims,
 =RESTRICTED= geography, and a proposed =UNKNOWN=/missing-input hardening.
-[[file:../../CedarPooSpec/Vertical/FinancialServices/ClaimSummaryVeto.lean][Vertical.FinancialServices.ClaimSummaryVeto]] owns the separate
+[[file:../../VerticalPooSpec/Vertical/FinancialServices/ClaimSummaryVeto.lean][Vertical.FinancialServices.ClaimSummaryVeto]] owns the separate
 policyholder summary restriction. The example supplies its AWS Cognito tag
 expression and AgentCore action to that financial rule; neither public
 object imports AWS. Their C4 composition is checked against the source
 decision table and the official Cedar authorizer.
 
-[[file:../../CedarPooSpec/Vertical/FinancialServices/BankingToolOwner.lean][Vertical.FinancialServices.BankingToolOwner]] owns one LOB tool permit
+[[file:../../VerticalPooSpec/Vertical/FinancialServices/BankingToolOwner.lean][Vertical.FinancialServices.BankingToolOwner]] owns one LOB tool permit
 slot and its =introduce=, =revise=, and =withdraw= edits. Retail,
 Transaction, and Lending instantiate it with separate action sets. A
 Transaction pause overlays the same policy ID without copying other LOB
-policies. [[file:../../CedarPooSpec/Vertical/FinancialServices/ControllerRelease.lean][Vertical.FinancialServices.ControllerRelease]] owns one controller
+policies. [[file:../../VerticalPooSpec/Vertical/FinancialServices/ControllerRelease.lean][Vertical.FinancialServices.ControllerRelease]] owns one controller
 payment release slot, strengthened by a matched-payment and
 amount-or-seniority condition. Both controls use Cedar's AST and compile
 through =PolicyModules.Model=; actual account and payment state is external.

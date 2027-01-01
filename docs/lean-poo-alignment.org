@@ -130,7 +130,7 @@ a request or validate an arbitrary Cedar schema.
 
 * Industry consumers
 
-The shared [[file:../CedarPooSpec/Functional/README.org][Functional capability layer]] now carries these consumers through
+The shared [[file:../VerticalPooSpec/Functional/README.org][Functional capability layer]] now carries these consumers through
 preparation, checked policy data, publication and actual request evaluation.
 Their Type/Contract checks feed the model; their Cedar evidence feeds the
 Functional consumer. They do not stop at typed profile construction.
@@ -161,7 +161,7 @@ and Cedar edit admission. [[file:../Tests/Language/VerticalProfiles.lean][Vertic
 and policy values, inherited settings, actual Cedar decisions, malformed/zero/
 negative thresholds, empty purpose, forged derived policy and inherited refusal.
 
-Run =lake build CedarPooSpec Tests Productions= and =just check-lean=; the
+Run =lake build VerticalPooSpec Tests Productions= and =just check-lean=; the
 existing layer check must keep library/Production separate from Examples.
 The full GitHub CI additionally qualifies existing Rust conformance, exported
 Cedar artifacts, schema-bound scenarios and authorization-delta proofs.

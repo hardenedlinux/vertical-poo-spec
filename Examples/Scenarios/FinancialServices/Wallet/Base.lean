@@ -1,14 +1,14 @@
-import CedarPooSpec.Scenarios
-import CedarPooSpec.Vertical.FinancialServices.PaymentSigning
+import VerticalPooSpec.Scenarios
+import VerticalPooSpec.Vertical.FinancialServices.PaymentSigning
 import Examples.Enterprise.Agent.Payment.PaymentAudit
 
 /-! Reusable synthetic wallet/payment signing scenario. Incident provenance and
 attacker acquisition rules belong to derived reported scenarios. Existing C4 payment roots supply real Cedar decisions;
 all source identities, approvals and chain observations are test fixtures. -/
-namespace CedarPooSpec.WalletSigningExample
-open CedarPooSpec.Vertical.FinancialServices
-open PaymentSigning CedarPooSpec.Gateway.EffectProtocol CedarPooSpec.ZeroTrust
-open CedarPooSpec.AgentPaymentExample CedarPooSpec.AgentDelegationExample
+namespace VerticalPooSpec.WalletSigningExample
+open VerticalPooSpec.Vertical.FinancialServices
+open PaymentSigning VerticalPooSpec.Gateway.EffectProtocol VerticalPooSpec.ZeroTrust
+open VerticalPooSpec.AgentPaymentExample VerticalPooSpec.AgentDelegationExample
 
 def payment : PaymentOperation :=
   { authorityMode := .direct, payerAccount := approvedAccount, origin := admin,
@@ -17,7 +17,7 @@ def payment : PaymentOperation :=
     mandateRef := "", nonce := "withdrawal-42", proposer := "finance-bot",
     policyEpoch := 7, expiresAt := 30 }
 
-def auditPolicy : PaymentAuditPolicy := CedarPooSpec.AgentPaymentAuditExample.auditPolicy
+def auditPolicy : PaymentAuditPolicy := VerticalPooSpec.AgentPaymentAuditExample.auditPolicy
 
 def auditEvidence : List AuditEvidence :=
   [(.model, "risk-v1", "risk-engine"), (.human, "risk", "risk-officer"),
@@ -54,7 +54,7 @@ def fact : FactBinding String String :=
 
 def envelope : Envelope := ⟨"payment-world-7", ⟨1, 0⟩, effect, review, [fact]⟩
 
-def gateway : CedarPooSpec.Gateway.EffectProtocol.Current :=
+def gateway : VerticalPooSpec.Gateway.EffectProtocol.Current :=
   ⟨"payment-world-7", effect, review, ⟨fun _ => fact, fun item => decide (item = fact), 10⟩,
     ["payment-intent"], true, true, false, true, true, false⟩
 
@@ -83,12 +83,12 @@ replays its authentic old Allow and unchanged signed envelope. -/
 def frozen : PaymentSigning.Current :=
   { current with authorize := authorization "PaymentFrozen" }
 
-def metadata : CedarPooSpec.Scenarios.Metadata :=
+def metadata : VerticalPooSpec.Scenarios.Metadata :=
   { id := "wallet-native-value-signing", title := "Native-value wallet signing",
     domain := "financial-services/payment", summary := "Current authorization, exact signing terms and retained consumption",
     kind := .synthetic, limitations := ["Synthetic workflow, workload and chain readers", "No physical signer, transaction codec or deployed durability"] }
 
-def scenario : CedarPooSpec.Scenarios.Scenario (PaymentSigning.Current × PaymentSigning.Request) :=
-  (CedarPooSpec.Scenarios.create metadata (current, request)).toOption.get (by native_decide)
+def scenario : VerticalPooSpec.Scenarios.Scenario (PaymentSigning.Current × PaymentSigning.Request) :=
+  (VerticalPooSpec.Scenarios.create metadata (current, request)).toOption.get (by native_decide)
 
-end CedarPooSpec.WalletSigningExample
+end VerticalPooSpec.WalletSigningExample

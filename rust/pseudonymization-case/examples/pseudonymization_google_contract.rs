@@ -1,6 +1,6 @@
 //! Offline Google SDP REST contract example. No provider call is made.
 
-use cedar_poo_pseudonymization::google_sdp::{
+use vertical_poo_pseudonymization::google_sdp::{
     GoogleSdpResponse, SelectedTabularInput, TabularAesSiv, WrappedKeyBinding,
 };
 use serde_json::{Value, json};

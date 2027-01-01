@@ -5,7 +5,7 @@ import LeanPoo.Proof.Reuse
 insurance Gateway decision depends on a different key, so its certificate
 can be transported by LeanPOO's public reuse theorem. -/
 
-namespace CedarPooSpec.AWS.ClaimSettlementRevision
+namespace VerticalPooSpec.AWS.ClaimSettlementRevision
 
 open LeanPoo.Proof
 
@@ -27,22 +27,22 @@ def claimsObligation : Obligation Owner Value := obligation .claims
 def bankObligation : Obligation Owner Value := obligation .bank
 
 def baseline
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.LakehouseGatewayExample.model CedarPooSpec.LakehouseGatewayExample.schema × CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      (CedarPooSpec.LakehouseGatewayExample.program, CedarPooSpec.MultiAccountBankingExample.program)) : ProofObject Owner Value where
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.LakehouseGatewayExample.model VerticalPooSpec.LakehouseGatewayExample.schema × VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      (VerticalPooSpec.LakehouseGatewayExample.program, VerticalPooSpec.MultiAccountBankingExample.program)) : ProofObject Owner Value where
   state := fun
     | .claims =>
-        (CedarPooSpec.LakehouseGatewayExample.decideAt (programContext := programContext.1)) "FailClosed"
-          (CedarPooSpec.LakehouseGatewayExample.request
-            CedarPooSpec.LakehouseGatewayExample.adjusterUS
-            CedarPooSpec.LakehouseGatewayExample.queryClaims (some "US")) ==
+        (VerticalPooSpec.LakehouseGatewayExample.decideAt (programContext := programContext.1)) "FailClosed"
+          (VerticalPooSpec.LakehouseGatewayExample.request
+            VerticalPooSpec.LakehouseGatewayExample.adjusterUS
+            VerticalPooSpec.LakehouseGatewayExample.queryClaims (some "US")) ==
           some .allow &&
-        (CedarPooSpec.LakehouseGatewayExample.decideAt (programContext := programContext.1)) "FailClosed"
-          (CedarPooSpec.LakehouseGatewayExample.request
-            CedarPooSpec.LakehouseGatewayExample.adjusterUS
-            CedarPooSpec.LakehouseGatewayExample.claimDetails (some "US")) ==
+        (VerticalPooSpec.LakehouseGatewayExample.decideAt (programContext := programContext.1)) "FailClosed"
+          (VerticalPooSpec.LakehouseGatewayExample.request
+            VerticalPooSpec.LakehouseGatewayExample.adjusterUS
+            VerticalPooSpec.LakehouseGatewayExample.claimDetails (some "US")) ==
           some .allow
     | .bank =>
-        (CedarPooSpec.MultiAccountBankingLineage.plannedRouteAllowed (programContext := programContext.2))
+        (VerticalPooSpec.MultiAccountBankingLineage.plannedRouteAllowed (programContext := programContext.2))
           "SourceM2M" "OwnerCombined"
   obligations := [claimsObligation, bankObligation]
 
@@ -51,29 +51,29 @@ theorem baselineCertificate : Certificate baseline := by
   simp only [baseline, List.mem_cons, List.not_mem_nil, or_false] at membership
   rcases membership with same | same
   · subst candidate
-    change (CedarPooSpec.LakehouseGatewayExample.decideAt "FailClosed"
-      (CedarPooSpec.LakehouseGatewayExample.request
-        CedarPooSpec.LakehouseGatewayExample.adjusterUS
-        CedarPooSpec.LakehouseGatewayExample.queryClaims (some "US")) ==
+    change (VerticalPooSpec.LakehouseGatewayExample.decideAt "FailClosed"
+      (VerticalPooSpec.LakehouseGatewayExample.request
+        VerticalPooSpec.LakehouseGatewayExample.adjusterUS
+        VerticalPooSpec.LakehouseGatewayExample.queryClaims (some "US")) ==
       some .allow &&
-      CedarPooSpec.LakehouseGatewayExample.decideAt "FailClosed"
-        (CedarPooSpec.LakehouseGatewayExample.request
-          CedarPooSpec.LakehouseGatewayExample.adjusterUS
-          CedarPooSpec.LakehouseGatewayExample.claimDetails (some "US")) ==
+      VerticalPooSpec.LakehouseGatewayExample.decideAt "FailClosed"
+        (VerticalPooSpec.LakehouseGatewayExample.request
+          VerticalPooSpec.LakehouseGatewayExample.adjusterUS
+          VerticalPooSpec.LakehouseGatewayExample.claimDetails (some "US")) ==
         some .allow) = true
     native_decide
   · subst candidate
-    change CedarPooSpec.MultiAccountBankingLineage.plannedRouteAllowed
+    change VerticalPooSpec.MultiAccountBankingLineage.plannedRouteAllowed
       "SourceM2M" "OwnerCombined" = true
     native_decide
 
 /-- The patch value comes from the actual banking route under its incident
     overlay, rather than an invented Boolean flag. -/
 def bankPause
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Patch Owner Value :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Patch Owner Value :=
   Patch.set .bank
-    ((CedarPooSpec.MultiAccountBankingLineage.plannedRouteAllowed (programContext := programContext))
+    ((VerticalPooSpec.MultiAccountBankingLineage.plannedRouteAllowed (programContext := programContext))
       "SourceM2M" "TransferPaused")
 
 theorem claimsUnaffected : unaffected claimsObligation bankPause := by
@@ -89,8 +89,8 @@ theorem claimsCertificateReused :
 
 theorem bankCertificateInvalidated :
     ¬ bankObligation.holds (append baseline bankPause).state := by
-  change CedarPooSpec.MultiAccountBankingLineage.plannedRouteAllowed
+  change VerticalPooSpec.MultiAccountBankingLineage.plannedRouteAllowed
     "SourceM2M" "TransferPaused" ≠ true
   native_decide
 
-end CedarPooSpec.AWS.ClaimSettlementRevision
+end VerticalPooSpec.AWS.ClaimSettlementRevision

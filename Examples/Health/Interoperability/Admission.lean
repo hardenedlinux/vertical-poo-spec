@@ -1,7 +1,7 @@
 import Examples.Health.Interoperability.AustralianEMR
-import CedarPooSpec.Admission.BoundOperation
-import CedarPooSpec.Vertical.Health.Region.PackageMetadata
-import CedarPooSpec.Vertical.Health.ClinicalEvidence
+import VerticalPooSpec.Admission.BoundOperation
+import VerticalPooSpec.Vertical.Health.Region.PackageMetadata
+import VerticalPooSpec.Vertical.Health.ClinicalEvidence
 
 /-!
 Synthetic Host projection. A real parser, terminology service, identifier
@@ -10,10 +10,10 @@ constructs this snapshot. Equality below binds evidence; it does not validate
 FHIR, AUCDI, AU Core, or SNOMED CT-AU content.
 -/
 
-namespace CedarPooSpec.AustralianEMRExample.Admission
+namespace VerticalPooSpec.AustralianEMRExample.Admission
 
-open Cedar.Spec CedarPooSpec.AustralianEMRExample CedarPooSpec.Admission
-open CedarPooSpec.Vertical.Health.ClinicalEvidence
+open Cedar.Spec VerticalPooSpec.AustralianEMRExample VerticalPooSpec.Admission
+open VerticalPooSpec.Vertical.Health.ClinicalEvidence
 
 structure ProfilePins where
   contentReference : String
@@ -38,13 +38,13 @@ structure Snapshot where
 
 def selectedProfile : ProfilePins :=
   { contentReference := "AUCDI Release 2",
-    fhirProfile := CedarPooSpec.Vertical.Health.Region.PackageMetadata.australia.reference,
+    fhirProfile := VerticalPooSpec.Vertical.Health.Region.PackageMetadata.australia.reference,
     terminologyRelease := "NCTS synthetic release" }
 def document : Effect :=
   { document := dischargeA, patient := "patient-a",
     documentDigest := "synthetic-discharge-digest" }
 def validatedDocument : Attestation :=
-  { publication := CedarPooSpec.Vertical.Health.Region.PackageMetadata.australia,
+  { publication := VerticalPooSpec.Vertical.Health.Region.PackageMetadata.australia,
     patient := document.patient, resourceDigest := document.documentDigest,
     validationId := "synthetic-validation-receipt", validated := true }
 def snapshot : Snapshot :=
@@ -58,9 +58,9 @@ def operationRequest (effect : Effect) (state : Snapshot) : Request :=
     ihiVerified := state.ihiVerified,
     patientDeclinedUpload := state.patientDeclinedUpload,
     contentAttested := state.resourceAttestation.ready
-      CedarPooSpec.Vertical.Health.Region.PackageMetadata.australia &&
+      VerticalPooSpec.Vertical.Health.Region.PackageMetadata.australia &&
       state.selectedProfile.fhirProfile ==
-        CedarPooSpec.Vertical.Health.Region.PackageMetadata.australia.reference &&
+        VerticalPooSpec.Vertical.Health.Region.PackageMetadata.australia.reference &&
       decide (state.selectedProfile = state.attestedProfile),
     sourceDigestMatches := state.resourceAttestation.covers
       effect.patient effect.documentDigest }
@@ -99,10 +99,10 @@ theorem changedFhirProfileDenied :
 theorem wrongPublicationDenied :
     admitted ⟨document, { snapshot with
       resourceAttestation := { validatedDocument with
-        publication := CedarPooSpec.Vertical.Health.Region.PackageMetadata.unitedStates } }⟩
+        publication := VerticalPooSpec.Vertical.Health.Region.PackageMetadata.unitedStates } }⟩
       document { snapshot with
         resourceAttestation := { validatedDocument with
-          publication := CedarPooSpec.Vertical.Health.Region.PackageMetadata.unitedStates } } = false := by
+          publication := VerticalPooSpec.Vertical.Health.Region.PackageMetadata.unitedStates } } = false := by
   native_decide
 
 theorem substitutedSelectionDenied :
@@ -153,7 +153,7 @@ def projectedCases : List (String × Request × Decision) := [
   ("admission-au-selected", operationRequest document snapshot, .allow),
   ("admission-au-other-publication", operationRequest document
     { snapshot with resourceAttestation := { validatedDocument with
-      publication := CedarPooSpec.Vertical.Health.Region.PackageMetadata.unitedStates } },
+      publication := VerticalPooSpec.Vertical.Health.Region.PackageMetadata.unitedStates } },
     .deny),
   ("admission-au-other-resource", operationRequest document
     { snapshot with resourceAttestation := { validatedDocument with
@@ -171,4 +171,4 @@ def projectedCasesConform : Bool := projectedCases.all fun (_, req, expected) =>
 theorem projectedCasesConformFully : projectedCasesConform = true := by
   native_decide
 
-end CedarPooSpec.AustralianEMRExample.Admission
+end VerticalPooSpec.AustralianEMRExample.Admission

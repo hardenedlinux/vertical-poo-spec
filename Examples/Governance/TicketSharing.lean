@@ -1,6 +1,6 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.TemplateValidation
-import CedarPooSpec.Revision
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.TemplateValidation
+import VerticalPooSpec.Revision
 
 /-!
 Ticket sharing follows Cedar's documented discretionary-access pattern:
@@ -9,11 +9,11 @@ The identities and tickets here are fictive. Device posture is an additional
 authority-projected condition in the revised template.
 -/
 
-namespace CedarPooSpec.TicketSharingExample
+namespace VerticalPooSpec.TicketSharingExample
 
 open Cedar.Spec Cedar.Validation Cedar.Data
-open CedarPooSpec.PolicyModules CedarPooSpec.Soundness
-open CedarPooSpec.TemplateValidation
+open VerticalPooSpec.PolicyModules VerticalPooSpec.Soundness
+open VerticalPooSpec.TemplateValidation
 open LeanPoo.Proof
 
 def userType : EntityType := ⟨"User", []⟩
@@ -137,8 +137,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def finalPolicies : Policies :=
@@ -157,8 +157,8 @@ def expandedModel : Model :=
     (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def expandedProgram : CedarPooSpec.Functional.Program expandedModel schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def expandedProgram : VerticalPooSpec.Functional.Program expandedModel schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     expandedModel schema (expandedModel.modules.map (·.name)) (by native_decide)
 
 def expandedLinked : LinkedSet schema :=
@@ -294,4 +294,4 @@ def decisionsConform : Bool :=
   (isAuthorized (request alice ticketB true) entities expandedPolicies).decision == .allow
 theorem decisionsConformFully : decisionsConform = true := by native_decide
 
-end CedarPooSpec.TicketSharingExample
+end VerticalPooSpec.TicketSharingExample

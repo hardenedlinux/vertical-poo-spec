@@ -1,17 +1,17 @@
-import CedarPooSpec.Functional.Reuse
+import VerticalPooSpec.Functional.Reuse
 import Examples.Cloud.Pipeline.DeploymentCase
 
-namespace CedarPooSpec.Cloud.Pipeline.DeploymentCase
+namespace VerticalPooSpec.Cloud.Pipeline.DeploymentCase
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.DeploymentCase.model CedarPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.DeploymentCase.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.DeploymentCase.model VerticalPooSpec.Cloud.Pipeline.DeploymentCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.DeploymentCase.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let source := owner
-  let inputs : List CedarPooSpec.Functional.AuthorizationInput := choices.flatMap fun choice =>
+  let inputs : List VerticalPooSpec.Functional.AuthorizationInput := choices.flatMap fun choice =>
     [⟨s!"{choice.name}-promotion", choice.root, choice.root,
       GoogleThreatCase.request GoogleThreatCase.candidate choice.pipeline, entities⟩,
      ⟨s!"{choice.name}-deployment", choice.root, choice.root, deployRequest choice, entities⟩]
   let rows ← source.cases inputs
   return { cases := rows }
 
-end CedarPooSpec.Cloud.Pipeline.DeploymentCase
+end VerticalPooSpec.Cloud.Pipeline.DeploymentCase

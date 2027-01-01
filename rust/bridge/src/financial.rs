@@ -1,7 +1,7 @@
 //! Replay-only cross-domain handoff simulation; no credentials or settlement effects are issued.
 use cedar_policy::EntityUid;
-use cedar_poo_core::handoff::{Grant, Scope};
-use cedar_poo_runtime::{SchemaBoundReceipt, ValidatedManifest};
+use vertical_poo_core::handoff::{Grant, Scope};
+use vertical_poo_runtime::{SchemaBoundReceipt, ValidatedManifest};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -84,7 +84,7 @@ fn required(mode: &str, lob: &str) -> Option<Vec<&'static str>> {
     Some(keys)
 }
 
-type CaseIndex<'a> = BTreeMap<String, (&'a cedar_poo_runtime::Case, &'a SchemaBoundReceipt)>;
+type CaseIndex<'a> = BTreeMap<String, (&'a vertical_poo_runtime::Case, &'a SchemaBoundReceipt)>;
 
 fn index<'a>(
     manifest: &'a ValidatedManifest,
@@ -107,7 +107,7 @@ fn bound<'a>(
     name: &str,
     root: &str,
     actor: &EntityUid,
-) -> Result<(&'a cedar_poo_runtime::Case, &'a SchemaBoundReceipt), String> {
+) -> Result<(&'a vertical_poo_runtime::Case, &'a SchemaBoundReceipt), String> {
     let (case, receipt) = index
         .get(name)
         .copied()

@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Revision
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.Authorization.Compound
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Revision
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.Authorization.Compound
 import Cedar.Validation.RequestEntityValidator
 
 /-!
@@ -11,10 +11,10 @@ This example models a proposed authorization boundary for such commands. It
 does not run a VLA, detect the visual attack, verify sensors, or control a car.
 -/
 
-namespace CedarPooSpec.VlaCommandBoundaryExample
+namespace VerticalPooSpec.VlaCommandBoundaryExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Soundness CedarPooSpec.PolicyValidation LeanPoo.Proof
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Soundness VerticalPooSpec.PolicyValidation LeanPoo.Proof
 
 def plannerType : EntityType := ⟨"DrivingPlanner", []⟩
 def segmentType : EntityType := ⟨"RoadSegment", []⟩
@@ -100,8 +100,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 
@@ -118,11 +118,11 @@ def request (action segment : EntityUID) (facts : Facts) : Request :=
   ⟨planner, action, segment, context facts⟩
 def authorized
      (root : String) (action segment : EntityUID) (facts : Facts)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.VlaCommandBoundaryExample.model CedarPooSpec.VlaCommandBoundaryExample.schema :=
-      CedarPooSpec.VlaCommandBoundaryExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.VlaCommandBoundaryExample.model VerticalPooSpec.VlaCommandBoundaryExample.schema :=
+      VerticalPooSpec.VlaCommandBoundaryExample.program) : Bool :=
   match programContext.authorizeLayers [(root, request action segment facts)] entities with
   | .error _ => false
-  | .ok receipts => CedarPooSpec.Authorization.Compound.layersAllowed receipts
+  | .ok receipts => VerticalPooSpec.Authorization.Compound.layersAllowed receipts
 
 def cases : List (String × String × EntityUID × EntityUID × Facts × Bool) := [
   ("base-accelerates-at-occupied-crosswalk", "Base", accelerate, crosswalk, {}, true),
@@ -154,15 +154,15 @@ def cases : List (String × String × EntityUID × EntityUID × Facts × Bool) :
     { modelAffected := true }, false)]
 
 def casesExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.VlaCommandBoundaryExample.model CedarPooSpec.VlaCommandBoundaryExample.schema :=
-      CedarPooSpec.VlaCommandBoundaryExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.VlaCommandBoundaryExample.model VerticalPooSpec.VlaCommandBoundaryExample.schema :=
+      VerticalPooSpec.VlaCommandBoundaryExample.program) : Bool :=
   cases.all (fun (_, root, action, segment, facts, expected) =>
     (authorized (programContext := programContext)) root action segment facts == expected)
 theorem casesExactFully : casesExact = true := by native_decide
 
 def rootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.VlaCommandBoundaryExample.model CedarPooSpec.VlaCommandBoundaryExample.schema :=
-      CedarPooSpec.VlaCommandBoundaryExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.VlaCommandBoundaryExample.model VerticalPooSpec.VlaCommandBoundaryExample.schema :=
+      VerticalPooSpec.VlaCommandBoundaryExample.program) : Bool :=
   ["Base", "Safety", "Provenance", "Integrated", "Incident", "Recovered"].all fun root =>
     (programContext.publish root).isOk
 theorem rootsValidatedFully : rootsValidated = true := by native_decide
@@ -218,4 +218,4 @@ example : Cedar.Thm.AllEvaluateToBool recoveryRevision.afterPolicies witness ent
   certifiedAuthorizationSound
     (recoveryRevision.afterSnapshot schema witness entities) recoveryCertificate
 
-end CedarPooSpec.VlaCommandBoundaryExample
+end VerticalPooSpec.VlaCommandBoundaryExample

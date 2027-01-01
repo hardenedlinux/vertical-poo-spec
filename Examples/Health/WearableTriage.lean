@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.Authorization.Compound
-import CedarPooSpec.Governance.Veto
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.Authorization.Compound
+import VerticalPooSpec.Governance.Veto
 import Cedar.Validation.RequestEntityValidator
 
 /-!
@@ -11,10 +11,10 @@ and institutions here are fictive. Trusted systems project consent, device
 posture, model approval, and review facts into Cedar inputs.
 -/
 
-namespace CedarPooSpec.WearableTriageExample
+namespace VerticalPooSpec.WearableTriageExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance
 
 def serviceType : EntityType := ⟨"TriageService", []⟩
 def clinicianType : EntityType := ⟨"Clinician", []⟩
@@ -129,8 +129,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 
@@ -152,11 +152,11 @@ def checks (root : String) (observation : EntityUID) (facts : Facts) :
 def authorizeFlow
      (root : String) (observation : EntityUID) (facts : Facts)
     (world : Entities := entities)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.WearableTriageExample.model CedarPooSpec.WearableTriageExample.schema :=
-      CedarPooSpec.WearableTriageExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.WearableTriageExample.model VerticalPooSpec.WearableTriageExample.schema :=
+      VerticalPooSpec.WearableTriageExample.program) : Bool :=
   match programContext.authorizeLayers (checks root observation facts) world with
   | .error _ => false
-  | .ok receipts => CedarPooSpec.Authorization.Compound.layersAllowed receipts
+  | .ok receipts => VerticalPooSpec.Authorization.Compound.layersAllowed receipts
 
 def cases : List (String × String × EntityUID × Facts × Bool) := [
   ("baseline-withdrawn-consent", "Base", vitalWithdrawn, {}, true),
@@ -174,22 +174,22 @@ def cases : List (String × String × EntityUID × Facts × Bool) := [
   ("suspect-after-recovery", "Recovered", vitalSuspect, {}, true)]
 
 def casesExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.WearableTriageExample.model CedarPooSpec.WearableTriageExample.schema :=
-      CedarPooSpec.WearableTriageExample.program) : Bool := cases.all fun (_, root, observation, facts, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.WearableTriageExample.model VerticalPooSpec.WearableTriageExample.schema :=
+      VerticalPooSpec.WearableTriageExample.program) : Bool := cases.all fun (_, root, observation, facts, expected) =>
   (authorizeFlow (programContext := programContext)) root observation facts == expected
 theorem casesExactFully : casesExact = true := by native_decide
 
 def casesErrorFree
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.WearableTriageExample.model CedarPooSpec.WearableTriageExample.schema :=
-      CedarPooSpec.WearableTriageExample.program) : Bool := cases.all fun (_, root, observation, facts, _) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.WearableTriageExample.model VerticalPooSpec.WearableTriageExample.schema :=
+      VerticalPooSpec.WearableTriageExample.program) : Bool := cases.all fun (_, root, observation, facts, _) =>
   match programContext.authorizeLayers (checks root observation facts) entities with
   | .error _ => false
   | .ok receipts => receipts.all fun layer => layer.response.erroringPolicies.isEmpty
 theorem casesErrorFreeFully : casesErrorFree = true := by native_decide
 
 def rootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.WearableTriageExample.model CedarPooSpec.WearableTriageExample.schema :=
-      CedarPooSpec.WearableTriageExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.WearableTriageExample.model VerticalPooSpec.WearableTriageExample.schema :=
+      VerticalPooSpec.WearableTriageExample.program) : Bool :=
   ["Base", "Privacy", "DeviceSecurity", "ClinicalAI", "Integrated",
     "Quarantined", "Recovered"].all fun root =>
       (programContext.publish root).isOk
@@ -213,4 +213,4 @@ theorem consentChangeWithoutPolicyEdit :
     authorizeFlow "Integrated" vitalWithdrawn {} consentRestored = true := by
   native_decide
 
-end CedarPooSpec.WearableTriageExample
+end VerticalPooSpec.WearableTriageExample

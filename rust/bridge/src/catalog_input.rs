@@ -108,7 +108,7 @@ impl<'de> Deserialize<'de> for SyntaxKey {
 }
 
 pub(crate) struct Document<'a> {
-    pub sources: cedar_poo_runtime::CatalogSources,
+    pub sources: vertical_poo_runtime::CatalogSources,
     pub entries: BTreeMap<String, &'a str>,
 }
 pub(crate) fn fields(input: &str) -> BTreeMap<String, &str> {
@@ -129,7 +129,7 @@ pub(crate) fn document(input: &str) -> Result<Document<'_>, String> {
         return Err("unsupported catalog format version".into());
     }
     let _ = (header.sources, header.entries);
-    let sources: cedar_poo_runtime::CatalogSources =
+    let sources: vertical_poo_runtime::CatalogSources =
         serde_json::from_str(raw["sources"]).map_err(|e| e.to_string())?;
     sources.check_unique()?;
     Ok(Document {

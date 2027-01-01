@@ -1,8 +1,8 @@
 import Productions.Data.StorageProfileMatrix
 
-namespace CedarPooSpec.Data.StorageProfileMatrixTests
+namespace VerticalPooSpec.Data.StorageProfileMatrixTests
 
-open CedarPooSpec.Data.StorageProfileMatrix
+open VerticalPooSpec.Data.StorageProfileMatrix
 
 theorem completeCrossProduct : cases.length = 16 := by native_decide
 
@@ -19,4 +19,4 @@ theorem protectedAllowsSix :
     (cases.filter fun (_, effect, current) => protectedAllowed effect current).length = 6 := by
   native_decide
 
-end CedarPooSpec.Data.StorageProfileMatrixTests
+end VerticalPooSpec.Data.StorageProfileMatrixTests

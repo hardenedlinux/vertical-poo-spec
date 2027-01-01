@@ -63,7 +63,7 @@ self binding, inheritance engine and compiler profile are unchanged.
 ** P2: cache ownership and artifact lifecycle
 
 All three Cargo-cache actions own =. -> rust/target=, matching Just's actual
-CARGO_TARGET_DIR. The =cedar-poo-workspace-target-v2= namespace avoids restoring
+CARGO_TARGET_DIR. The =vertical-poo-workspace-target-v2= namespace avoids restoring
 old root-target archives. The job name is part of shared-key itself, separating rust, cedar-conformance
 and authorization-delta archives: GitHub's immutable first saved debug archive
 must not prevent a later release job from saving its own dependencies. The pinned

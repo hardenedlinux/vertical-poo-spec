@@ -1,8 +1,8 @@
 import Productions.Pseudonymization.TableBatchFixture
 
-namespace CedarPooSpec.Pseudonymization.TableBatchTests
+namespace VerticalPooSpec.Pseudonymization.TableBatchTests
 
-open CedarPooSpec.Pseudonymization.TableBatchFixture
+open VerticalPooSpec.Pseudonymization.TableBatchFixture
 
 theorem exactBatchDecisions :
     (cases.filter fun (_, recipe, rows, maxRows, maxBytes) =>
@@ -15,4 +15,4 @@ theorem exactWireDecisions :
       [true, true] ++ List.replicate 10 false := by
   native_decide
 
-end CedarPooSpec.Pseudonymization.TableBatchTests
+end VerticalPooSpec.Pseudonymization.TableBatchTests

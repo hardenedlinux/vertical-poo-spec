@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Revision
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.Authorization.Compound
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Revision
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.Authorization.Compound
 import Cedar.Validation.RequestEntityValidator
 
 /-!
@@ -12,10 +12,10 @@ delegation. Snapshot rollback records and cryptographic checks are inputs from
 the host; this example does not implement the Uptane protocol or ECU verifier.
 -/
 
-namespace CedarPooSpec.SupplierTransitionExample
+namespace VerticalPooSpec.SupplierTransitionExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Soundness CedarPooSpec.PolicyValidation LeanPoo.Proof
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Soundness VerticalPooSpec.PolicyValidation LeanPoo.Proof
 
 def supplierType : EntityType := ⟨"Supplier", []⟩
 def directorType : EntityType := ⟨"DirectorService", []⟩
@@ -107,8 +107,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 
@@ -131,15 +131,15 @@ def manifestRequest (target : EntityUID) (facts : Facts) : Request :=
   ⟨primary, report, target, context facts⟩
 def allowed
      (checks : List (String × Request))
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SupplierTransitionExample.model CedarPooSpec.SupplierTransitionExample.schema :=
-      CedarPooSpec.SupplierTransitionExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SupplierTransitionExample.model VerticalPooSpec.SupplierTransitionExample.schema :=
+      VerticalPooSpec.SupplierTransitionExample.program) : Bool :=
   match programContext.authorizeLayers checks entities with
   | .error _ => false
-  | .ok receipts => CedarPooSpec.Authorization.Compound.layersAllowed receipts
+  | .ok receipts => VerticalPooSpec.Authorization.Compound.layersAllowed receipts
 def authorizeUpdate
      (root : String) (supplier target : EntityUID) (facts : Facts)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SupplierTransitionExample.model CedarPooSpec.SupplierTransitionExample.schema :=
-      CedarPooSpec.SupplierTransitionExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SupplierTransitionExample.model VerticalPooSpec.SupplierTransitionExample.schema :=
+      VerticalPooSpec.SupplierTransitionExample.program) : Bool :=
   (allowed (programContext := programContext)) (updateChecks root supplier target facts)
 
 -- Each layer is asserted separately: a one-sided removal must not appear
@@ -168,8 +168,8 @@ def manifestCases : List (String × String × EntityUID × Facts × Bool) := [
     { manifestSignatureValid := false }, false)]
 
 def casesExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SupplierTransitionExample.model CedarPooSpec.SupplierTransitionExample.schema :=
-      CedarPooSpec.SupplierTransitionExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SupplierTransitionExample.model VerticalPooSpec.SupplierTransitionExample.schema :=
+      VerticalPooSpec.SupplierTransitionExample.program) : Bool :=
   updateCases.all (fun (_, root, supplier, target, facts, imageExpected, directorExpected) =>
     let checks := updateChecks root supplier target facts
     (allowed (programContext := programContext)) [checks[0]!] == imageExpected &&
@@ -180,8 +180,8 @@ def casesExact
 theorem casesExactFully : casesExact = true := by native_decide
 
 def rootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SupplierTransitionExample.model CedarPooSpec.SupplierTransitionExample.schema :=
-      CedarPooSpec.SupplierTransitionExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SupplierTransitionExample.model VerticalPooSpec.SupplierTransitionExample.schema :=
+      VerticalPooSpec.SupplierTransitionExample.program) : Bool :=
   ["Base", "ImageRemoval", "DirectorRemoval", "Retired", "Replacement"].all fun root =>
     (programContext.publish root).isOk
 theorem rootsValidatedFully : rootsValidated = true := by native_decide
@@ -218,4 +218,4 @@ example : Cedar.Thm.AllEvaluateToBool retirement.afterPolicies
     (retirement.afterSnapshot schema manifestAtRetirement entities)
     retirementCertificate
 
-end CedarPooSpec.SupplierTransitionExample
+end VerticalPooSpec.SupplierTransitionExample

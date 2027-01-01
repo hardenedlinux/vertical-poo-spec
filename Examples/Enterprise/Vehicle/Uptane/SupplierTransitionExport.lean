@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Vehicle.Uptane.SupplierTransition
 
 /-! Export the same policy revisions and per-layer requests checked in Lean. -/
 
-namespace CedarPooSpec.SupplierTransitionExport
+namespace VerticalPooSpec.SupplierTransitionExport
 
-open CedarPooSpec.SupplierTransitionExample
+open VerticalPooSpec.SupplierTransitionExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.SupplierTransitionExample.model CedarPooSpec.SupplierTransitionExample.schema :=
-      CedarPooSpec.SupplierTransitionExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.SupplierTransitionExample.model VerticalPooSpec.SupplierTransitionExample.schema :=
+      VerticalPooSpec.SupplierTransitionExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, root, supplier, target, facts, _, _) in updateCases do
     for ((layerRoot, request), index) in (updateChecks root supplier target facts).zipIdx do
       let receipt ← owner.case
@@ -22,4 +22,4 @@ def manifest
     rows := rows ++ [receipt]
   return { cases := rows }
 
-end CedarPooSpec.SupplierTransitionExport
+end VerticalPooSpec.SupplierTransitionExport

@@ -1,5 +1,5 @@
 [package]
-name = "cedar-poo-pseudonymization"
+name = "vertical-poo-pseudonymization"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

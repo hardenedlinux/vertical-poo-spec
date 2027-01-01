@@ -51,7 +51,7 @@ fn emitted_catalog_rejects_cross_artifact_tampering() {
     let catalog: serde_json::Value = serde_json::from_str(&input).expect("catalog JSON");
     let output = replay(&input).expect("unmodified complete catalog");
     let mut stages = crate::catalog_observation::CatalogObservation::default();
-    let mut metrics = cedar_poo_runtime::ReplayMetrics::default();
+    let mut metrics = vertical_poo_runtime::ReplayMetrics::default();
     let profiled = super::replay_observed(&input, Some(&mut metrics), Some(&mut stages))
         .expect("observed complete catalog");
     assert_eq!(
@@ -161,7 +161,7 @@ fn emitted_catalog_rejects_cross_artifact_tampering() {
 #[test]
 fn measured_catalog_preserves_complete_output_and_refuses_the_same_invalid_input() {
     let input = fixture().to_string();
-    let mut metrics = cedar_poo_runtime::ReplayMetrics::default();
+    let mut metrics = vertical_poo_runtime::ReplayMetrics::default();
     let measured = super::replay_observed(&input, Some(&mut metrics), None).expect("measured");
     assert_eq!(measured, replay(&input).expect("ordinary"));
     assert_eq!(metrics.authorization_calls, 2);

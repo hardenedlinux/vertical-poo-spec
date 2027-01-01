@@ -1,13 +1,13 @@
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 import Examples.Governance.TrustedNetworkDataAccessExport
 
-namespace CedarPooSpec.TrustedNetworkValidatedExport
+namespace VerticalPooSpec.TrustedNetworkValidatedExport
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.TrustedNetworkDataAccessExample.networkModel CedarPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
-      CedarPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Except String CedarPooSpec.Transport.Manifest := do
-  let rows ← (CedarPooSpec.TrustedNetworkDataAccessExport.rows (owner := owner))
-  CedarPooSpec.SchemaJson.manifest
-    CedarPooSpec.TrustedNetworkDataAccessExample.networkSchema rows
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.TrustedNetworkDataAccessExample.networkModel VerticalPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
+      VerticalPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Except String VerticalPooSpec.Transport.Manifest := do
+  let rows ← (VerticalPooSpec.TrustedNetworkDataAccessExport.rows (owner := owner))
+  VerticalPooSpec.SchemaJson.manifest
+    VerticalPooSpec.TrustedNetworkDataAccessExample.networkSchema rows
 
-end CedarPooSpec.TrustedNetworkValidatedExport
+end VerticalPooSpec.TrustedNetworkValidatedExport

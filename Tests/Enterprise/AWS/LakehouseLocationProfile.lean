@@ -1,9 +1,9 @@
 import Examples.Enterprise.AWS.FinancialServices.LakehouseGateway.LakehouseGateway
 
-namespace CedarPooSpec.AWS.LakehouseLocationProfileTest
+namespace VerticalPooSpec.AWS.LakehouseLocationProfileTest
 
-open CedarPooSpec.LakehouseGatewayExample
-open CedarPooSpec.Data.Lakehouse
+open VerticalPooSpec.LakehouseGatewayExample
+open VerticalPooSpec.Data.Lakehouse
 
 def expectedRestricted : LocationBoundary :=
   let named := { euTemplate with policyId := "restricted-geography" }
@@ -30,4 +30,4 @@ theorem locationEditsPreserveTheParentAndRenderExactPolicies :
     unresolvedControl.policy = expectedUnresolved.policy := by
   native_decide
 
-end CedarPooSpec.AWS.LakehouseLocationProfileTest
+end VerticalPooSpec.AWS.LakehouseLocationProfileTest

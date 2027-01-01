@@ -11,8 +11,8 @@ fragment remains available. A clinician's emergency treatment access is a
 different owner and is not silently equated with research consent.
 
 [[file:../MultiHospitalAI.lean][The Lean scenario]] uses the public
-[[file:../../../CedarPooSpec/Data/Lineage.lean][Lineage]] catalog and
-[[file:../../../CedarPooSpec/Data/LineageUse.lean][LineageUse]] control. The
+[[file:../../../VerticalPooSpec/Data/Lineage.lean][Lineage]] catalog and
+[[file:../../../VerticalPooSpec/Data/LineageUse.lean][LineageUse]] control. The
 [[file:../../../Tests/Health/MultiHospitalAI.lean][regressions]] check the affected
 descendants, unrelated fragment, research decisions, artifact/revision binding,
 incident extension, and independent treatment decision.

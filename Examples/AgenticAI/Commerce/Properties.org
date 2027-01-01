@@ -30,7 +30,7 @@ provider receipt. No cross-provider global clock is assumed.
 
 * Implementation seams
 
-- [[file:../../../CedarPooSpec/AgenticAI/Commerce/Acceptance.lean][Pure Lean fence model]]
+- [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Acceptance.lean][Pure Lean fence model]]
 - [[file:../../../rust/commerce/src/acceptance.rs][Optional Cedar acceptance feature]]
 - [[file:../../../Tests/AgenticAI/Commerce/Acceptance.lean][Executable Lean acceptance fixtures]]
 - [[file:../../../Tests/Conformance/commerce-acceptance-v1.json][Versioned fixture]]

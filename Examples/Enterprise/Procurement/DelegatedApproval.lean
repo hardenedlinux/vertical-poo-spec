@@ -1,4 +1,4 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Procurement.PurchaseApproval
 
 /-!
@@ -7,10 +7,10 @@ is a request-context entity, following Cedar's documented viaAgent pattern.
 The procurement rules and identities here are fictive.
 -/
 
-namespace CedarPooSpec.DelegatedApprovalExample
+namespace VerticalPooSpec.DelegatedApprovalExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.PurchaseApprovalExample
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.PurchaseApprovalExample
 
 def agentType : EntityType := ⟨"Agent", []⟩
 def purchasingBot : EntityUID := ⟨agentType, "purchasing-bot"⟩
@@ -76,8 +76,8 @@ def delegatedModelResult : Except LeanPoo.C4.Error Model := do
 def delegatedModel : Model := delegatedModelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def delegatedProgram : CedarPooSpec.Functional.Program delegatedModel delegatedSchema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def delegatedProgram : VerticalPooSpec.Functional.Program delegatedModel delegatedSchema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     delegatedModel delegatedSchema (delegatedModel.modules.map (·.name)) (by native_decide)
 
 def delegatedRequest (principal resource agent : EntityUID) (requested : String) : Request :=
@@ -99,8 +99,8 @@ def delegatedCases : List (String × String × Request × Decision) := [
   ("revoked-inactive-agent", "Revoked", delegatedRequest bob operationsOrder dormantBot "250.0000", .deny)]
 
 def delegatedDecisionsExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.DelegatedApprovalExample.delegatedModel CedarPooSpec.DelegatedApprovalExample.delegatedSchema :=
-      CedarPooSpec.DelegatedApprovalExample.delegatedProgram) : Bool := delegatedCases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.DelegatedApprovalExample.delegatedModel VerticalPooSpec.DelegatedApprovalExample.delegatedSchema :=
+      VerticalPooSpec.DelegatedApprovalExample.delegatedProgram) : Bool := delegatedCases.all fun (_, root, req, expected) =>
   match programContext.response root req delegatedEntities with
   | .error _ => false
   | .ok response =>
@@ -109,11 +109,11 @@ def delegatedDecisionsExact
 theorem delegatedDecisionsExactFully : delegatedDecisionsExact = true := by native_decide
 
 theorem delegatedPublication :
-    (CedarPooSpec.DelegatedApprovalExample.delegatedProgram.publish "Delegated").isOk = true := by
+    (VerticalPooSpec.DelegatedApprovalExample.delegatedProgram.publish "Delegated").isOk = true := by
   native_decide
 
 theorem revokedPublication :
-    (CedarPooSpec.DelegatedApprovalExample.delegatedProgram.publish "Revoked").isOk = true := by
+    (VerticalPooSpec.DelegatedApprovalExample.delegatedProgram.publish "Revoked").isOk = true := by
   native_decide
 
-end CedarPooSpec.DelegatedApprovalExample
+end VerticalPooSpec.DelegatedApprovalExample

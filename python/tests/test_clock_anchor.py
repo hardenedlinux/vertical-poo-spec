@@ -2,12 +2,12 @@
 import sys
 import unittest
 from unittest.mock import patch
-from cedar_poo_py_test.clock_anchor import clock_anchor
+from vertical_poo_py_test.clock_anchor import clock_anchor
 
 
 class ClockAnchorTests(unittest.TestCase):
     def test_unsupported_clock_is_absent(self):
-        with patch("cedar_poo_py_test.clock_anchor.sys.platform", "linux"):
+        with patch("vertical_poo_py_test.clock_anchor.sys.platform", "linux"):
             self.assertIsNone(clock_anchor())
 
     @unittest.skipUnless(sys.platform == "darwin", "Darwin clock ABI")
@@ -24,7 +24,7 @@ class ClockAnchorTests(unittest.TestCase):
 
 class MachEventIntervalTests(unittest.TestCase):
     def test_explicit_domains_and_fractional_ticks_keep_bracket_uncertainty(self):
-        from cedar_poo_py_test.clock_anchor import mach_event_interval
+        from vertical_poo_py_test.clock_anchor import mach_event_interval
         anchor = {"numer": 125, "denom": 3, "monotonic_before_ns": 10000,
                   "monotonic_after_ns": 10002, "absolute_ticks": 100, "continuous_ticks": 200}
         self.assertEqual(mach_event_interval(anchor, 101, "absolute"), (10041, 10044))
@@ -32,7 +32,7 @@ class MachEventIntervalTests(unittest.TestCase):
         self.assertEqual(mach_event_interval(anchor, 100, "absolute"), (10000, 10002))
 
     def test_missing_domain_and_malformed_anchors_cannot_silently_produce_latency(self):
-        from cedar_poo_py_test.clock_anchor import mach_event_interval
+        from vertical_poo_py_test.clock_anchor import mach_event_interval
         anchor = {"numer": 125, "denom": 3, "monotonic_before_ns": 10000,
                   "monotonic_after_ns": 10002, "absolute_ticks": 100}
         for domain in ("wall", "guess", "continuous"):

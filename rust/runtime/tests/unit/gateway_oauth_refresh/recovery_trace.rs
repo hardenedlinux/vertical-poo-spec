@@ -10,7 +10,7 @@ use crate::gateway::{
     AuditAuthority, FactAuthority, ProviderAuditTrust, ProviderJournal, ProviderOutcome, Signed,
     Witness, WitnessFrontier, verify,
 };
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use p256::ecdsa::SigningKey;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -115,7 +115,7 @@ fn lean_plan_drives_both_native_commit_orders() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../.lake/build/gateway-recovery-plan.json");
     let plan: RecoveryPlan = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-    assert_eq!(plan.format, "cedar-poo-legacy-recovery-plan-v4");
+    assert_eq!(plan.format, "vertical-poo-legacy-recovery-plan-v4");
     assert_eq!(plan.scope, "settled-read-only-recovery");
     assert_eq!(
         plan.identity_mapping,

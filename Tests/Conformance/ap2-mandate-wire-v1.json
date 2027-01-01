@@ -6,7 +6,7 @@
     "pydantic": "2.12.5",
     "sd-jwt": "0.10.4"
   },
-  "schema": "cedar-poo.ap2.mandate-wire.v1",
+  "schema": "vertical-poo.ap2.mandate-wire.v1",
   "sdk_files": {
     "code/sdk/python/ap2/sdk/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "code/sdk/python/ap2/sdk/checkout_mandate_chain.py": "e2538a57886e3fb727778233bacb9c2c6a820880a179e1063d0f7381da4a5928",

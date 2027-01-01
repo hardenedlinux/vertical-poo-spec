@@ -35,7 +35,7 @@ stateDiagram-v2
 five independent pipeline stage owners and one source-control owner with
 =Model.define=. It combines those objects
 with =Model.combine=, preserving their separate policy IDs and C4 origins.
-The common [[file:../../../CedarPooSpec/Cloud/Pipeline/ReleaseBoundary.lean][ReleaseBoundary]]
+The common [[file:../../../VerticalPooSpec/Cloud/Pipeline/ReleaseBoundary.lean][ReleaseBoundary]]
 generates one Cedar forbid control per stage. An incident appends a veto for
 only the affected artifact; recovery removes that veto while the five stage
 owners remain inherited. The
@@ -64,8 +64,8 @@ and Recovered; incomplete stage roots are diagnostic cases.
 
 * Source code management
 
-The public [[file:../../../CedarPooSpec/Cloud/Pipeline/SourceControlBoundary.lean][SourceControlBoundary]] is an independent POO owner. Its
-[[file:../../../CedarPooSpec/Cloud/Pipeline/Evidence.lean][SourceChangeClaim]] binds a reviewed repository and commit to a protected
+The public [[file:../../../VerticalPooSpec/Cloud/Pipeline/SourceControlBoundary.lean][SourceControlBoundary]] is an independent POO owner. Its
+[[file:../../../VerticalPooSpec/Cloud/Pipeline/Evidence.lean][SourceChangeClaim]] binds a reviewed repository and commit to a protected
 branch, distinct author and reviewer, required checks, bypass status, history
 status, human reviewer status, and the current ruleset epoch. SourcePrecheck
 and SourceBound expose the exact one-policy delta from adding that owner;
@@ -77,7 +77,7 @@ boundary's effect.
 The same owner admits an Agent-authored change after authenticated human
 review and denies an Agent-only approval; no second policy body is needed.
 
-[[file:../../../CedarPooSpec/Cloud/Pipeline/SourceProfile.lean][SourceProfile]] uses LeanPOO's first-class =Object.define= and
+[[file:../../../VerticalPooSpec/Cloud/Pipeline/SourceProfile.lean][SourceProfile]] uses LeanPOO's first-class =Object.define= and
 =extendWith= APIs. Its inherited computed control slot reads the final
 object's branch slot. The production object keeps =main=, while its canary
 child selects =release-candidate=; the generated Cedar policy is then
@@ -105,14 +105,14 @@ deployment. Our example does not configure that product.
 
 [[file:DeploymentCase.lean][The deployment customer]] composes the complete release root with an
 independent deployment permit and the public
-[[file:../../../CedarPooSpec/Cloud/Pipeline/DeploymentBoundary.lean][digest-bound attestation control]]. A correct release can still be denied
+[[file:../../../VerticalPooSpec/Cloud/Pipeline/DeploymentBoundary.lean][digest-bound attestation control]]. A correct release can still be denied
 at deployment if its selected image digest differs, its attestation refers
 to another subject, its attestor differs, the reference is mutable, or the
 deployment policy runs only in dry-run mode. A poisoned runner rejects
 promotion even when the deployment attestation itself appears valid.
 
 The attestation and receipt are instances of the public
-[[file:../../../CedarPooSpec/Cloud/Pipeline/Evidence.lean][typed evidence projections]]. The scenario changes only one claim field
+[[file:../../../VerticalPooSpec/Cloud/Pipeline/Evidence.lean][typed evidence projections]]. The scenario changes only one claim field
 per adverse case, while the same schema and Cedar conversion are reused.
 The receipt binds the current policy root and state epoch as well as the
 source commit and artifact digest. The incident profile adds separate, owned quarantines for promotion and

@@ -25,7 +25,7 @@ jobs:
     - run: just check-replay-receipts
     - run: just check-schema-bound-receipts
     - run: just check-schema-bound-scenarios
-    - run: uv run --project python --package cedar-poo-py-test --locked python -m unittest discover -s python/tests
+    - run: uv run --project python --package vertical-poo-py-test --locked python -m unittest discover -s python/tests
 'on':
   push:
     branches:

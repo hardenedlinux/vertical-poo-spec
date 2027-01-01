@@ -1,7 +1,7 @@
-import CedarPooSpec
+import VerticalPooSpec
 
 open Cedar.Spec
-open CedarPooSpec.Evaluation
+open VerticalPooSpec.Evaluation
 
 /-- An upstream Cedar expression can be embedded without translating its AST. -/
 def exampleExpr : Expr := .lit (.bool true)

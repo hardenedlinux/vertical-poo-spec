@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import ctypes
 import threading
 
-from cedar_poo_py_test import process_memory
+from vertical_poo_py_test import process_memory
 
-from cedar_poo_py_test.process_memory import ProcessMemory, TaskInfo, RUsageInfoV0, resident_bytes, process_snapshot, process_identity
+from vertical_poo_py_test.process_memory import ProcessMemory, TaskInfo, RUsageInfoV0, resident_bytes, process_snapshot, process_identity
 
 
 class ProcessMemoryTests(unittest.TestCase):

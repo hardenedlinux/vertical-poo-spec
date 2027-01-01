@@ -1,6 +1,6 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Authorization.Delta.Trace
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Authorization.Delta.Trace
+import VerticalPooSpec.PolicyJson
 import Examples.Enterprise.Agent.Session.BoundedSession
 
 /-!
@@ -9,10 +9,10 @@ under two C4 roots. A denied action leaves its side's Host ledger unchanged,
 so later requests may have different context even for the same proposal.
 -/
 
-namespace CedarPooSpec.BoundedSessionTraceDelta
+namespace VerticalPooSpec.BoundedSessionTraceDelta
 
-open CedarPooSpec.Authorization.Delta
-open CedarPooSpec.BoundedSessionExample
+open VerticalPooSpec.Authorization.Delta
+open VerticalPooSpec.BoundedSessionExample
 
 private def observe (state : Session) (attempt : Attempt) : Cedar.Spec.Env :=
   ⟨request state attempt, entities⟩
@@ -24,8 +24,8 @@ private def compare (attempts : List Attempt) :
 
 private def receiptCases
      (name : String) (impact : TraceImpact Session)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) :
     Except String (List Lean.Json) := do
   let indexed := impact.steps.zipIdx
   let before ← indexed.mapM fun (step, index) =>
@@ -38,8 +38,8 @@ private def receiptCases
 
 private def crossReceiptCases
      (name : String) (impact : TraceImpact Session)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) :
     Except String (List Lean.Json) := do
   let indexed := impact.steps.zipIdx
   let beforeOnAfter ← indexed.mapM fun (step, index) =>
@@ -51,8 +51,8 @@ private def crossReceiptCases
   return beforeOnAfter ++ afterOnBefore
 
 def run
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) : IO Lean.Json := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) : IO Lean.Json := do
   let .ok sensitive := compare [readSecret, sendExternal]
     | throw (IO.userError "sensitive-read trace comparison failed")
   if sensitive.steps.map TraceStep.beforeAllowed != [true, true] ||
@@ -190,7 +190,7 @@ def run
         boundedCases ++ sensitiveCrossCases ++ budgetCrossCases ++
         maskedCrossCases ++ boundedCrossCases))])]
 
-end CedarPooSpec.BoundedSessionTraceDelta
+end VerticalPooSpec.BoundedSessionTraceDelta
 
 def main : IO Unit := do
-  IO.println (← CedarPooSpec.BoundedSessionTraceDelta.run).compress
+  IO.println (← VerticalPooSpec.BoundedSessionTraceDelta.run).compress

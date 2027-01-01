@@ -53,7 +53,7 @@ JSON trace, alternative package loader or TS-authored verdict table is added.
 
 * Checkpoint coverage and provenance
 
-[[file:../../../../CedarPooSpec/Scenarios/Replay.lean][Scenarios.Replay]] is a reusable Functional Contract around an application's
+[[file:../../../../VerticalPooSpec/Scenarios/Replay.lean][Scenarios.Replay]] is a reusable Functional Contract around an application's
 actual step function. It checks nonempty unique stage identities, source indexes,
 calendar syntax and classification. Reported rows require a declared disclosure;
 assumptions/probes cannot acquire historical timestamps or source attribution.

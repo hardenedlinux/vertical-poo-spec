@@ -1,13 +1,13 @@
-import CedarPooSpec.Gateway.ReviewedEffect
+import VerticalPooSpec.Gateway.ReviewedEffect
 import Productions.Gateway.Lifecycle
-import CedarPooSpec.SchemaJson
-import CedarPooSpec.Transport.SourceCatalog
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.SchemaJson
+import VerticalPooSpec.Transport.SourceCatalog
+import VerticalPooSpec.Functional.Capabilities
 
 /-! Shared nonidentity review workload over original proof-bound C4 sources.
 No Example, transport client, solver replacement or fabricated review is imported. -/
-namespace CedarPooSpec.Production.ReviewedEffects
-open Cedar.Spec Cedar.Validation CedarPooSpec
+namespace VerticalPooSpec.Production.ReviewedEffects
+open Cedar.Spec Cedar.Validation VerticalPooSpec
 
 structure Plan where
   model : PolicyModules.Model
@@ -151,4 +151,4 @@ def project (plan : Plan) (rows : List Transport.Case) : IO Lean.Json := do
     ("expected_effects", Lean.toJson (after.cases.map fun row =>
       Gateway.EffectProtocol.Outcome.toJson (Gateway.EffectProtocol.Outcome.resolve
         (row.response.get.decision == .allow && row.response.get.erroringPolicies.isEmpty) true false)))]
-end CedarPooSpec.Production.ReviewedEffects
+end VerticalPooSpec.Production.ReviewedEffects

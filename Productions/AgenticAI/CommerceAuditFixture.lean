@@ -1,4 +1,4 @@
-import CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
+import VerticalPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
 import LeanPoo.Challenge.Audit
 import Lean.Data.Json
 
@@ -16,7 +16,7 @@ verifies hardened `:around` MOP + kernel defenses + non-vacuous 2-hop checkout.
 Strictly isolated inside `Productions/`: zero `Examples/` or `Tests/` imports.
 -/
 
-namespace CedarPooSpec.Production.AgenticAI.CommerceAuditFixture
+namespace VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
 
 open Cedar.Spec
 open LeanPoo.Object
@@ -28,8 +28,8 @@ open LeanPoo.Business.Syntax
 open LeanPoo.Quint
 open LeanPoo.Quint.Orchestrator
 open LeanPoo.Verification
-open CedarPooSpec.AgenticAI.Commerce
-open CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
+open VerticalPooSpec.AgenticAI.Commerce
+open VerticalPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
 
 /-! ## 1. Scheme-Style Prototype Hierarchy & ObjectContract Gate -/
 
@@ -529,4 +529,4 @@ def commerceBuggyHostReport : LeanPoo.Challenge.Report :=
 def commerceBuggyOrphanReport : LeanPoo.Challenge.Report :=
   LeanPoo.Challenge.defaultPipeline.run commerceBuggyOrphanTarget
 
-end CedarPooSpec.Production.AgenticAI.CommerceAuditFixture
+end VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture

@@ -1,14 +1,14 @@
 import Examples.Scenarios.FinancialServices.Wallet.Binance2026Host
-import CedarPooSpec.Scenarios.Replay
+import VerticalPooSpec.Scenarios.Replay
 
 /-! Differential replay of the disclosed chain. Countermodel outputs are
 synthetic unchecked signing intents, never real signatures or historical traces.
 Settlement uses the existing payment lifecycle; no other chain codec is implied. -/
-namespace CedarPooSpec.Binance2026Scenario.Replay
-open CedarPooSpec.Vertical.FinancialServices PaymentSigning
-open CedarPooSpec.WalletSigningExample CedarPooSpec.Attackers
+namespace VerticalPooSpec.Binance2026Scenario.Replay
+open VerticalPooSpec.Vertical.FinancialServices PaymentSigning
+open VerticalPooSpec.WalletSigningExample VerticalPooSpec.Attackers
 
-private def replayMetadata : CedarPooSpec.Scenarios.Metadata :=
+private def replayMetadata : VerticalPooSpec.Scenarios.Metadata :=
   { metadata with
     id := "binance-2026-disclosed-chain-replay",
     title := "Disclosed chain versus mediated wallet effects", kind := .synthetic,
@@ -23,7 +23,7 @@ private def replayMetadata : CedarPooSpec.Scenarios.Metadata :=
       "All nonces and the settlement payment are synthetic; multichain amounts are source claims only",
       "No malware, undisclosed AI exploit, real key, blockchain codec or live chain execution"] }
 
-def scenario := (CedarPooSpec.Scenarios.derive CedarPooSpec.Binance2026Scenario.scenario
+def scenario := (VerticalPooSpec.Scenarios.derive VerticalPooSpec.Binance2026Scenario.scenario
   replayMetadata (fun inherited => inherited)).toOption.get (by native_decide)
 
 inductive Mode where
@@ -70,7 +70,7 @@ def surface : Mode → Surface Capability Request PaymentHost.State Transaction
 The generic factory's theorem retains any required predicate supplied by an
 application owner; it does not authenticate that owner's physical meaning. -/
 theorem guarded_outputs_checked (initial : PaymentHost.State) (actions : List (Action Capability Request)) :
-    ∀ output ∈ (CedarPooSpec.Attackers.run (surface .guarded)
+    ∀ output ∈ (VerticalPooSpec.Attackers.run (surface .guarded)
       (scenario.model.2.initialState initial) actions).outputs, output = transaction :=
   ProfileObject.checked_outputs scenario.model.2 reachable checkedWriter initial actions
 
@@ -93,7 +93,7 @@ theorem bypass_has_no_checked_writer :
 
 
 structure State where
-  attacker : CedarPooSpec.Attackers.State Capability PaymentHost.State Transaction
+  attacker : VerticalPooSpec.Attackers.State Capability PaymentHost.State Transaction
   delegatedUses : Nat := 0
   refusedControls : Nat := 0
 
@@ -125,7 +125,7 @@ inductive Event where
 independent canonical-chain observation; emission alone never installs code.
 No reported transfer is assigned an undisclosed delegation mechanism. -/
 def step (mode : Mode) (state : State) : Event → State
-  | .attack action => { state with attacker := CedarPooSpec.Attackers.step (surface mode) state.attacker action }
+  | .attack action => { state with attacker := VerticalPooSpec.Attackers.step (surface mode) state.attacker action }
   | .confirmDelegation =>
       match state.attacker.outputs.reverse.find? (fun tx =>
           tx.kind == .delegateCode && tx.delegatedCode.isSome) with
@@ -184,14 +184,14 @@ private def calls : List Event := [
 private def probeAfterPause : Event := .attack (.call { deploymentRequest with
   operation := "synthetic-after-pause", transaction := { transaction with nonce := 45 } })
 
-private def described (id title : String) (basis : CedarPooSpec.Scenarios.Replay.Basis)
+private def described (id title : String) (basis : VerticalPooSpec.Scenarios.Replay.Basis)
     (source : Option Nat) (atUTC : Option String) (limitation : String)
-    (events : List Event) : CedarPooSpec.Scenarios.Replay.Stage Event :=
+    (events : List Event) : VerticalPooSpec.Scenarios.Replay.Stage Event :=
   ⟨⟨id, title, basis, source, atUTC, limitation⟩, events⟩
 
 /-- The same events drive every lane. Source claims do not become runtime proof.
 The public cross-chain movements are context, not simulated foreign codecs. -/
-def stages : List (CedarPooSpec.Scenarios.Replay.Stage Event) := [
+def stages : List (VerticalPooSpec.Scenarios.Replay.Stage Event) := [
   described "foothold" "Compromised engineer endpoint" .assumed none none
     "Initial compromise is supplied; no recruitment or malware execution" [],
   described "ai-pivot" "AI tool to engineers A/C and deployment token" .reported (some 1)
@@ -249,7 +249,7 @@ def summarize (state : State) : Summary :=
     refused := state.attacker.refused + state.refusedControls, unknown := state.attacker.world.unknown }
 
 def frames (mode : Mode) (initial : State) :=
-  CedarPooSpec.Scenarios.Replay.collect (step mode) summarize initial stages
+  VerticalPooSpec.Scenarios.Replay.collect (step mode) summarize initial stages
 
 def final (mode : Mode) (initial : State) : State :=
   stages.foldl (fun state stage => stage.events.foldl (step mode) state) initial
@@ -257,9 +257,9 @@ def final (mode : Mode) (initial : State) : State :=
 /-- Reusing a certified acquisition graph cannot certify an unchecked writer.
 The same isolated key remains unreachable in the bypass countermodel. -/
 theorem bypass_still_isolates_key (actions : List (Action Capability Request)) :
-    Capability.signerCredential ∉ (CedarPooSpec.Attackers.run (surface .bypassCountermodel)
+    Capability.signerCredential ∉ (VerticalPooSpec.Attackers.run (surface .bypassCountermodel)
       clean.attacker actions).known :=
   ProfileObject.certified_isolation scenario.model.2 reachable bypass
     HostBoundary.state .signerCredential ((of_decide_eq_true scenario.model.2.retains).2.2.1 .signerCredential (by decide)) actions
 
-end CedarPooSpec.Binance2026Scenario.Replay
+end VerticalPooSpec.Binance2026Scenario.Replay

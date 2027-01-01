@@ -1,12 +1,12 @@
-import CedarPooSpec.Functional.CompilationJson
+import VerticalPooSpec.Functional.CompilationJson
 import Tests.Functional.Profiles
-import CedarPooSpec.Functional.Admission
-import CedarPooSpec.PolicyProfile
+import VerticalPooSpec.Functional.Admission
+import VerticalPooSpec.PolicyProfile
 import Examples.Enterprise.AWS.FinancialServices.ClaimSettlementHandoff
 import Lean
 
-namespace CedarPooSpec.WholeMigrationTest
-open Cedar.Spec CedarPooSpec.PolicyPreparation
+namespace VerticalPooSpec.WholeMigrationTest
+open Cedar.Spec VerticalPooSpec.PolicyPreparation
 
 /-- Independent original compile-only receipt algorithm, including failures. -/
 def referenceAll (model : PolicyModules.Model) (root : String) (requests : List Request)
@@ -56,20 +56,20 @@ example : PolicyProfile.policy? policyProfile = some (render "parent") ∧
 open Lean in
 run_cmd do
   let allowed := ["propext", "Classical.choice", "Quot.sound"]
-  for declaration in [``CedarPooSpec.WholeMigrationTest.compiled_all_exact,
-      ``CedarPooSpec.Functional.compilation_layers,
-      ``CedarPooSpec.Functional.compilation_export,
-      ``CedarPooSpec.Authorization.Compound.Receipt.singleResponse_evaluated,
-      ``CedarPooSpec.PolicyProfile.policy_requires_contract,
-      ``CedarPooSpec.Admission.Handoff.scope_requires_contract] do
+  for declaration in [``VerticalPooSpec.WholeMigrationTest.compiled_all_exact,
+      ``VerticalPooSpec.Functional.compilation_layers,
+      ``VerticalPooSpec.Functional.compilation_export,
+      ``VerticalPooSpec.Authorization.Compound.Receipt.singleResponse_evaluated,
+      ``VerticalPooSpec.PolicyProfile.policy_requires_contract,
+      ``VerticalPooSpec.Admission.Handoff.scope_requires_contract] do
     let axioms ← collectAxioms declaration
     for dependency in axioms do
       unless allowed.contains dependency.toString do
         throwError "Whole migration axiom boundary changed: {declaration}: {dependency}"
   logInfo "WHOLE-FUNCTIONAL-AXIOMS-OK six universal receipt/compilation/Contract proofs"
-end CedarPooSpec.WholeMigrationTest
+end VerticalPooSpec.WholeMigrationTest
 
-namespace CedarPooSpec.FunctionalProfilesTest
+namespace VerticalPooSpec.FunctionalProfilesTest
 
 open Lean in
 run_cmd do
@@ -96,4 +96,4 @@ run_cmd do
       unless allowed.contains dependency.toString do
         throwError "Object Profile axiom boundary changed: {declaration}: {dependency}"
   logInfo "OBJECT-PROFILES-AXIOMS-OK eighteen universal laws; nine object families"
-end CedarPooSpec.FunctionalProfilesTest
+end VerticalPooSpec.FunctionalProfilesTest

@@ -1,6 +1,6 @@
 #![cfg(feature = "gateway")]
-use cedar_poo_runtime::gateway::{EffectIo, ProviderJournal, Simulator, Witness};
-use cedar_poo_runtime::{Case, ValidatedManifest};
+use vertical_poo_runtime::gateway::{EffectIo, ProviderJournal, Simulator, Witness};
+use vertical_poo_runtime::{Case, ValidatedManifest};
 use serde_json::{Value, json};
 use std::io::Write;
 use std::process::{Command, Stdio};
@@ -68,7 +68,7 @@ fn gateway_stdio_process_binds_current_sources_and_mode() {
         let duplicate = json!({"jsonrpc":"2.0","id":"duplicate","method":"tools/call","params":{"name":case.name,"arguments":case.request.context,"_meta":duplicate_meta}})
             .to_string().replace("\"major\":1", "\"major\":1,\"major\":1");
         assert!(duplicate.contains("\"major\":1,\"major\":1"));
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cedar-poo-bridge"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_vertical-poo-bridge"))
             .args(["gateway-stdio", temp.to_str().unwrap(), mode])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -150,7 +150,7 @@ fn gateway_public_auditor_cli_requires_only_public_trust_material() {
     let temp =
         std::env::temp_dir().join(format!("cedar-gateway-audit-{}.json", std::process::id()));
     std::fs::write(&temp, serde_json::to_vec(&trust).unwrap()).unwrap();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_cedar-poo-bridge"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_vertical-poo-bridge"))
         .args(["gateway-reconcile", temp.to_str().unwrap()])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -209,7 +209,7 @@ fn gateway_public_provider_auditor_verifies_a_lost_gateway_receipt() {
             trust["provider_key"] = trust["gateway_key"].clone();
         }
         std::fs::write(&temp, serde_json::to_vec(&trust).unwrap()).unwrap();
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cedar-poo-bridge"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_vertical-poo-bridge"))
             .args(["gateway-reconcile", temp.to_str().unwrap()])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -218,7 +218,7 @@ fn gateway_public_provider_auditor_verifies_a_lost_gateway_receipt() {
         serde_json::to_writer(child.stdin.take().unwrap(), &input).unwrap();
         let output = child.wait_with_output().unwrap();
         assert!(output.status.success());
-        let report: cedar_poo_runtime::gateway::Reconciliation =
+        let report: vertical_poo_runtime::gateway::Reconciliation =
             serde_json::from_slice(&output.stdout).unwrap();
         if valid_root {
             assert_eq!(report, Default::default());
@@ -239,7 +239,7 @@ fn gateway_public_provider_auditor_verifies_a_lost_gateway_receipt() {
         .as_object_mut()
         .unwrap()
         .remove("provider_outcomes");
-    let mut child = Command::new(env!("CARGO_BIN_EXE_cedar-poo-bridge"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_vertical-poo-bridge"))
         .args(["gateway-reconcile", temp.to_str().unwrap()])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -300,7 +300,7 @@ fn gateway_public_intent_audit_separates_health_and_financial_histories() {
             trust["intent"] = serde_json::to_value(intent).unwrap();
         }
         std::fs::write(&temp, serde_json::to_vec(&trust).unwrap()).unwrap();
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cedar-poo-bridge"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_vertical-poo-bridge"))
             .args(["gateway-reconcile", temp.to_str().unwrap()])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -320,7 +320,7 @@ fn gateway_public_intent_audit_separates_health_and_financial_histories() {
             assert_eq!(report["scope"]["kind"], "retained-intent");
             assert_eq!(
                 report["scope"]["commit_sha256"],
-                cedar_poo_runtime::gateway_source_sha256(intent).unwrap()
+                vertical_poo_runtime::gateway_source_sha256(intent).unwrap()
             );
         } else {
             assert_eq!(
@@ -333,7 +333,7 @@ fn gateway_public_intent_audit_separates_health_and_financial_histories() {
     std::fs::write(&temp, serde_json::to_vec(&base).unwrap()).unwrap();
     let mut injected = input;
     injected["intent"] = serde_json::to_value(intent).unwrap();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_cedar-poo-bridge"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_vertical-poo-bridge"))
         .args(["gateway-reconcile", temp.to_str().unwrap()])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

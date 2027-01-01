@@ -1,17 +1,17 @@
-import CedarPooSpec.SchemaJson
-import CedarPooSpec.Gateway.ZeroTrust
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Vertical.Health.DisclosureProfile
-import CedarPooSpec.Vertical.FinancialServices.ControllerReleaseProfile
+import VerticalPooSpec.SchemaJson
+import VerticalPooSpec.Gateway.ZeroTrust
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Vertical.Health.DisclosureProfile
+import VerticalPooSpec.Vertical.FinancialServices.ControllerReleaseProfile
 
 /-! Production-owned composition vectors, not deployed Host credentials.
 Both domains use their actual typed POO configuration/Contract, strict Cedar
 schema, current facts and the shared release-bound Gateway admission. Host
 predicates below describe a deterministic simulator; no IO is authenticated.
 -/
-namespace CedarPooSpec.Production.CurrentUse
+namespace VerticalPooSpec.Production.CurrentUse
 open Cedar.Spec Cedar.Data Cedar.Validation
-open CedarPooSpec.Vertical
+open VerticalPooSpec.Vertical
 
 inductive Domain where
   | disclosure | payment
@@ -176,4 +176,4 @@ def fixture : Except String Lean.Json := do
     ("schemas", Lean.Json.mkObj schemas),
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson cases)]), ("uses", Lean.toJson uses)]
 
-end CedarPooSpec.Production.CurrentUse
+end VerticalPooSpec.Production.CurrentUse

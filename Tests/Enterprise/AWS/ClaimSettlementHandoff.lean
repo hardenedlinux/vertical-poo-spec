@@ -1,9 +1,9 @@
 import Examples.Enterprise.AWS.FinancialServices.ClaimSettlementHandoff
 
-namespace CedarPooSpec.AWS.ClaimSettlementHandoffTest
+namespace VerticalPooSpec.AWS.ClaimSettlementHandoffTest
 
-open CedarPooSpec.Admission
-open CedarPooSpec.AWS.ClaimSettlementHandoff
+open VerticalPooSpec.Admission
+open VerticalPooSpec.AWS.ClaimSettlementHandoff
 
 def otherSelection : Selection :=
   { selected with caseId := "claim-002", claimDigest := "sha256:claim-002" }
@@ -13,7 +13,7 @@ def otherGrant : Handoff.Grant :=
 
 def wrongActorSelection : Selection :=
   let actors := { selected.actors with
-    bankOperator := CedarPooSpec.MultiAccountBankingExample.colleague }
+    bankOperator := VerticalPooSpec.MultiAccountBankingExample.colleague }
   { selected with actors }
 
 theorem scopeIsInheritedButCaseDataMustMatch :
@@ -39,4 +39,4 @@ theorem scopeIsInheritedButCaseDataMustMatch :
       { selected with geography := some "EU" } = false := by
   native_decide
 
-end CedarPooSpec.AWS.ClaimSettlementHandoffTest
+end VerticalPooSpec.AWS.ClaimSettlementHandoffTest

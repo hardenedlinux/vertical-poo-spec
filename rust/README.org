@@ -11,19 +11,19 @@ import Case crates or synthetic scenario inputs.
 
 | Package | Responsibility | Local features |
 |---------+----------------+----------------|
-| =cedar-poo-core= | Policy JSON artifacts, authority/operation ledgers and typed handoff scopes | None |
-| =cedar-poo-runtime= | Official Cedar validation, schema checks and replay | =gateway= adds the shared evidence/effect simulator |
-| =cedar-poo-agentic= | Common tool-action, selection and sink boundary | None |
-| =cedar-poo-commerce= | Storage-independent signatures, claims and admission | =projection=, =admission= |
-| =cedar-poo-commerce-mandate= | Bounded pinned Checkout signature/disclosure/context binding | =ap2-checkout= (selected merchant/item constraints) |
-| =cedar-poo-pseudonymization= | Common token modes and lineage | =google-sdp= adds provider wire contracts |
-| =cedar-poo-google-sdp-host= | In-memory Cedar and Google admission reference | None |
-| =cedar-poo-disclosure-host= | In-memory language-model disclosure reference | None |
-| =cedar-poo-bridge= | JSON conformance CLI and export benchmark | =gateway=, =allocation-observation= |
-| =cedar-poo-python= | PyO3 native consumer of shared runtime; maturin builds the Python wheel | CPython stable ABI, minimum 3.11 |
-| =cedar-poo-commerce-case= | Independent Lean commerce fixture consumers | =projection=, =admission= |
-| =cedar-poo-pseudonymization-case= | Local crypto and Google examples | =local=, =google-contract=, =google-admission= |
-| =cedar-poo-disclosure-case= | Language-model disclosure scenario | None |
+| =vertical-poo-core= | Policy JSON artifacts, authority/operation ledgers and typed handoff scopes | None |
+| =vertical-poo-runtime= | Official Cedar validation, schema checks and replay | =gateway= adds the shared evidence/effect simulator |
+| =vertical-poo-agentic= | Common tool-action, selection and sink boundary | None |
+| =vertical-poo-commerce= | Storage-independent signatures, claims and admission | =projection=, =admission= |
+| =vertical-poo-commerce-mandate= | Bounded pinned Checkout signature/disclosure/context binding | =ap2-checkout= (selected merchant/item constraints) |
+| =vertical-poo-pseudonymization= | Common token modes and lineage | =google-sdp= adds provider wire contracts |
+| =vertical-poo-google-sdp-host= | In-memory Cedar and Google admission reference | None |
+| =vertical-poo-disclosure-host= | In-memory language-model disclosure reference | None |
+| =vertical-poo-bridge= | JSON conformance CLI and export benchmark | =gateway=, =allocation-observation= |
+| =vertical-poo-python= | PyO3 native consumer of shared runtime; maturin builds the Python wheel | CPython stable ABI, minimum 3.11 |
+| =vertical-poo-commerce-case= | Independent Lean commerce fixture consumers | =projection=, =admission= |
+| =vertical-poo-pseudonymization-case= | Local crypto and Google examples | =local=, =google-contract=, =google-admission= |
+| =vertical-poo-disclosure-case= | Language-model disclosure scenario | None |
 
 The [[file:commerce-mandate/README.org][mandate binding verifier]] and its independent Case feature
 =ap2-checkout= consume the frozen SDK seed corpus. Verification supplies no
@@ -40,9 +40,9 @@ Hosts explicitly compose runtime and domain libraries.
 ** Repository dependency direction
 
 #+begin_example
-mrr-data-commerce -> cedar-poo-commerce (admission)
+mrr-data-commerce -> vertical-poo-commerce (admission)
                   -> mrr-data-content -> mrr-data-core
-mrr-data-pseudonymization -> cedar-poo-pseudonymization (selected features)
+mrr-data-pseudonymization -> vertical-poo-pseudonymization (selected features)
 #+end_example
 
 MRR Data owns integration with its physical content protocol. Cedar provides
@@ -86,11 +86,11 @@ The gate discovers workspace members through Cargo metadata and rejects librarie
 that import Case or CLI packages.
 
 #+begin_src sh
-cargo check --locked -p cedar-poo-commerce --no-default-features --features admission
+cargo check --locked -p vertical-poo-commerce --no-default-features --features admission
 just check-agentic-ai-commerce-admission
-LEAN_PROJECTION_FIXTURE="$PWD/.lake/build/agentic-ai-commerce-projection.json" cargo test --locked -p cedar-poo-commerce-case --features consumption
+LEAN_PROJECTION_FIXTURE="$PWD/.lake/build/agentic-ai-commerce-projection.json" cargo test --locked -p vertical-poo-commerce-case --features consumption
 just example health pseudonymization-google-contract
-cargo run --locked -p cedar-poo-bridge -- replay-validated-receipts < manifest.json
+cargo run --locked -p vertical-poo-bridge -- replay-validated-receipts < manifest.json
 #+end_src
 
 The stable Just/Python entrypoints choose packages explicitly. =just check-rust=
@@ -109,7 +109,7 @@ Sensitive Data Protection =projects.locations.content.deidentify= and
 =reidentify= REST body shapes. It selects one entire table column through
 =RecordTransformations.FieldTransformation=, takes the context from a second
 column, and uses a Host-resolved KMS-wrapped data key. The same transformation
-configuration is used in the reverse request. The [[file:../CedarPooSpec/Pseudonymization/README.org][public Lean capability]]
+configuration is used in the reverse request. The [[file:../VerticalPooSpec/Pseudonymization/README.org][public Lean capability]]
 owns the generic recipe; the [[file:../Examples/Health/Pseudonymization/README.org][hospital example]] supplies a synthetic selected row.
 
 The =SelectedTabularInput= and =WrappedKeyBinding= must agree on key domain,
@@ -148,7 +148,7 @@ execution.
 * Approval-instance consumption
 
 [[file:core/src/authority_consumption.rs][AuthorityLedger]] is a small Rust counterpart of the public
-[[file:../CedarPooSpec/Admission/AuthorityConsumption.lean][Lean admission model]]. It matches one stable ID to one exact effect and
+[[file:../VerticalPooSpec/Admission/AuthorityConsumption.lean][Lean admission model]]. It matches one stable ID to one exact effect and
 rejects missing, duplicate, mismatched, and exhausted grants. The
 [[file:disclosure-host/src/host.rs][in-memory disclosure Host]] rechecks Cedar and consumes an approval
 under the same lock as its budget, cohort, and audit update. The
@@ -273,7 +273,7 @@ current effects never reuse the predecessor's Allow decision. Witness precommits
 bind the complete signed publication prefix. Public audit and authority-bound recovery
 retain both that prefix and the original consumption/unknown-exposure state.
 
-=cedar-poo-bridge gateway-reviewed-stdio BUNDLE GROUP_INDEX --enforce|--shadow=
+=vertical-poo-bridge gateway-reviewed-stdio BUNDLE GROUP_INDEX --enforce|--shadow=
 uses trusted startup analyzer output with the existing MCP owner. The
 [[file:../docs/protocol/gateway-effect.org][protocol guide]] documents trust assumptions, refusal coverage and simulation
 limits. No incoming MCP argument can certify a review or approve expansion.

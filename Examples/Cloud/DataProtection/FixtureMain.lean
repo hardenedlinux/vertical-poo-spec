@@ -1,4 +1,4 @@
 import Examples.Cloud.DataProtection.GoogleSdpRelease
 
 def main : IO Unit :=
-  IO.println CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.selectedFixture.compress
+  IO.println VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.selectedFixture.compress

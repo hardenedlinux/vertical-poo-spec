@@ -1,8 +1,8 @@
 import Examples.Governance.TicketSharing
 
-namespace CedarPooSpec.AuthorizationDeltaReasonModels
+namespace VerticalPooSpec.AuthorizationDeltaReasonModels
 
-open Cedar.Spec CedarPooSpec.PolicyModules CedarPooSpec.TicketSharingExample
+open Cedar.Spec VerticalPooSpec.PolicyModules VerticalPooSpec.TicketSharingExample
 
 def primary : Policy :=
   (publishedPolicies.find? (·.id == "alice-ticket-a")).get (by native_decide)
@@ -32,4 +32,4 @@ def ownerModel : Model :=
   (sharedModel.extend "OwnershipShift" "Shared" [.overlay primary]).toOption.get
     (by native_decide)
 
-end CedarPooSpec.AuthorizationDeltaReasonModels
+end VerticalPooSpec.AuthorizationDeltaReasonModels

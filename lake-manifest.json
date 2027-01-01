@@ -5,7 +5,7 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "f658ac741166fcb54be7828c0f6c5fa26400b923",
+   "rev": "f121cf0c141eb50510d477cfb0b5cbd7ffe31cca",
    "name": "LeanPoo",
    "manifestFile": "lake-manifest.json",
    "inputRev": "feat/protocol-refinement-and-dsl",
@@ -31,6 +31,6 @@
    "inputRev": "v4.35.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "CedarPooSpec",
+ "name": "VerticalPooSpec",
  "lakeDir": ".lake",
  "fixedToolchain": false}

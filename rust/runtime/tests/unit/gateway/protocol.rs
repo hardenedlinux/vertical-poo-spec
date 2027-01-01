@@ -446,8 +446,8 @@ fn gateway_operation_identity_encodes_typed_fields_without_delimiter_aliasing() 
     // Current revision validation already excludes this slash ambiguity.
     assert!(Simulator::new(&left, Some(&schema)).is_err());
     assert_ne!(
-        crate::json_sha256(&("cedar-poo-operation-v1", &left.revision, &left.name)).unwrap(),
-        crate::json_sha256(&("cedar-poo-operation-v1", &right.revision, &right.name)).unwrap()
+        crate::json_sha256(&("vertical-poo-operation-v1", &left.revision, &left.name)).unwrap(),
+        crate::json_sha256(&("vertical-poo-operation-v1", &right.revision, &right.name)).unwrap()
     );
     left.revision = "a-b".into();
     left.name = "c".into();
@@ -457,7 +457,7 @@ fn gateway_operation_identity_encodes_typed_fields_without_delimiter_aliasing() 
     let second = Simulator::new(&right, Some(&schema)).unwrap();
     assert_eq!(
         first.envelope().effect.operation,
-        crate::json_sha256(&("cedar-poo-operation-v1", &left.revision, &left.name)).unwrap()
+        crate::json_sha256(&("vertical-poo-operation-v1", &left.revision, &left.name)).unwrap()
     );
     assert_ne!(
         first.envelope().effect.operation,

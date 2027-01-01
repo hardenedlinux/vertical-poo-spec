@@ -2,15 +2,15 @@
 
 `python/` is a uv workspace with two installable packages:
 
-- `cedar-poo-bridge` wraps the current Rust bridge CLI as a byte-preserving process client. It accepts a repository path and permits a different executable in tests or future integrations. A native Python bridge can add an implementation behind this boundary without changing conformance recipe names.
-- `cedar-poo-py-test` owns conformance plans, artifact generation and checks, schema-bound receipt checks, the pinned AP2 wire/constraint corpus checks, and the optional pinned CPC research check. Its `cedar-poo-py-test` CLI is called by imported Justfiles; the Justfiles remain the stable public task interface.
-- Named `cedar-poo-py-test check <recipe>` plans run Lean conformance fixtures, jq assertions, and Cedar Rust consumers behind the corresponding `just check-*` entrypoints.
+- `vertical-poo-bridge` wraps the current Rust bridge CLI as a byte-preserving process client. It accepts a repository path and permits a different executable in tests or future integrations. A native Python bridge can add an implementation behind this boundary without changing conformance recipe names.
+- `vertical-poo-py-test` owns conformance plans, artifact generation and checks, schema-bound receipt checks, the pinned AP2 wire/constraint corpus checks, and the optional pinned CPC research check. Its `vertical-poo-py-test` CLI is called by imported Justfiles; the Justfiles remain the stable public task interface.
+- Named `vertical-poo-py-test check <recipe>` plans run Lean conformance fixtures, jq assertions, and Cedar Rust consumers behind the corresponding `just check-*` entrypoints.
 
 From the repository root:
 
 ```sh
-uv run --project python --package cedar-poo-py-test --locked cedar-poo-py-test --help
-uv run --project python --package cedar-poo-py-test --locked python -m unittest discover -s python/tests
+uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test --help
+uv run --project python --package vertical-poo-py-test --locked python -m unittest discover -s python/tests
 just check-schema-bound-scenarios
 ```
 
@@ -24,9 +24,9 @@ installation; actual SDK replay selects the `ap2-sdk` extra. Core and transitive
 SDK dependencies are pinned in the shared `python/uv.lock`.
 
 ```sh
-uv run --project python --package cedar-poo-py-test --locked cedar-poo-py-test ap2-wire --check-frozen
-uv run --project python --package cedar-poo-py-test --extra ap2-sdk --locked cedar-poo-py-test ap2-wire --sdk-root /absolute/path/to/pinned/AP2
-uv run --project python --package cedar-poo-py-test --extra ap2-sdk --locked cedar-poo-py-test ap2-constraints --sdk-root /absolute/path/to/pinned/AP2
+uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test ap2-wire --check-frozen
+uv run --project python --package vertical-poo-py-test --extra ap2-sdk --locked vertical-poo-py-test ap2-wire --sdk-root /absolute/path/to/pinned/AP2
+uv run --project python --package vertical-poo-py-test --extra ap2-sdk --locked vertical-poo-py-test ap2-constraints --sdk-root /absolute/path/to/pinned/AP2
 ```
 
 The corresponding public Justfile tasks are
@@ -37,8 +37,8 @@ Rust verifier results remain separate evidence.
 
 ## Lean layer boundaries
 
-`cedar-poo-py-test check-lean-layers` follows local import closures. Production
+`vertical-poo-py-test check-lean-layers` follows local import closures. Production
 modules cannot depend on Examples or Tests, including through intermediate
-modules; reusable CedarPooSpec modules also cannot import Productions.
+modules; reusable VerticalPooSpec modules also cannot import Productions.
 `just build-productions` runs the guard and builds without an Examples prerequisite.
 Scenario export dispatch lives in `Examples/Manifests.lean`. CI runs the same guard.

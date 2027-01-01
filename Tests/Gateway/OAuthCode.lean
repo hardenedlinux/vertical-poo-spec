@@ -1,8 +1,8 @@
-import CedarPooSpec.Gateway.OAuthCode
+import VerticalPooSpec.Gateway.OAuthCode
 
 namespace Tests.Gateway.OAuthCode
-open CedarPooSpec.Gateway.OAuth
-open CedarPooSpec.Gateway.OAuth.Code
+open VerticalPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth.Code
 
 private def identity : Identity := ⟨"issuer", "subject", "client"⟩
 private def grant : Grant := ⟨identity, ["fhir"], ["patient.read"], "token-hash", 10, 20, .mtls "cert"⟩
@@ -36,8 +36,8 @@ theorem redeemed_code_and_current_resource_checks :
 
 end Tests.Gateway.OAuthCode
 
-#print axioms CedarPooSpec.Gateway.OAuth.Code.redemption_retains_binding
-#print axioms CedarPooSpec.Gateway.OAuth.Code.redeemed_code_cannot_be_reused
-#print axioms CedarPooSpec.Gateway.OAuth.Code.redeemed_grant_still_obeys_revocation
-#print axioms CedarPooSpec.Gateway.OAuth.Code.redeemed_resource_preserves_gateway
-#print axioms CedarPooSpec.Gateway.OAuth.Code.redeemed_resource_rejects_revoked_use
+#print axioms VerticalPooSpec.Gateway.OAuth.Code.redemption_retains_binding
+#print axioms VerticalPooSpec.Gateway.OAuth.Code.redeemed_code_cannot_be_reused
+#print axioms VerticalPooSpec.Gateway.OAuth.Code.redeemed_grant_still_obeys_revocation
+#print axioms VerticalPooSpec.Gateway.OAuth.Code.redeemed_resource_preserves_gateway
+#print axioms VerticalPooSpec.Gateway.OAuth.Code.redeemed_resource_rejects_revoked_use

@@ -8,10 +8,10 @@ import Examples.Enterprise.Agent.DataFlow.ValidatedExport
 
 /-! Export attested-data POO revisions and Lean-computed authorization receipts. -/
 
-namespace CedarPooSpec.RootFamiliesTest.Reference.Attested
+namespace VerticalPooSpec.RootFamiliesTest.Reference.Attested
 
-open CedarPooSpec.AttestedDataAccessExample
-open CedarPooSpec.AttestedManifest
+open VerticalPooSpec.AttestedDataAccessExample
+open VerticalPooSpec.AttestedManifest
 
 private def case (name : String) (root : Root) (req : Cedar.Spec.Request) :
     Except String Lean.Json :=
@@ -33,32 +33,32 @@ def rows : Except String (List Lean.Json) := do
 def manifest : Except String Lean.Json := do
   return Lean.Json.mkObj [("cases", Lean.toJson (← rows))]
 
-end CedarPooSpec.RootFamiliesTest.Reference.Attested
+end VerticalPooSpec.RootFamiliesTest.Reference.Attested
 
 /-! Export the same stage decisions checked in Lean for Cedar Rust replay. -/
 
-namespace CedarPooSpec.RootFamiliesTest.Reference.Threat
+namespace VerticalPooSpec.RootFamiliesTest.Reference.Threat
 
-open CedarPooSpec.Cloud.Pipeline.GoogleThreatCase
+open VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase
 
 def manifest : Except String Lean.Json := do
   let rows ← cases.mapM fun (name, root, resource, facts, _) =>
-    CedarPooSpec.PolicyJson.authorizationCase name root model root
+    VerticalPooSpec.PolicyJson.authorizationCase name root model root
       (request resource facts) entities
   return Lean.Json.mkObj [("cases", Lean.toJson rows)]
 
-end CedarPooSpec.RootFamiliesTest.Reference.Threat
+end VerticalPooSpec.RootFamiliesTest.Reference.Threat
 
-namespace CedarPooSpec.RootFamiliesTest.Reference.Flow
+namespace VerticalPooSpec.RootFamiliesTest.Reference.Flow
 
-open CedarPooSpec.AgentDataFlowExample
+open VerticalPooSpec.AgentDataFlowExample
 
 def wellFormedRows : Except String (List Lean.Json) := do
   let mut rows : List Lean.Json := []
   for (name, readRoot, publishRoot, source, repo, origin, approver, approved, _) in cases do
     for ((root, req), index) in
         (checks readRoot publishRoot source repo origin approver approved).zipIdx do
-      let receipt ← CedarPooSpec.PolicyJson.authorizationCase
+      let receipt ← VerticalPooSpec.PolicyJson.authorizationCase
         s!"{name}-layer-{index}" root.toLower dataModel root req dataEntities
       rows := rows ++ [receipt]
   return rows
@@ -66,17 +66,17 @@ def wellFormedRows : Except String (List Lean.Json) := do
 def manifest : Except String Lean.Json := do
   let mut rows ← wellFormedRows
   for ((root, req), index) in malformedChecks.zipIdx do
-    let receipt ← CedarPooSpec.PolicyJson.authorizationCase
+    let receipt ← VerticalPooSpec.PolicyJson.authorizationCase
       s!"malformed-review-layer-{index}" root.toLower dataModel root req dataEntities
     rows := rows ++ [receipt]
   return Lean.Json.mkObj [("cases", Lean.toJson rows)]
 
-end CedarPooSpec.RootFamiliesTest.Reference.Flow
+end VerticalPooSpec.RootFamiliesTest.Reference.Flow
 
-namespace CedarPooSpec.RootFamiliesTest.Reference.ValidatedFlow
+namespace VerticalPooSpec.RootFamiliesTest.Reference.ValidatedFlow
 
-open CedarPooSpec.AgentDataFlowExample
-open CedarPooSpec.AgentDelegationExample
+open VerticalPooSpec.AgentDataFlowExample
+open VerticalPooSpec.AgentDelegationExample
 
 /-- Replay identical allow and deny requests through both construction roots. -/
 def dispatchComparisonRows : Except String (List Lean.Json) := do
@@ -86,21 +86,21 @@ def dispatchComparisonRows : Except String (List Lean.Json) := do
   let mut rows : List Lean.Json := []
   for (label, req) in requests do
     for root in ["PublishGoverned", "PublishDispatched"] do
-      let receipt ← CedarPooSpec.PolicyJson.authorizationCase
+      let receipt ← VerticalPooSpec.PolicyJson.authorizationCase
         s!"dispatch-{label}-{root.toLower}" root.toLower dataModel root req dataEntities
       rows := rows ++ [receipt]
   return rows
 
 def manifest : Except String Lean.Json := do
-  let rows ← CedarPooSpec.RootFamiliesTest.Reference.Flow.wellFormedRows
+  let rows ← VerticalPooSpec.RootFamiliesTest.Reference.Flow.wellFormedRows
   let comparisons ← dispatchComparisonRows
-  CedarPooSpec.SchemaJson.validatedManifest
+  VerticalPooSpec.SchemaJson.validatedManifest
     dataSchema (rows ++ comparisons)
 
-end CedarPooSpec.RootFamiliesTest.Reference.ValidatedFlow
-namespace CedarPooSpec.RootFamiliesTest
+end VerticalPooSpec.RootFamiliesTest.Reference.ValidatedFlow
+namespace VerticalPooSpec.RootFamiliesTest
 
-open Cedar.Spec Cedar.Validation CedarPooSpec.Functional
+open Cedar.Spec Cedar.Validation VerticalPooSpec.Functional
 
 private def wire (result : Except String Lean.Json) : Except String String :=
   result.map Lean.Json.compress
@@ -216,12 +216,12 @@ end Attested
 open Lean in
 run_cmd do
   let allowed := ["propext", "Classical.choice", "Quot.sound"]
-  for declaration in [``CedarPooSpec.Functional.Ready.authorizeLayer_response,
-      ``CedarPooSpec.Functional.Program.authorizeLayers_append] do
+  for declaration in [``VerticalPooSpec.Functional.Ready.authorizeLayer_response,
+      ``VerticalPooSpec.Functional.Program.authorizeLayers_append] do
     let dependencies ← collectAxioms declaration
     for dependency in dependencies do
       unless allowed.contains dependency.toString do
         throwError "Functional multi-root axiom boundary changed: {declaration}: {dependency}"
   logInfo "FUNCTIONAL-CEDAR-ROOTS-AXIOMS-OK two universal layer proofs"
 
-end CedarPooSpec.RootFamiliesTest
+end VerticalPooSpec.RootFamiliesTest

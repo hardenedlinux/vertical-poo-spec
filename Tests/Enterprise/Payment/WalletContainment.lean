@@ -1,9 +1,9 @@
 import Examples.Scenarios.FinancialServices.Wallet.Binance2026
 
-namespace CedarPooSpec.WalletContainmentTest
-open CedarPooSpec.Vertical.FinancialServices
-open CedarPooSpec.WalletSigningExample
-open CedarPooSpec.Binance2026Scenario
+namespace VerticalPooSpec.WalletContainmentTest
+open VerticalPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.WalletSigningExample
+open VerticalPooSpec.Binance2026Scenario
 
 -- Retain the old composition gap as negative evidence: updating an isolated
 -- exposure object does not revoke an unrelated current-use signing snapshot.
@@ -17,7 +17,7 @@ example : (PaymentContainment.pause Containment.clean).current.gateway.revoked =
 example : PaymentContainment.release Containment.clean deploymentRequest = none := by native_decide
 example : PaymentContainment.release { Containment.clean with current := frozen } request = none := by native_decide
 example : PaymentContainment.release { Containment.clean with exposure :=
-    { Containment.clean.exposure with wallet := CedarPooSpec.AgentPaymentExample.reserveAccount } }
+    { Containment.clean.exposure with wallet := VerticalPooSpec.AgentPaymentExample.reserveAccount } }
     request = none := by native_decide
 example : PaymentContainment.release { Containment.clean with exposure :=
     { Containment.clean.exposure with network := "ethereum:10" } } request = none := by native_decide
@@ -36,7 +36,7 @@ example : (PaymentContainment.recover consumed current).current.ledger.state.use
 example : ([{ clearObservation with finalized := false },
     { clearObservation with verified := false }, { clearObservation with nonce := 42 },
     { clearObservation with nonce := 44 }, { clearObservation with network := "ethereum:10" },
-    { clearObservation with wallet := CedarPooSpec.AgentPaymentExample.reserveAccount },
+    { clearObservation with wallet := VerticalPooSpec.AgentPaymentExample.reserveAccount },
     { clearObservation with code := some "replacement-delegate" }].all fun observation =>
       (PaymentContainment.observeClear Containment.submitted observation).isNone) = true := by native_decide
 example : Containment.cleared.exposure.code = none := by native_decide
@@ -55,14 +55,14 @@ example : (replayStages.map (·.signatures)) = [0, 0, 0, 0] := by native_decide
 example : (replayStages.map (·.refused)) = [0, 0, 0, 1] := by native_decide
 example : (replayStages.map (·.signerReachable)) = [false, false, false, true] := by native_decide
 
-def admittedSigner : CedarPooSpec.Attackers.State Capability PaymentContainment.Snapshot SigningEvent :=
+def admittedSigner : VerticalPooSpec.Attackers.State Capability PaymentContainment.Snapshot SigningEvent :=
   { known := [.signerNetwork, .signerCredential], world := Containment.clean }
-example : (CedarPooSpec.Attackers.run Containment.surface admittedSigner
+example : (VerticalPooSpec.Attackers.run Containment.surface admittedSigner
     [.call request, .call request]).outputs.length = 1 := by native_decide
-example : (CedarPooSpec.Attackers.run Containment.surface
+example : (VerticalPooSpec.Attackers.run Containment.surface
     { admittedSigner with world := PaymentContainment.pause Containment.clean }
     [.call request]).outputs.length = 0 := by native_decide
-example : (CedarPooSpec.Attackers.run Containment.surface Containment.foothold campaign).outputs.length = 0 := by native_decide
+example : (VerticalPooSpec.Attackers.run Containment.surface Containment.foothold campaign).outputs.length = 0 := by native_decide
 
 #print axioms PaymentContainment.release_retains_signing
 #print axioms PaymentContainment.release_binds_wallet
@@ -70,4 +70,4 @@ example : (CedarPooSpec.Attackers.run Containment.surface Containment.foothold c
 #print axioms PaymentContainment.no_signing_after_pause
 #print axioms PaymentContainment.observation_cannot_resume
 #print axioms PaymentContainment.invocation_retains_checks
-end CedarPooSpec.WalletContainmentTest
+end VerticalPooSpec.WalletContainmentTest

@@ -25,7 +25,7 @@ fn reviewed_stdio_process_executes_the_published_revision_and_shadow_stays_read_
         })
         .unwrap();
     for mode in ["--enforce", "--shadow"] {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cedar-poo-bridge"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_vertical-poo-bridge"))
             .args([
                 "gateway-reviewed-stdio",
                 path.to_str().unwrap(),
@@ -60,11 +60,11 @@ fn reviewed_stdio_process_executes_the_published_revision_and_shadow_stays_read_
         if mode == "--enforce" {
             assert_eq!(content["outcome"]["receipted"], true);
             assert_eq!(responses[1]["result"]["isError"], true);
-            let receipt: cedar_poo_runtime::gateway::Signed =
+            let receipt: vertical_poo_runtime::gateway::Signed =
                 serde_json::from_value(content["receipt"].clone()).unwrap();
             let record: Value = serde_json::from_slice(&receipt.payload).unwrap();
             assert_eq!(record["publications"].as_array().unwrap().len(), 2);
-            let commit: cedar_poo_runtime::gateway::Signed =
+            let commit: vertical_poo_runtime::gateway::Signed =
                 serde_json::from_value(record["commit"].clone()).unwrap();
             let precommit: Value = serde_json::from_slice(&commit.payload).unwrap();
             assert_eq!(precommit["review"]["epoch"], 9);

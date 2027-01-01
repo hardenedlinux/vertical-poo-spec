@@ -1,5 +1,5 @@
 [package]
-name = "cedar-poo-python"
+name = "vertical-poo-python"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,7 +11,7 @@ name = "_native"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-cedar-poo-runtime.workspace = true
+vertical-poo-runtime.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 pyo3 = { version = "=0.30.1", features = ["abi3-py311"] }

@@ -33,7 +33,7 @@ impl Default for ProviderJournal {
     }
 }
 
-pub(super) const PROVIDER_OUTCOME_DOMAIN: &str = "cedar-poo/provider-outcome";
+pub(super) const PROVIDER_OUTCOME_DOMAIN: &str = "vertical-poo/provider-outcome";
 
 /// A provider signature has a distinct domain and independently pinned key.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -18,9 +18,9 @@ are synthetic. The fixture is a wire-shape example, not a provider receipt.
 
 The [[file:GoogleSdpRelease.lean][Lean example]] imports the existing
 [[file:../Pipeline/GoogleThreatCase.lean][pipeline owners]] and the public
-[[file:../../../CedarPooSpec/Cloud/DataProtection/PseudonymizationGate.lean][data protection gate]].
+[[file:../../../VerticalPooSpec/Cloud/DataProtection/PseudonymizationGate.lean][data protection gate]].
 It selects a named =customer_id= and =campaign= column through the public
-[[file:../../../CedarPooSpec/Pseudonymization/Tabular.lean][AesSivTableRecipe]].
+[[file:../../../VerticalPooSpec/Pseudonymization/Tabular.lean][AesSivTableRecipe]].
 
 #+begin_src mermaid
 stateDiagram-v2
@@ -57,7 +57,7 @@ root before the sample effect may proceed.
 * Provider boundary
 
 The Lean-selected row passes through the shared
-[[file:../../../CedarPooSpec/Platform/Google/SensitiveDataProtection.lean][Google provider projection]] into [[file:Fixtures/selected-table.json][the checked fixture]]. The focused recipe
+[[file:../../../VerticalPooSpec/Platform/Google/SensitiveDataProtection.lean][Google provider projection]] into [[file:Fixtures/selected-table.json][the checked fixture]]. The focused recipe
 also runs the existing
 [[file:../../../rust/pseudonymization-case/examples/pseudonymization_google_contract.rs][Google SDP REST adapter example]] against synthetic
 [[file:Fixtures/google-deidentify-response.json][de-identification]] and

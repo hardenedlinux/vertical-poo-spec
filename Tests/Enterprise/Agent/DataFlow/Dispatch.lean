@@ -3,10 +3,10 @@ import Examples.Enterprise.Agent.DataFlow.AgentDataFlow
 /-! The Data Flow scenario constructs policy modules by dispatching on two
 independent C4 profiles. Cedar remains the request-time authorizer. -/
 
-namespace CedarPooSpec.AgentDataFlowDispatchTest
+namespace VerticalPooSpec.AgentDataFlowDispatchTest
 
-open CedarPooSpec.AgentDataFlowExample
-open CedarPooSpec.PolicyModules
+open VerticalPooSpec.AgentDataFlowExample
+open VerticalPooSpec.PolicyModules
 
 def classifiedBranchExact : Bool :=
   match controlEdits "Internal" "Destination" with
@@ -71,4 +71,4 @@ theorem dispatchedDecisionsExact : sameDecisions = true := by native_decide
 theorem dispatchedRootValidated : allRootsValidated = true :=
   allRootsValidatedFully
 
-end CedarPooSpec.AgentDataFlowDispatchTest
+end VerticalPooSpec.AgentDataFlowDispatchTest

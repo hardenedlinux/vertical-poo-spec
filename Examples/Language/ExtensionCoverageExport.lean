@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Language.ExtensionCoverage
 
-namespace CedarPooSpec.ExtensionCoverageExport
+namespace VerticalPooSpec.ExtensionCoverageExport
 
-open CedarPooSpec.ExtensionCoverageExample
+open VerticalPooSpec.ExtensionCoverageExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Compilation CedarPooSpec.ExtensionCoverageExample.model :=
-      CedarPooSpec.ExtensionCoverageExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Compilation VerticalPooSpec.ExtensionCoverageExample.model :=
+      VerticalPooSpec.ExtensionCoverageExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let exported ← cases.mapM fun (name, root, req, _) =>
     owner.case name root.toLower root req entities
   return { cases := exported }
 
-end CedarPooSpec.ExtensionCoverageExport
+end VerticalPooSpec.ExtensionCoverageExport

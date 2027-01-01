@@ -1,10 +1,10 @@
-import CedarPooSpec.PolicyModules
+import VerticalPooSpec.PolicyModules
 
 /-! Independent controls for retained source identity, C4 plans and Cedar edits.
 The workflows follow LeanPoo's ObjectDefinition and LiveRevision examples. -/
-namespace CedarPooSpec.LeanPooAlignmentTest
+namespace VerticalPooSpec.LeanPooAlignmentTest
 
-open Cedar.Spec CedarPooSpec.PolicyModules
+open Cedar.Spec VerticalPooSpec.PolicyModules
 
 def permit : Policy := { Policy.allowAll with id := "owned" }
 def forbid : Policy := { permit with effect := .forbid }
@@ -64,4 +64,4 @@ def missingPolicyRefused : Bool :=
 
 example : missingPolicyRefused = true := by native_decide
 
-end CedarPooSpec.LeanPooAlignmentTest
+end VerticalPooSpec.LeanPooAlignmentTest

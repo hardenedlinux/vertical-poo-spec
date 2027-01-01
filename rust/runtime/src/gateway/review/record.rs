@@ -1,6 +1,6 @@
 //! Signed Delta review and publication boundary records.
 use crate::gateway::{Signed, Version};
-use cedar_poo_core::CompiledPolicyJson;
+use vertical_poo_core::CompiledPolicyJson;
 use serde::{Deserialize, Serialize};
 
 /// Classification emitted by the existing four-root Lean analyzer.

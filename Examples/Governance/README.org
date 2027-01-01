@@ -292,7 +292,7 @@ outside =10.0.0.0/8=. =EnclaveNetwork= overlays that single veto with
 inherited. =onlyNetworkBodyChanged= checks the one-body revision;
 =NetworkBoundary= is the scenario topology behind both revisions: each
 value owns a module name, parent, and a public
-[[file:../../CedarPooSpec/Admission/SourceNetwork.lean][Admission.SourceNetwork]] control with its CIDR and introduce/revise
+[[file:../../VerticalPooSpec/Admission/SourceNetwork.lean][Admission.SourceNetwork]] control with its CIDR and introduce/revise
 operation. A
 =foldlM= stages those objects through =Model.extend=, and
 =boundaryObjectProvenance= checks that the surviving policy originated in
@@ -345,7 +345,7 @@ timesheet example.
 =ApprovalObject= in [[file:CountryApproval.lean][CountryApproval.lean]] binds a
 jurisdiction's approver role, role ancestry, timesheet group, group ancestry,
 and policy ID in one value. Its methods derive both Cedar entities and a
-public [[file:../../CedarPooSpec/Governance/MemberGrant.lean][Governance.MemberGrant]]. The grant owns the Cedar permit and its Lean-POO
+public [[file:../../VerticalPooSpec/Governance/MemberGrant.lean][Governance.MemberGrant]]. The grant owns the Cedar permit and its Lean-POO
 edit slot. =Base= appends the France and Germany objects;
 =Expansion= appends UK and Japan without another handwritten role/group/policy
 triple. =Sensitive= is an independent classification owner. =Integrated=

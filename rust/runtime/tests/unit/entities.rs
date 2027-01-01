@@ -7,9 +7,9 @@ fn exact_snapshot_changes_and_failed_parse_do_not_poison_a_later_hit() {
     let changed =
         json!([{"uid":{"type":"User","id":"alice"},"attrs":{"enabled":false},"parents":[]}]);
     let invalid = json!({"not":"an entity array"});
-    let first: cedar_poo_core::EntitySourceJson = serde_json::from_value(first).unwrap();
-    let changed: cedar_poo_core::EntitySourceJson = serde_json::from_value(changed).unwrap();
-    let invalid: cedar_poo_core::EntitySourceJson = serde_json::from_value(invalid).unwrap();
+    let first: vertical_poo_core::EntitySourceJson = serde_json::from_value(first).unwrap();
+    let changed: vertical_poo_core::EntitySourceJson = serde_json::from_value(changed).unwrap();
+    let invalid: vertical_poo_core::EntitySourceJson = serde_json::from_value(invalid).unwrap();
     let mut slot = EntitySlot::new(None);
     let mut stats = ReplayMetrics::default();
     let initial = slot

@@ -1,7 +1,7 @@
-import CedarPooSpec.Gateway.ZeroTrust
+import VerticalPooSpec.Gateway.ZeroTrust
 import Tests.Gateway.Fixture
 
-namespace CedarPooSpec.Gateway.ZeroTrustTest
+namespace VerticalPooSpec.Gateway.ZeroTrustTest
 open GatewayTest
 
 -- Complete Host view has a floor coordinate beyond the public Context. Keeping
@@ -196,4 +196,4 @@ theorem changed_active_root_has_no_current_admission :
 #print axioms ZeroTrust.continuing_current_admission_preserves_delta
 #print axioms denied_current_world_has_no_assessment
 
-end CedarPooSpec.Gateway.ZeroTrustTest
+end VerticalPooSpec.Gateway.ZeroTrustTest

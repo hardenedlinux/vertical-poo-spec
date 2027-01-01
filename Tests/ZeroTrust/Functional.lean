@@ -1,8 +1,8 @@
-import CedarPooSpec.ZeroTrust
+import VerticalPooSpec.ZeroTrust
 
 /-! Generic artifact access fixture: no Gateway, Cedar request or operation
 ledger types. These predicates model a trusted adapter, not deployed facts. -/
-namespace CedarPooSpec.ZeroTrustTest
+namespace VerticalPooSpec.ZeroTrustTest
 open ZeroTrust
 
 structure View where
@@ -111,10 +111,10 @@ theorem authority_rollback_revives_cut_counterexample :
 #print axioms Observation.retired_cut_refuses_after_run
 #print axioms monotone_recovery_keeps_old_cut_retired
 #print axioms authority_rollback_revives_cut_counterexample
-end CedarPooSpec.ZeroTrustTest
+end VerticalPooSpec.ZeroTrustTest
 
 
-namespace CedarPooSpec.ZeroTrust.TransitionSafetyTest
+namespace VerticalPooSpec.ZeroTrust.TransitionSafetyTest
 
 inductive State where
   | ready | armed | violated
@@ -224,4 +224,4 @@ theorem unchecked_maintenance_can_break_safety :
 #print axioms all_guarded_runs_safe
 #print axioms unchecked_maintenance_can_break_safety
 
-end CedarPooSpec.ZeroTrust.TransitionSafetyTest
+end VerticalPooSpec.ZeroTrust.TransitionSafetyTest

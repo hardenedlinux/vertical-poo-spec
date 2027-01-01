@@ -201,7 +201,7 @@ this view neither replaces them nor modifies their resource limits.
 | =../.cache/render/dev/d2/*.html= | Browser verification intermediate; ignored by Git |
 | =../.cache/render/**/*.json= | Disposable input/output and SDK acceptance receipts; ignored by Git |
 
-The source =CedarPooSpec/ZeroTrust/architecture.d2= and its RAW SVG are migrated to
+The source =VerticalPooSpec/ZeroTrust/architecture.d2= and its RAW SVG are migrated to
 this development path. The module README displays the new PNG and links its model
 and D2. Existing topology and the four original relation captions remain checked.
 Git history retains the old source; there is no active RAW renderer fallback.
@@ -455,7 +455,7 @@ checks apply to this released source, without consuming a Release attachment.
 * Final task source index
 
 The primary picture uses short labels. Its SDK metadata retains these exact
-source bindings in =CedarPooSpec/Gateway/PublicationReview.lean=:
+source bindings in =VerticalPooSpec/Gateway/PublicationReview.lean=:
 
 | Picture label | Actual =PublicationReview.Final= field |
 |---------------+---------------------------------------|

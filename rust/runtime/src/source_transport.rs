@@ -1,6 +1,6 @@
 //! Bulk source-table wire contracts. Full sources are owned once, never admission.
 use crate::{Case, Manifest, RequestInput, SchemaEvolutionBundle, ValidatedManifest};
-use cedar_poo_core::{CompiledPolicyJson, EntitySourceJson, JsonSourceIdentity, SchemaSourceJson};
+use vertical_poo_core::{CompiledPolicyJson, EntitySourceJson, JsonSourceIdentity, SchemaSourceJson};
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashSet, hash_map::RandomState};

@@ -1,7 +1,7 @@
 //! One invocation/schema-bound immutable entity preparation slot.
 use crate::observation::ReplayMetrics;
 use cedar_policy::{Entities, Schema};
-use cedar_poo_core::{EntitySourceJson, JsonSourceIdentity};
+use vertical_poo_core::{EntitySourceJson, JsonSourceIdentity};
 use serde_json::Value;
 use std::time::Instant;
 

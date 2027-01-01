@@ -111,7 +111,7 @@ the paper's scheduling trace or a measured privacy defense.
 
 [[file:InternalChannels.lean][InternalChannels.lean]] inherits the existing
 =Governed= provider-to-payer model. It instantiates the public
-[[file:../../../CedarPooSpec/Vertical/Health/DisclosureChannel.lean][Vertical.Health.DisclosureChannel]] twice: verification handoff and shared
+[[file:../../../VerticalPooSpec/Vertical/Health/DisclosureChannel.lean][Vertical.Health.DisclosureChannel]] twice: verification handoff and shared
 memory each own an action, destination, purpose, minimum payload class, and
 stable policy slot. Two Lean-POO objects,
 =VerificationHandoff= and =SharedMemory=, append their respective policies

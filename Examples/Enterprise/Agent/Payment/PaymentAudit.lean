@@ -1,12 +1,12 @@
-import CedarPooSpec.Vertical.FinancialServices.PaymentLedger
+import VerticalPooSpec.Vertical.FinancialServices.PaymentLedger
 import Examples.Enterprise.Agent.Payment.AgentPayment
 
 /-! Example adapter: bind a public payment operation to this Cedar policy. -/
 
-namespace CedarPooSpec.AgentPaymentAuditExample
+namespace VerticalPooSpec.AgentPaymentAuditExample
 
-open CedarPooSpec.Vertical.FinancialServices
-open CedarPooSpec.AgentPaymentExample
+open VerticalPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.AgentPaymentExample
 
 /-- This example requires three audit stages. Other payment instruments and risk
     levels may use a different policy without changing `PaymentOperation`. -/
@@ -69,8 +69,8 @@ def PaymentExecutionProfile.allows (profile : PaymentExecutionProfile)
 
 def cedarAllowed
      (payment : PaymentOperation)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentExample.paymentModel CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentExample.paymentProgram) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentExample.paymentModel VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentExample.paymentProgram) : Bool :=
   match canonicalCedarDecimal payment.amount with
   | none => false
   | some _ =>
@@ -81,21 +81,21 @@ def cedarAllowed
     the other terms before this example records a payment authorization. -/
 def exampleAllowed
      (payment : PaymentOperation)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentExample.paymentModel CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentExample.paymentProgram) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentExample.paymentModel VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentExample.paymentProgram) : Bool :=
   executionProfile.allows payment && (cedarAllowed (programContext := programContext)) payment
 
 def cedarAuthorization
      (payment : PaymentOperation)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentExample.paymentModel CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentExample.paymentProgram) : PaymentAuthorization :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentExample.paymentModel VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentExample.paymentProgram) : PaymentAuthorization :=
   { payment, auditPolicy, allowed := (exampleAllowed (programContext := programContext)) payment, verified := true }
 
 def reserveWithCedar
      (payment : PaymentOperation) (state : PaymentState)
     (evidence : List AuditEvidence)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentExample.paymentModel CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentExample.paymentProgram) : Option PaymentState :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentExample.paymentModel VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentExample.paymentProgram) : Option PaymentState :=
   payment.reserve ((cedarAuthorization (programContext := programContext)) payment) state evidence
 
 /-- The Host-facing pure path keeps this example's Cedar decision and numeric
@@ -103,8 +103,8 @@ def reserveWithCedar
 def prepareLedgerWithCedar
      (ledger : PaymentLedger) (payment : PaymentOperation)
     (evidence : List AuditEvidence)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentPaymentExample.paymentModel CedarPooSpec.AgentPaymentExample.paymentSchema :=
-      CedarPooSpec.AgentPaymentExample.paymentProgram) : Option PaymentLedger :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentPaymentExample.paymentModel VerticalPooSpec.AgentPaymentExample.paymentSchema :=
+      VerticalPooSpec.AgentPaymentExample.paymentProgram) : Option PaymentLedger :=
   ledger.prepare payment ((cedarAuthorization (programContext := programContext)) payment) evidence
 
 /-- The bank-rail profile checks a reported fee against the approved cap.
@@ -126,4 +126,4 @@ def reconcileLedgerWithFeeCap (ledger : PaymentLedger)
   | .settled, none => none
   | _, _ => ledger.reconcile evidence
 
-end CedarPooSpec.AgentPaymentAuditExample
+end VerticalPooSpec.AgentPaymentAuditExample

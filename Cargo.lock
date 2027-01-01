@@ -333,163 +333,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cedar-poo-agentic"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "serde",
-]
-
-[[package]]
-name = "cedar-poo-bridge"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "cedar-policy",
- "cedar-poo-core",
- "cedar-poo-runtime",
- "libc",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cedar-poo-commerce"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "base64",
- "p256",
- "serde",
- "serde_json",
- "sha2 0.11.0",
-]
-
-[[package]]
-name = "cedar-poo-commerce-case"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "base64",
- "cedar-poo-commerce",
- "cedar-poo-commerce-mandate",
- "p256",
- "serde_json",
-]
-
-[[package]]
-name = "cedar-poo-commerce-mandate"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "base64",
- "p256",
- "serde",
- "serde_json",
- "sha2 0.11.0",
-]
-
-[[package]]
-name = "cedar-poo-core"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cedar-poo-disclosure-case"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "cedar-poo-agentic",
- "cedar-poo-core",
- "cedar-poo-disclosure-host",
- "cedar-poo-runtime",
- "p256",
- "serde_json",
-]
-
-[[package]]
-name = "cedar-poo-disclosure-host"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "cedar-policy",
- "cedar-poo-agentic",
- "cedar-poo-core",
- "cedar-poo-runtime",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cedar-poo-google-sdp-host"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "cedar-poo-pseudonymization",
- "cedar-poo-runtime",
- "serde",
- "serde_json",
- "sha2 0.11.0",
-]
-
-[[package]]
-name = "cedar-poo-pseudonymization"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "base64",
- "serde",
- "serde_json",
- "sha2 0.11.0",
-]
-
-[[package]]
-name = "cedar-poo-pseudonymization-case"
-version = "0.1.0"
-dependencies = [
- "aes-gcm",
- "aes-siv",
- "asp-rust",
- "cedar-poo-google-sdp-host",
- "cedar-poo-pseudonymization",
- "cedar-poo-runtime",
- "hmac 0.13.0",
- "serde",
- "serde_json",
- "sha2 0.11.0",
-]
-
-[[package]]
-name = "cedar-poo-python"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "cedar-poo-runtime",
- "pyo3",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cedar-poo-runtime"
-version = "0.1.0"
-dependencies = [
- "asp-rust",
- "base64",
- "cedar-policy",
- "cedar-poo-commerce",
- "cedar-poo-core",
- "p256",
- "serde",
- "serde_json",
- "sha2 0.11.0",
-]
-
-[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2109,6 +1952,163 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vertical-poo-agentic"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "serde",
+]
+
+[[package]]
+name = "vertical-poo-bridge"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "cedar-policy",
+ "libc",
+ "serde",
+ "serde_json",
+ "vertical-poo-core",
+ "vertical-poo-runtime",
+]
+
+[[package]]
+name = "vertical-poo-commerce"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "base64",
+ "p256",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+]
+
+[[package]]
+name = "vertical-poo-commerce-case"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "base64",
+ "p256",
+ "serde_json",
+ "vertical-poo-commerce",
+ "vertical-poo-commerce-mandate",
+]
+
+[[package]]
+name = "vertical-poo-commerce-mandate"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "base64",
+ "p256",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+]
+
+[[package]]
+name = "vertical-poo-core"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "vertical-poo-disclosure-case"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "p256",
+ "serde_json",
+ "vertical-poo-agentic",
+ "vertical-poo-core",
+ "vertical-poo-disclosure-host",
+ "vertical-poo-runtime",
+]
+
+[[package]]
+name = "vertical-poo-disclosure-host"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "cedar-policy",
+ "serde",
+ "serde_json",
+ "vertical-poo-agentic",
+ "vertical-poo-core",
+ "vertical-poo-runtime",
+]
+
+[[package]]
+name = "vertical-poo-google-sdp-host"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "vertical-poo-pseudonymization",
+ "vertical-poo-runtime",
+]
+
+[[package]]
+name = "vertical-poo-pseudonymization"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "base64",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+]
+
+[[package]]
+name = "vertical-poo-pseudonymization-case"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "aes-siv",
+ "asp-rust",
+ "hmac 0.13.0",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "vertical-poo-google-sdp-host",
+ "vertical-poo-pseudonymization",
+ "vertical-poo-runtime",
+]
+
+[[package]]
+name = "vertical-poo-python"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "pyo3",
+ "serde",
+ "serde_json",
+ "vertical-poo-runtime",
+]
+
+[[package]]
+name = "vertical-poo-runtime"
+version = "0.1.0"
+dependencies = [
+ "asp-rust",
+ "base64",
+ "cedar-policy",
+ "p256",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "vertical-poo-commerce",
+ "vertical-poo-core",
+]
 
 [[package]]
 name = "walkdir"

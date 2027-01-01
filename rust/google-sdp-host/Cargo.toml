@@ -1,5 +1,5 @@
 [package]
-name = "cedar-poo-google-sdp-host"
+name = "vertical-poo-google-sdp-host"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -7,8 +7,8 @@ publish.workspace = true
 description = "In-memory Cedar and Google SDP admission reference"
 
 [dependencies]
-cedar-poo-runtime.workspace = true
-cedar-poo-pseudonymization = { workspace = true, features = ["google-sdp"] }
+vertical-poo-runtime.workspace = true
+vertical-poo-pseudonymization = { workspace = true, features = ["google-sdp"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

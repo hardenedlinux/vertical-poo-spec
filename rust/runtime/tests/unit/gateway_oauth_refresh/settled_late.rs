@@ -6,7 +6,7 @@ use crate::gateway::provider_durable::{DurableReceiver, LegacyReceiverTrust, Rec
 use crate::gateway::receipt_identity::{ReceiptIdentityContext, ReceiptRealizationCandidate};
 use crate::gateway::wire::{sign, simulation_key};
 use crate::gateway::{ProviderOutcome, Signed, Witness, verify};
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use std::path::Path;
 
 pub(super) fn exercise(

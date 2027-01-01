@@ -3,7 +3,7 @@ use aes_gcm::{
     aead::{Aead, KeyInit as _},
 };
 use aes_siv::siv::Aes256Siv;
-use cedar_poo_pseudonymization::google_sdp::{
+use vertical_poo_pseudonymization::google_sdp::{
     SelectedTabularInput, TabularAesSiv, WrappedKeyBinding,
 };
 use hmac::{Hmac, Mac};

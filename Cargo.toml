@@ -21,11 +21,11 @@ asp-rust = { git = "https://github.com/tao3k/asp-rust", rev = "9b95fd6744a89f3f3
 aes-siv = "0.7"
 aes-gcm = "0.10"
 hmac = "0.13"
-cedar-poo-core = { path = "rust/core", default-features = false }
-cedar-poo-runtime = { path = "rust/runtime", default-features = false }
-cedar-poo-agentic = { path = "rust/agentic", default-features = false }
-cedar-poo-commerce = { path = "rust/commerce", default-features = false }
-cedar-poo-commerce-mandate = { path = "rust/commerce-mandate", default-features = false }
-cedar-poo-pseudonymization = { path = "rust/pseudonymization", default-features = false }
-cedar-poo-google-sdp-host = { path = "rust/google-sdp-host", default-features = false }
-cedar-poo-disclosure-host = { path = "rust/disclosure-host", default-features = false }
+vertical-poo-core = { path = "rust/core", default-features = false }
+vertical-poo-runtime = { path = "rust/runtime", default-features = false }
+vertical-poo-agentic = { path = "rust/agentic", default-features = false }
+vertical-poo-commerce = { path = "rust/commerce", default-features = false }
+vertical-poo-commerce-mandate = { path = "rust/commerce-mandate", default-features = false }
+vertical-poo-pseudonymization = { path = "rust/pseudonymization", default-features = false }
+vertical-poo-google-sdp-host = { path = "rust/google-sdp-host", default-features = false }
+vertical-poo-disclosure-host = { path = "rust/disclosure-host", default-features = false }

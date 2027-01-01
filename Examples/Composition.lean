@@ -1,7 +1,7 @@
-import CedarPooSpec
+import VerticalPooSpec
 
 open Cedar.Spec
-open CedarPooSpec
+open VerticalPooSpec
 
 /-- A single upstream policy can drive both independent adapters. -/
 def examplePolicy : Policy := default

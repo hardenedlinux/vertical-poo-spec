@@ -1,18 +1,18 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.Governance.MemberGrant
-import CedarPooSpec.Governance.Veto
-import CedarPooSpec.Governance.SeparationOfDuties
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.Governance.MemberGrant
+import VerticalPooSpec.Governance.Veto
+import VerticalPooSpec.Governance.SeparationOfDuties
 
 /-!
 A procurement authorization model combining Cedar decimal amounts with
 separation of duties. Amount limits, organization, and identities are fictive.
 -/
 
-namespace CedarPooSpec.PurchaseApprovalExample
+namespace VerticalPooSpec.PurchaseApprovalExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance
 
 def userType : EntityType := ⟨"User", []⟩
 def roleType : EntityType := ⟨"Role", []⟩
@@ -94,8 +94,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def request (principal resource : EntityUID) (requested : String) : Request :=
@@ -114,8 +114,8 @@ def cases : List (String × String × Request × Decision) := [
   ("integrated-cross-department", "Integrated", request alice researchOrder "10.0000", .deny)]
 
 def decisionsExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PurchaseApprovalExample.model CedarPooSpec.PurchaseApprovalExample.schema :=
-      CedarPooSpec.PurchaseApprovalExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PurchaseApprovalExample.model VerticalPooSpec.PurchaseApprovalExample.schema :=
+      VerticalPooSpec.PurchaseApprovalExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   match programContext.response root req entities with
   | .error _ => false
   | .ok response =>
@@ -128,7 +128,7 @@ theorem budgetEditLocal :
       (by native_decide)).changedPolicyIds = ["operations-approval"] := by native_decide
 
 theorem validatedPublication :
-    (CedarPooSpec.PurchaseApprovalExample.program.publish "Integrated").isOk = true := by
+    (VerticalPooSpec.PurchaseApprovalExample.program.publish "Integrated").isOk = true := by
   native_decide
 
 def malformedPermit : Policy :=
@@ -139,14 +139,14 @@ def malformedModel : Model := { modules := model.modules ++ [
     edits := [.overlay malformedPermit] }] }
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def malformedProgram : CedarPooSpec.Functional.Program malformedModel schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def malformedProgram : VerticalPooSpec.Functional.Program malformedModel schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     malformedModel schema [] (by native_decide)
 
 
 theorem malformedPublicationRejected :
-    (match CedarPooSpec.PurchaseApprovalExample.malformedProgram.publish "Malformed" with
+    (match VerticalPooSpec.PurchaseApprovalExample.malformedProgram.publish "Malformed" with
      | .error (.context "Malformed" (.policy _)) => true
      | _ => false) = true := by native_decide
 
-end CedarPooSpec.PurchaseApprovalExample
+end VerticalPooSpec.PurchaseApprovalExample

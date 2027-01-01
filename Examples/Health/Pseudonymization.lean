@@ -1,10 +1,10 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Revision
-import CedarPooSpec.PolicyValidation
-import CedarPooSpec.Governance.Veto
-import CedarPooSpec.Admission.BoundOperation
-import CedarPooSpec.Data.Relation
-import CedarPooSpec.Pseudonymization
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Revision
+import VerticalPooSpec.PolicyValidation
+import VerticalPooSpec.Governance.Veto
+import VerticalPooSpec.Admission.BoundOperation
+import VerticalPooSpec.Data.Relation
+import VerticalPooSpec.Pseudonymization
 
 /-!
 An authorization model for hospital pseudonymization. The cryptographic
@@ -12,14 +12,14 @@ operations, IV allocation, key release, and durable audit are Host effects;
 the finite Cedar model authorizes requests using facts established by them.
 -/
 
-namespace CedarPooSpec.PseudonymizationExample
+namespace VerticalPooSpec.PseudonymizationExample
 
 open Cedar.Spec Cedar.Validation Cedar.Data
-open CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance
-open CedarPooSpec.Admission
-open CedarPooSpec.Data
-open CedarPooSpec.Pseudonymization
+open VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance
+open VerticalPooSpec.Admission
+open VerticalPooSpec.Data
+open VerticalPooSpec.Pseudonymization
 open LeanPoo.Proof
 
 def actorType : EntityType := ⟨"Actor", []⟩
@@ -119,7 +119,7 @@ def datasets : List DatasetObject := [
 /-- The Google HMAC transformation has no context tweak. Separate scopes
     therefore need separate HMAC key material to prevent passive linkage. -/
 def hmacCatalogSeparated (catalog : List DatasetObject) : Bool :=
-  CedarPooSpec.Pseudonymization.hmacCatalogSeparated
+  VerticalPooSpec.Pseudonymization.hmacCatalogSeparated
     (catalog.map DatasetObject.profile)
 
 def unsafeHmacStudy : DatasetObject :=
@@ -287,8 +287,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Exact checked policy snapshots; actual requests/entities remain per-call. -/
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema
     (model.modules.map (·.name)) (by native_decide)
 
 structure Facts where
@@ -441,8 +441,8 @@ def cases : List (String × String × Request × Decision) := [
   ("recovered-agent-join", "Recovered", request agent join hospital {}, .allow)]
 
 def scenarioConforms
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PseudonymizationExample.model CedarPooSpec.PseudonymizationExample.schema :=
-      CedarPooSpec.PseudonymizationExample.program) : Bool := cases.all fun (_, root, req, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PseudonymizationExample.model VerticalPooSpec.PseudonymizationExample.schema :=
+      VerticalPooSpec.PseudonymizationExample.program) : Bool := cases.all fun (_, root, req, expected) =>
   match programContext.authorize root [req] entities with
   | .error _ => false
   | .ok receipt => receipt.responses.all fun response =>
@@ -469,4 +469,4 @@ def incidentOnlyAddsAgentVeto : Bool :=
     suspended.filter (fun p => p.id != "agent-join-suspended") == baseline
   | _, _ => false
 
-end CedarPooSpec.PseudonymizationExample
+end VerticalPooSpec.PseudonymizationExample

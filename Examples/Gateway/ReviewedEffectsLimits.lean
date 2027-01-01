@@ -1,6 +1,6 @@
 import Init.System.IO
 
-namespace CedarPooSpec.ReviewedEffectCatalog
+namespace VerticalPooSpec.ReviewedEffectCatalog
 
 /- Pinned Lean 4.35 runtime ABI: these are the exact exported C functions and
    argument types used by Lean/Shell.lean for -M and -T. The Shell's Lean
@@ -17,4 +17,4 @@ initialize reviewedProducerLimits : Unit ← do
   setProducerMaxMemory (2048 * 1024 * 1024)
   setProducerMaxHeartbeat (10000000 * 1000)
 
-end CedarPooSpec.ReviewedEffectCatalog
+end VerticalPooSpec.ReviewedEffectCatalog

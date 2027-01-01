@@ -1,8 +1,8 @@
-import CedarPooSpec.Gateway.OAuthPAR
+import VerticalPooSpec.Gateway.OAuthPAR
 
 namespace Tests.Gateway.OAuthPAR
-open CedarPooSpec.Gateway.OAuth
-open CedarPooSpec.Gateway.OAuth.PAR
+open VerticalPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth.PAR
 
 private def session : Code.Session :=
   ⟨"issuer", "client", "https://client.example/callback", "state", "browser",
@@ -111,18 +111,18 @@ example :
 
 end Tests.Gateway.OAuthPAR
 
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.push_retains_request
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.authorization_retains_binding
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.authorized_reference_cannot_be_reused
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.redemption_retains_binding
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.redeemed_grant_respects_pushed_request
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.redeemed_code_cannot_be_reused
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.resource_rejects_revoked_grant
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.push_retains_request
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.authorization_retains_binding
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.authorized_reference_cannot_be_reused
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.redemption_retains_binding
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.redeemed_grant_respects_pushed_request
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.redeemed_code_cannot_be_reused
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.resource_rejects_revoked_grant
 
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.redeemed_dpop_key
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.redeemed_mtls_certificate
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.wrong_token_sender_refused
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.resource_requires_redeemed_sender
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.redeemed_dpop_key
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.redeemed_mtls_certificate
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.wrong_token_sender_refused
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.resource_requires_redeemed_sender
 
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.resource_matches_confirmation
-#print axioms CedarPooSpec.Gateway.OAuth.PAR.resource_preserves_par_dpop_key
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.resource_matches_confirmation
+#print axioms VerticalPooSpec.Gateway.OAuth.PAR.resource_preserves_par_dpop_key

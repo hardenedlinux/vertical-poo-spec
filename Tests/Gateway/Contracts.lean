@@ -1,6 +1,6 @@
 import Tests.Gateway.Fixture
 
-namespace CedarPooSpec.GatewayTest
+namespace VerticalPooSpec.GatewayTest
 
 -- Directly constructible preparation cannot bypass the same admission checks.
 #guard (Gateway.prepare model "base" schema context profile request "invoke" true).isOk
@@ -56,4 +56,4 @@ def firstConsumption := consume {} (grants) "approval"
 #print axioms Gateway.changed_scope_cannot_bind_admission
 #print axioms Gateway.bound_admitted_execution_preserves_delta
 
-end CedarPooSpec.GatewayTest
+end VerticalPooSpec.GatewayTest

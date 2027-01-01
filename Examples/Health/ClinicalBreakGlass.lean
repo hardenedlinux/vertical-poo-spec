@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Revision
-import CedarPooSpec.Soundness
-import CedarPooSpec.Vertical.Health.EmergencyAccess
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Revision
+import VerticalPooSpec.Soundness
+import VerticalPooSpec.Vertical.Health.EmergencyAccess
 
 /-!
 Clinical record access derived from published Careweb and French DMP
@@ -10,11 +10,11 @@ Request context is projected by a trusted application; break-glass grant,
 authentication, device posture, and audit logging are external responsibilities.
 -/
 
-namespace CedarPooSpec.ClinicalBreakGlassExample
+namespace VerticalPooSpec.ClinicalBreakGlassExample
 
 open Cedar.Spec Cedar.Validation Cedar.Data
-open CedarPooSpec.PolicyModules CedarPooSpec.Soundness
-open CedarPooSpec.Vertical.Health
+open VerticalPooSpec.PolicyModules VerticalPooSpec.Soundness
+open VerticalPooSpec.Vertical.Health
 open LeanPoo.Proof
 
 def clinicianType : EntityType := ⟨"Clinician", []⟩
@@ -105,8 +105,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def compilation : Compilation :=
@@ -293,4 +293,4 @@ example : Cedar.Thm.AllEvaluateToBool privacyRevision.afterPolicies
     (privacyRevision.afterSnapshot schema emergencyRequest entities)
     integratedCertificateFromPrivacy
 
-end CedarPooSpec.ClinicalBreakGlassExample
+end VerticalPooSpec.ClinicalBreakGlassExample

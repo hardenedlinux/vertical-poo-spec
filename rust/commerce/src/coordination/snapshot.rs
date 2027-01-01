@@ -11,7 +11,7 @@ use std::{
     fmt,
 };
 
-const VERSION: &str = "cedar-poo.checkout-state.v1";
+const VERSION: &str = "vertical-poo.checkout-state.v1";
 const MAX_BYTES: usize = 524_288;
 
 #[derive(Serialize)]

@@ -6,9 +6,9 @@ The unsafe migration ancestor remains available to negative authorization
 fixtures but has no constructor in this publication contract.
 -/
 
-namespace CedarPooSpec.PseudonymizationExample.Deployment
+namespace VerticalPooSpec.PseudonymizationExample.Deployment
 
-open CedarPooSpec.PseudonymizationExample
+open VerticalPooSpec.PseudonymizationExample
 
 inductive Root where
   | hospitalSiv
@@ -29,8 +29,8 @@ def Root.name : Root → String
 
 def publish
      (root : Root)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PseudonymizationExample.model CedarPooSpec.PseudonymizationExample.schema :=
-      CedarPooSpec.PseudonymizationExample.program) :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PseudonymizationExample.model VerticalPooSpec.PseudonymizationExample.schema :=
+      VerticalPooSpec.PseudonymizationExample.program) :=
   programContext.publish root.name
 
-end CedarPooSpec.PseudonymizationExample.Deployment
+end VerticalPooSpec.PseudonymizationExample.Deployment

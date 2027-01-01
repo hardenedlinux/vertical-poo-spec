@@ -6,9 +6,9 @@ use super::{
 use crate::dispatch::{
     AcknowledgedImage, DispatchBinding, ReceiverCut, atomic_write, lock, read, verify_outcome,
 };
-use cedar_poo_core::authority_consumption::{AuthorityId, AuthorityLedger};
-use cedar_poo_core::operation_identity::{OperationId, OperationLedger};
-use cedar_poo_runtime::gateway::Signed;
+use vertical_poo_core::authority_consumption::{AuthorityId, AuthorityLedger};
+use vertical_poo_core::operation_identity::{OperationId, OperationLedger};
+use vertical_poo_runtime::gateway::Signed;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io;
@@ -79,7 +79,7 @@ impl PersistentDisclosureHost {
         self.load()?;
         let bytes = crate::dispatch::durable_contents(&self.directory.join("sender.json"))?;
         crate::dispatch::sync_directory(&self.directory)?;
-        AcknowledgedImage::capture("cedar-poo/disclosure-sender-image/v1", &bytes)
+        AcknowledgedImage::capture("vertical-poo/disclosure-sender-image/v1", &bytes)
     }
 
     /// Only explicit provisioning may create an image. Recovery never does.

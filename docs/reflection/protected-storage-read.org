@@ -4,7 +4,7 @@
 * LeanPoo fit for this iteration
 
 Protected Read V1 reuses the publication whose profile was constructed with
-[[file:../../CedarPooSpec/Data/ProtectionProfile.lean][LeanPoo typed slots and
+[[file:../../VerticalPooSpec/Data/ProtectionProfile.lean][LeanPoo typed slots and
 inheritance]]. The new read rule itself evaluates one immutable request, one
 authenticated ledger row and current Host facts. It has no independent
 profile owners, ordered edits, repeated policy construction or reusable proof

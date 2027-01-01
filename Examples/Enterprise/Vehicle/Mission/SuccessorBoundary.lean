@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Revision
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.Authorization.Compound
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Revision
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.Authorization.Compound
 import Cedar.Validation.RequestEntityValidator
 
 /-!
@@ -11,10 +11,10 @@ summary into Cedar authorization. The paper uses fault injection, not a VLA
 prompt-injection experiment; the VLA connection is a proposed application.
 -/
 
-namespace CedarPooSpec.SuccessorBoundaryExample
+namespace VerticalPooSpec.SuccessorBoundaryExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Soundness CedarPooSpec.PolicyValidation LeanPoo.Proof
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Soundness VerticalPooSpec.PolicyValidation LeanPoo.Proof
 
 def plannerType : EntityType := ⟨"MissionPlanner", []⟩
 def routeType : EntityType := ⟨"RouteCandidate", []⟩
@@ -151,21 +151,21 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def authorizedRequest
      (root : String) (req : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SuccessorBoundaryExample.model CedarPooSpec.SuccessorBoundaryExample.schema :=
-      CedarPooSpec.SuccessorBoundaryExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SuccessorBoundaryExample.model VerticalPooSpec.SuccessorBoundaryExample.schema :=
+      VerticalPooSpec.SuccessorBoundaryExample.program) : Bool :=
   match programContext.authorizeLayers [(root, req)] entities with
   | .error _ => false
-  | .ok receipts => CedarPooSpec.Authorization.Compound.layersAllowed receipts
+  | .ok receipts => VerticalPooSpec.Authorization.Compound.layersAllowed receipts
 def authorized
      (root : String) (action : EntityUID) (candidate : Candidate)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SuccessorBoundaryExample.model CedarPooSpec.SuccessorBoundaryExample.schema :=
-      CedarPooSpec.SuccessorBoundaryExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SuccessorBoundaryExample.model VerticalPooSpec.SuccessorBoundaryExample.schema :=
+      VerticalPooSpec.SuccessorBoundaryExample.program) : Bool :=
   (authorizedRequest (programContext := programContext)) root (request action candidate)
 
 def clear : Candidate := {}
@@ -222,8 +222,8 @@ def cases : List (String × String × EntityUID × Candidate × Bool) := [
   ("current-keeps-fallback-available", "Current", fallback, collision, true)]
 
 def casesExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SuccessorBoundaryExample.model CedarPooSpec.SuccessorBoundaryExample.schema :=
-      CedarPooSpec.SuccessorBoundaryExample.program) : Bool := cases.all fun (_, root, action, candidate, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SuccessorBoundaryExample.model VerticalPooSpec.SuccessorBoundaryExample.schema :=
+      VerticalPooSpec.SuccessorBoundaryExample.program) : Bool := cases.all fun (_, root, action, candidate, expected) =>
   (authorized (programContext := programContext)) root action candidate == expected
 theorem casesExactFully : casesExact = true := by native_decide
 theorem sameProposalDifferentSuccessor :
@@ -281,8 +281,8 @@ theorem matrixExact :
       authorized root action candidate == expected) = true := by native_decide
 
 def rootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SuccessorBoundaryExample.model CedarPooSpec.SuccessorBoundaryExample.schema :=
-      CedarPooSpec.SuccessorBoundaryExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SuccessorBoundaryExample.model VerticalPooSpec.SuccessorBoundaryExample.schema :=
+      VerticalPooSpec.SuccessorBoundaryExample.program) : Bool :=
   ["Base", "Platform", "Mission", "Evidence", "Integrated", "Current"].all fun root =>
     (programContext.publish root).isOk
 theorem rootsValidatedFully : rootsValidated = true := by native_decide
@@ -320,4 +320,4 @@ example : Cedar.Thm.AllEvaluateToBool freshnessRevision.afterPolicies witness en
   certifiedAuthorizationSound
     (freshnessRevision.afterSnapshot schema witness entities) currentCertificate
 
-end CedarPooSpec.SuccessorBoundaryExample
+end VerticalPooSpec.SuccessorBoundaryExample

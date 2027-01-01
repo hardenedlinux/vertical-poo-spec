@@ -1,10 +1,10 @@
 import Examples.Cloud.Pipeline.GoogleThreatCase
 import Examples.Cloud.Pipeline.Deployment
 
-namespace CedarPooSpec.Cloud.Pipeline.GoogleThreatCaseTest
+namespace VerticalPooSpec.Cloud.Pipeline.GoogleThreatCaseTest
 
-open CedarPooSpec.Cloud.Pipeline.GoogleThreatCase
-open CedarPooSpec.PolicyModules
+open VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase
+open VerticalPooSpec.PolicyModules
 
 theorem schemaValid : schema.validateWellFormed.isOk = true := by native_decide
 
@@ -15,7 +15,7 @@ theorem stageDecisionsExact :
 theorem allDiagnosticRootsValidate :
     ["Base", "SourcePrecheck", "SourceBound", "DependencyBound", "RunnerBound", "ArtifactBound",
       "ReleaseReady", "Quarantined", "Recovered", "CanaryRelease"].all (fun root =>
-        (CedarPooSpec.PolicyJson.publish model root schema).isOk) = true := by
+        (VerticalPooSpec.PolicyJson.publish model root schema).isOk) = true := by
   native_decide
 
 theorem selectedDeploymentRootsValidate :
@@ -58,4 +58,4 @@ theorem recoveryTouchesOnlyIncidentPolicy :
       (by native_decide)).changedPolicyIds = [incident.policyId] := by
   native_decide
 
-end CedarPooSpec.Cloud.Pipeline.GoogleThreatCaseTest
+end VerticalPooSpec.Cloud.Pipeline.GoogleThreatCaseTest

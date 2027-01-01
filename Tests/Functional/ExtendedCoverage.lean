@@ -6,8 +6,8 @@ import Examples.Health.PseudonymizationExport
 production-boundary checks and use the selected checked Cedar authorizer. -/
 
 
-namespace CedarPooSpec.ExtendedCoverageTest.Reference.Deployment
-open CedarPooSpec.Cloud.Pipeline.DeploymentCase CedarPooSpec.Cloud.Pipeline
+namespace VerticalPooSpec.ExtendedCoverageTest.Reference.Deployment
+open VerticalPooSpec.Cloud.Pipeline.DeploymentCase VerticalPooSpec.Cloud.Pipeline
 
 def manifest : Except String Lean.Json := do
   let rows ← (choices.flatMap fun choice =>
@@ -15,16 +15,16 @@ def manifest : Except String Lean.Json := do
         GoogleThreatCase.request GoogleThreatCase.candidate choice.pipeline),
       (s!"{choice.name}-deployment", choice.root, deployRequest choice)]).mapM
       fun (name, root, request) =>
-        CedarPooSpec.PolicyJson.authorizationCase name root model root
+        VerticalPooSpec.PolicyJson.authorizationCase name root model root
           request entities
   return Lean.Json.mkObj [("cases", Lean.toJson rows)]
 
-end CedarPooSpec.ExtendedCoverageTest.Reference.Deployment
+end VerticalPooSpec.ExtendedCoverageTest.Reference.Deployment
 
-namespace CedarPooSpec.ExtendedCoverageTest.Reference.Sdp
-open CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease
+namespace VerticalPooSpec.ExtendedCoverageTest.Reference.Sdp
+open VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease
 
-open CedarPooSpec.Cloud.Pipeline
+open VerticalPooSpec.Cloud.Pipeline
 
 def manifest : Except String Lean.Json := do
   let rows ← (choices.flatMap fun choice =>
@@ -32,25 +32,25 @@ def manifest : Except String Lean.Json := do
         GoogleThreatCase.request GoogleThreatCase.candidate choice.pipeline),
       (s!"{choice.name}-transform", choice.root, transformRequest choice)]).mapM
       fun (name, root, request) =>
-        CedarPooSpec.PolicyJson.authorizationCase name root model root
+        VerticalPooSpec.PolicyJson.authorizationCase name root model root
           request entities
   return Lean.Json.mkObj [("cases", Lean.toJson rows)]
 
-end CedarPooSpec.ExtendedCoverageTest.Reference.Sdp
+end VerticalPooSpec.ExtendedCoverageTest.Reference.Sdp
 
 /-! Export each composed root with the same source and target entities used by
 the Lean decision proof. Rust Cedar validates the schema and replays the cases. -/
 
-namespace CedarPooSpec.ExtendedCoverageTest.Reference.Pseudonymization
+namespace VerticalPooSpec.ExtendedCoverageTest.Reference.Pseudonymization
 
-open CedarPooSpec.PseudonymizationExample
+open VerticalPooSpec.PseudonymizationExample
 
 def manifest : Except String Lean.Json := do
   unless hmacCatalogSeparated datasets do
     throw "cross-scope HMAC key reuse in published dataset catalog"
   let rows ← cases.mapM fun (name, root, req, _) =>
-    CedarPooSpec.PolicyJson.authorizationCase name root model root req entities
-  CedarPooSpec.SchemaJson.validatedManifest schema rows
+    VerticalPooSpec.PolicyJson.authorizationCase name root model root req entities
+  VerticalPooSpec.SchemaJson.validatedManifest schema rows
 
 def deployableRoots : List PseudonymizationExample.Deployment.Root :=
   [.hospitalSiv, .randomizedGcm, .oneWayHmac,
@@ -62,15 +62,15 @@ def deploymentManifest : Except String Lean.Json := do
   unless hmacCatalogSeparated datasets do
     throw "cross-scope HMAC key reuse in published dataset catalog"
   let roots ← deployableRoots.mapM fun root => do
-    let publication ← (CedarPooSpec.PolicyJson.publish model root.name schema).mapError
+    let publication ← (VerticalPooSpec.PolicyJson.publish model root.name schema).mapError
       (fun _ => "deployable root failed Cedar publication")
     return Lean.Json.mkObj [
       ("root", Lean.toJson root.name), ("policies", publication.json)]
   return Lean.toJson roots
 
-end CedarPooSpec.ExtendedCoverageTest.Reference.Pseudonymization
-namespace CedarPooSpec.ExtendedCoverageTest.Reference.Lifecycle
-open CedarPooSpec.PseudonymizationExample.Lifecycle CedarPooSpec.PseudonymizationExample
+end VerticalPooSpec.ExtendedCoverageTest.Reference.Pseudonymization
+namespace VerticalPooSpec.ExtendedCoverageTest.Reference.Lifecycle
+open VerticalPooSpec.PseudonymizationExample.Lifecycle VerticalPooSpec.PseudonymizationExample
 open Cedar.Spec (Request isAuthorized)
 
 def allowed (state : State) (effect : Effect) : Bool :=
@@ -106,9 +106,9 @@ def redeem (state : State) (ticket : Ticket) (effect : Effect) : Option State :=
       else next
     some next
 
-end CedarPooSpec.ExtendedCoverageTest.Reference.Lifecycle
-namespace CedarPooSpec.ExtendedCoverageTest
-open Cedar.Spec CedarPooSpec.Functional
+end VerticalPooSpec.ExtendedCoverageTest.Reference.Lifecycle
+namespace VerticalPooSpec.ExtendedCoverageTest
+open Cedar.Spec VerticalPooSpec.Functional
 
 private def wire (result : Except String Lean.Json) := result.map Lean.Json.compress
 
@@ -121,7 +121,7 @@ example : wire (PseudonymizationExport.deploymentManifest.bind (fun values => (T
     wire Reference.Pseudonymization.deploymentManifest := by native_decide
 
 namespace Deployment
-open CedarPooSpec.Cloud.Pipeline.DeploymentCase CedarPooSpec.Cloud.Pipeline
+open VerticalPooSpec.Cloud.Pipeline.DeploymentCase VerticalPooSpec.Cloud.Pipeline
 
 example : choices.all (fun choice =>
     admitted choice == (promotionAllowed choice && deploymentAllowed choice)) = true := by native_decide
@@ -147,7 +147,7 @@ example : (program.authorize ready.root
 end Deployment
 
 namespace Sdp
-open CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease CedarPooSpec.Cloud.Pipeline
+open VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease VerticalPooSpec.Cloud.Pipeline
 example : choices.all (fun choice =>
     admitted choice == (pipelineAllowed choice && transformAllowed choice)) = true := by native_decide
 example : choices.all (fun choice =>
@@ -170,7 +170,7 @@ example : (program.authorize ready.root
 end Sdp
 
 namespace Pseudonymization
-open CedarPooSpec.PseudonymizationExample
+open VerticalPooSpec.PseudonymizationExample
 example : cases.all (fun (_, root, req, _) =>
     (program.authorize root [req] entities).toOption.map (·.responses) ==
       (model.compile root).toOption.map (fun policies => [isAuthorized req entities policies])) = true := by
@@ -182,7 +182,7 @@ example : PseudonymizationExport.deployableRoots.all (fun root =>
 end Pseudonymization
 
 namespace Lifecycle
-open CedarPooSpec.PseudonymizationExample.Lifecycle
+open VerticalPooSpec.PseudonymizationExample.Lifecycle
 -- Test-only structural equality compares the complete modeled state.
 deriving instance BEq for State
 
@@ -191,7 +191,7 @@ def states : List State := [initial, revoke initial,
   { initial with releaseBudget := 0 }, { initial with ownerApproved := false },
   { initial with authorizedKeys := [] }, { initial with auditAvailable := false },
   { initial with usedIvs := [gcmEffect.iv] }, { initial with approvals := [] }]
-def effects : List CedarPooSpec.PseudonymizationExample.Lifecycle.Effect :=
+def effects : List VerticalPooSpec.PseudonymizationExample.Lifecycle.Effect :=
   [ingestEffect, joinEffect, releaseEffect, revealEffect, gcmEffect,
     { gcmEffect with iv := "" }, { releaseEffect with payloadDigest := "" }]
 
@@ -208,11 +208,11 @@ end Lifecycle
 open Lean in
 run_cmd do
   let allowed := ["propext", "Classical.choice", "Quot.sound"]
-  let declaration := ``CedarPooSpec.Functional.Ready.allowed_pair
+  let declaration := ``VerticalPooSpec.Functional.Ready.allowed_pair
   let dependencies ← collectAxioms declaration
   for dependency in dependencies do
     unless allowed.contains dependency.toString do
       throwError "Functional paired admission axiom boundary changed: {dependency}"
   logInfo "FUNCTIONAL-CEDAR-PAIR-AXIOMS-OK universal two-stage admission"
 
-end CedarPooSpec.ExtendedCoverageTest
+end VerticalPooSpec.ExtendedCoverageTest

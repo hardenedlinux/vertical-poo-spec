@@ -10,9 +10,9 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 
-const MANDATE_DOMAIN: &[u8] = b"cedar-poo-agent-mandate-v1\0";
-const DELEGATION_DOMAIN: &[u8] = b"cedar-poo-agent-delegation-v1\0";
-const OFFER_DOMAIN: &[u8] = b"cedar-poo-merchant-offer-v1\0";
+const MANDATE_DOMAIN: &[u8] = b"vertical-poo-agent-mandate-v1\0";
+const DELEGATION_DOMAIN: &[u8] = b"vertical-poo-agent-delegation-v1\0";
+const OFFER_DOMAIN: &[u8] = b"vertical-poo-merchant-offer-v1\0";
 
 macro_rules! semantic_id {
     ($name:ident) => {

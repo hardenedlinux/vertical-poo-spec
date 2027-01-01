@@ -1,5 +1,5 @@
 use super::{Bundle, Group, Prepared, install_prepared, prepare, source_hash};
-use cedar_poo_runtime::gateway::{
+use vertical_poo_runtime::gateway::{
     AnalysisKind, EffectIo, Fault, ProviderJournal, PublicationDelivery, RecoveryEvidence,
     ReviewAuthority, ReviewRecord, ReviewSubmission, Signed, Simulator, Witness,
     verify_publications,
@@ -341,11 +341,11 @@ fn fresh_reviewed_recovery_keeps_epoch_and_public_audit_requires_review_trust() 
     let snapshot = witness.snapshot();
     let mut trust = restored.audit_authority(&witness);
     assert_eq!(
-        cedar_poo_runtime::gateway::reconcile(&provider, &receipts, &snapshot, &trust),
+        vertical_poo_runtime::gateway::reconcile(&provider, &receipts, &snapshot, &trust),
         Default::default()
     );
     trust.review_trust = None;
-    let refused = cedar_poo_runtime::gateway::reconcile(&provider, &receipts, &snapshot, &trust);
+    let refused = vertical_poo_runtime::gateway::reconcile(&provider, &receipts, &snapshot, &trust);
     assert_eq!(refused.invalid_receipts, 1);
     assert_eq!(refused.unresolved_precommits.len(), 1);
     assert_eq!(refused.missing_receipts.len(), 1);
@@ -547,7 +547,7 @@ fn historical_outcomes_do_not_reauthorize_new_facts_or_erase_an_uncertain_effect
         assert_eq!(live.lifecycle_view().unwrap().fact_generation, 8);
         if !crash {
             assert_eq!(
-                cedar_poo_runtime::gateway::reconcile(
+                vertical_poo_runtime::gateway::reconcile(
                     &provider,
                     &receipts,
                     &witness.snapshot(),
@@ -556,7 +556,7 @@ fn historical_outcomes_do_not_reauthorize_new_facts_or_erase_an_uncertain_effect
                 Default::default()
             );
             assert_eq!(
-                cedar_poo_runtime::gateway::reconcile(
+                vertical_poo_runtime::gateway::reconcile(
                     &provider,
                     &receipts,
                     &witness.snapshot(),
@@ -702,10 +702,10 @@ fn current_world_is_explicit_and_does_not_replace_the_pinned_publication_world()
     assert!(live.prepare(&substituted).is_err());
     let encoded = serde_json::to_string(&before).unwrap();
     let duplicate = format!("{{\"current_world\":\"substitute\",{}", &encoded[1..]);
-    assert!(serde_json::from_str::<cedar_poo_runtime::gateway::Envelope>(&duplicate).is_err());
+    assert!(serde_json::from_str::<vertical_poo_runtime::gateway::Envelope>(&duplicate).is_err());
     let mut missing = serde_json::to_value(&before).unwrap();
     missing.as_object_mut().unwrap().remove("current_world");
-    assert!(serde_json::from_value::<cedar_poo_runtime::gateway::Envelope>(missing).is_err());
+    assert!(serde_json::from_value::<vertical_poo_runtime::gateway::Envelope>(missing).is_err());
     live.refresh_facts(&data.empty_current.cases[index], 200)
         .unwrap();
     let fresh = live.envelope();
@@ -715,10 +715,10 @@ fn current_world_is_explicit_and_does_not_replace_the_pinned_publication_world()
     let last = verify_publications(&history, &live.verifying_key(), &live.review_trust())
         .unwrap()
         .unwrap();
-    cedar_poo_runtime::gateway::publication_matches(&fresh.review, &last).unwrap();
+    vertical_poo_runtime::gateway::publication_matches(&fresh.review, &last).unwrap();
     assert_eq!(last.1.world, before.current_world);
     for signed in &fresh.facts {
-        let statement: cedar_poo_runtime::gateway::FactStatement =
+        let statement: vertical_poo_runtime::gateway::FactStatement =
             serde_json::from_slice(&signed.payload).unwrap();
         assert!(
             statement
@@ -732,7 +732,7 @@ fn current_world_is_explicit_and_does_not_replace_the_pinned_publication_world()
 #[test]
 #[ignore = "requires actual Lean Delta output; run just check-reviewed-effects"]
 fn prepared_publication_material_rechecks_changed_keys_bytes_prefixes_and_current_binding() {
-    use cedar_poo_runtime::gateway::{PreparedPublications, public_key, publication_matches};
+    use vertical_poo_runtime::gateway::{PreparedPublications, public_key, publication_matches};
     let (_, data, index) = fixture();
     let (_, live) = install_prepared(&data, index).unwrap();
     let history = live.publication_history().unwrap();

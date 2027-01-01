@@ -1,7 +1,7 @@
-import CedarPooSpec.AgenticAI.Commerce.Presentation
+import VerticalPooSpec.AgenticAI.Commerce.Presentation
 import Lean
-namespace CedarPooSpec.AgenticAI.CommercePresentationTest
-open CedarPooSpec.AgenticAI.Commerce
+namespace VerticalPooSpec.AgenticAI.CommercePresentationTest
+open VerticalPooSpec.AgenticAI.Commerce
 open Lean
 def fresh : PresentationLedger := ⟨"agent/open-mandate-A", 1, none, false, []⟩
 def p : CheckoutPresentation := ⟨"closed-A", "merchant", 10⟩
@@ -32,9 +32,9 @@ private def stateJson (s : PresentationLedger) : Json := Json.mkObj [
   ("pending", match s.pending with | none => Json.null | some p => presentationJson p),
   ("spent", toJson s.spent), ("seen", toJson s.seen)]
 def fixture : Json := Json.mkObj [
-  ("schema", toJson "cedar-poo.commerce.presentation.v1"),
+  ("schema", toJson "vertical-poo.commerce.presentation.v1"),
   ("ap2Revision", toJson "e1ea56db72a6385bce3e5c1112b3a56ce60acb43"),
   ("fresh", stateJson fresh), ("pending", stateJson pending),
   ("rejected", stateJson rejected), ("succeeded", stateJson succeeded)]
-end CedarPooSpec.AgenticAI.CommercePresentationTest
-def main : IO Unit := IO.println CedarPooSpec.AgenticAI.CommercePresentationTest.fixture.compress
+end VerticalPooSpec.AgenticAI.CommercePresentationTest
+def main : IO Unit := IO.println VerticalPooSpec.AgenticAI.CommercePresentationTest.fixture.compress

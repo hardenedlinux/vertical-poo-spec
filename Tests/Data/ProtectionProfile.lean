@@ -1,10 +1,10 @@
-import CedarPooSpec.Data.ProtectionProfile
+import VerticalPooSpec.Data.ProtectionProfile
 import Productions.Data.ProtectedStorageFixture
 
-namespace CedarPooSpec.Data.ProtectionProfileTests
+namespace VerticalPooSpec.Data.ProtectionProfileTests
 
-open CedarPooSpec.Data CedarPooSpec.Data.ProtectionProfile
-open CedarPooSpec.Data.ProtectedStorageFixture
+open VerticalPooSpec.Data VerticalPooSpec.Data.ProtectionProfile
+open VerticalPooSpec.Data.ProtectedStorageFixture
 
 private def revisedIntent? : Option ProtectionIntent :=
   (ProtectionProfile.define "base" baseIntent).toOption.bind fun parent =>
@@ -26,4 +26,4 @@ theorem revisionRetainsCustodyAndSource :
     revisedIntent?.map (·.storage) = some baseIntent.storage := by
   native_decide
 
-end CedarPooSpec.Data.ProtectionProfileTests
+end VerticalPooSpec.Data.ProtectionProfileTests

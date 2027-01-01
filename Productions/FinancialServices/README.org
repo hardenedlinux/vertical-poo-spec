@@ -43,7 +43,7 @@ production treasury business-logic vulnerabilities:
 
 * Layer Isolation & Verification
 
-- [[file:TreasuryAuditFixture.lean][TreasuryAuditFixture]] imports only =CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance=
+- [[file:TreasuryAuditFixture.lean][TreasuryAuditFixture]] imports only =VerticalPooSpec.Vertical.FinancialServices.TreasuryGovernance=
   and =Lean.Data.Json= (zero =Examples/= or =Tests/= dependencies), complying
   strictly with =just check-lean-layers=.
 - =auditReportJson= emits a structured =Lean.Json= summary covering the POO
@@ -51,7 +51,7 @@ production treasury business-logic vulnerabilities:
   verdicts, and the non-vacuous Fedwire multi-party settlement check.
 
 #+begin_src sh
-lake build CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance \
+lake build VerticalPooSpec.Vertical.FinancialServices.TreasuryGovernance \
            Productions.FinancialServices.TreasuryAuditFixture \
            Tests.FinancialServices.TreasuryVulnerabilityAudit
 just check-lean-layers

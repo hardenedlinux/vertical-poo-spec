@@ -1,4 +1,4 @@
-import CedarPooSpec.Functional.Admission
+import VerticalPooSpec.Functional.Admission
 import Examples.Health.AgenticAI.LanguageModel.DisclosureExport
 import Examples.Enterprise.Agent.Fanout.CrossAgentEgressValidatedExport
 import Examples.Enterprise.Personnel.ValidatedExport
@@ -8,8 +8,8 @@ import Tests.Functional.Capabilities
 /-! Pre-C2 algorithms remain independent test references. Production consumers
 use checked selected operations and retain their actual domain admission gates. -/
 
-namespace CedarPooSpec.EffectfulCapabilitiesTest.Reference.Cross
-open CedarPooSpec.CrossAgentEgressExample CedarPooSpec.PolicyModules Cedar.Spec
+namespace VerticalPooSpec.EffectfulCapabilitiesTest.Reference.Cross
+open VerticalPooSpec.CrossAgentEgressExample VerticalPooSpec.PolicyModules Cedar.Spec
 
 def authorized (root : String) (view : LedgerView) (state : State)
     (attempt : Attempt) : Bool :=
@@ -27,7 +27,7 @@ def admit (root : String) (view : LedgerView) (state : State)
 
 def prepare (activeModel : Model) (root : String) (view : LedgerView) (state : State)
     (grantId : String) (effect : BoundEffect) : Option AdmissionTicket :=
-  match CedarPooSpec.Admission.PolicySnapshot.capture activeModel root with
+  match VerticalPooSpec.Admission.PolicySnapshot.capture activeModel root with
   | .error _ => none
   | .ok snapshot =>
       if authorizedBy snapshot.policies view state effect.attempt &&
@@ -67,9 +67,9 @@ def replay (root : String) (view : LedgerView) (initial : State)
   (rows, state)
 
 
-end CedarPooSpec.EffectfulCapabilitiesTest.Reference.Cross
-namespace CedarPooSpec.EffectfulCapabilitiesTest.Reference.Disclosure
-open CedarPooSpec.AgenticAI.LanguageModel.Disclosure
+end VerticalPooSpec.EffectfulCapabilitiesTest.Reference.Cross
+namespace VerticalPooSpec.EffectfulCapabilitiesTest.Reference.Disclosure
+open VerticalPooSpec.AgenticAI.LanguageModel.Disclosure
 open Cedar.Spec (isAuthorized Request)
 
 def authorized (root : String) (state : State) (effect : Effect) : Bool :=
@@ -110,54 +110,54 @@ def release (root : DeployableRoot) (state : State) (effect : Effect) : Option S
   redeem state ticket effect
 
 
-end CedarPooSpec.EffectfulCapabilitiesTest.Reference.Disclosure
+end VerticalPooSpec.EffectfulCapabilitiesTest.Reference.Disclosure
 
 /-! The same synthetic requests and composed policy roots are replayed by
 the official Cedar Rust validator and authorizer. -/
 
-namespace CedarPooSpec.EffectfulCapabilitiesTest.Reference.DisclosureExport
+namespace VerticalPooSpec.EffectfulCapabilitiesTest.Reference.DisclosureExport
 
-open CedarPooSpec.AgenticAI.LanguageModel.Disclosure
+open VerticalPooSpec.AgenticAI.LanguageModel.Disclosure
 
 def manifest : Except String Lean.Json := do
-  let rows ← CedarPooSpec.AgenticAI.LanguageModel.Disclosure.cases.mapM fun (name, root, state, effect, _) =>
-    CedarPooSpec.PolicyJson.authorizationCase name root
+  let rows ← VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.cases.mapM fun (name, root, state, effect, _) =>
+    VerticalPooSpec.PolicyJson.authorizationCase name root
       publicationModel root (projectedRequest state effect) publicationEntities
-  CedarPooSpec.SchemaJson.validatedManifest publicationSchema rows
+  VerticalPooSpec.SchemaJson.validatedManifest publicationSchema rows
 
-end CedarPooSpec.EffectfulCapabilitiesTest.Reference.DisclosureExport
+end VerticalPooSpec.EffectfulCapabilitiesTest.Reference.DisclosureExport
 
-namespace CedarPooSpec.EffectfulCapabilitiesTest.Reference.CrossExport
+namespace VerticalPooSpec.EffectfulCapabilitiesTest.Reference.CrossExport
 
-open CedarPooSpec.CrossAgentEgressExample
+open VerticalPooSpec.CrossAgentEgressExample
 
 /-- Export each request with the exact ledger facts seen before admission. -/
 def manifest : Except String Lean.Json := do
   let mut rows : List Lean.Json := []
   for (name, root, view, attempts, _) in cases do
-    for ((req, _), index) in (CedarPooSpec.EffectfulCapabilitiesTest.Reference.Cross.replay root view {} attempts).1.zipIdx do
-      let row ← CedarPooSpec.PolicyJson.authorizationCase
+    for ((req, _), index) in (VerticalPooSpec.EffectfulCapabilitiesTest.Reference.Cross.replay root view {} attempts).1.zipIdx do
+      let row ← VerticalPooSpec.PolicyJson.authorizationCase
         s!"{name}-step-{index}" root model root req entities
       rows := rows ++ [row]
-  CedarPooSpec.SchemaJson.validatedManifest schema rows
+  VerticalPooSpec.SchemaJson.validatedManifest schema rows
 
-end CedarPooSpec.EffectfulCapabilitiesTest.Reference.CrossExport
+end VerticalPooSpec.EffectfulCapabilitiesTest.Reference.CrossExport
 
-namespace CedarPooSpec.EffectfulCapabilitiesTest.Reference.CustodyExport
+namespace VerticalPooSpec.EffectfulCapabilitiesTest.Reference.CustodyExport
 
-open CedarPooSpec.SourceCustodyExample
+open VerticalPooSpec.SourceCustodyExample
 
-open CedarPooSpec.SourceCustodyValidatedExport (scenarios)
+open VerticalPooSpec.SourceCustodyValidatedExport (scenarios)
 
 def manifest : Except String Lean.Json := do
   let rows ← scenarios.mapM fun (name, root, store, operation) =>
-    CedarPooSpec.PolicyJson.authorizationCase name root model root
+    VerticalPooSpec.PolicyJson.authorizationCase name root model root
       operation.request store
-  CedarPooSpec.SchemaJson.validatedManifest schema rows
+  VerticalPooSpec.SchemaJson.validatedManifest schema rows
 
-end CedarPooSpec.EffectfulCapabilitiesTest.Reference.CustodyExport
-namespace CedarPooSpec.EffectfulCapabilitiesTest
-open Cedar.Spec Cedar.Validation CedarPooSpec.Functional
+end VerticalPooSpec.EffectfulCapabilitiesTest.Reference.CustodyExport
+namespace VerticalPooSpec.EffectfulCapabilitiesTest
+open Cedar.Spec Cedar.Validation VerticalPooSpec.Functional
 
 private def wire (result : Except String Lean.Json) : Except String String :=
   result.map Lean.Json.compress
@@ -248,18 +248,18 @@ example : (match (prepareProgram standard model SchemaProjectionTest.danglingAnc
 end Cross
 
 namespace Disclosure
-open CedarPooSpec.AgenticAI.LanguageModel.Disclosure
+open VerticalPooSpec.AgenticAI.LanguageModel.Disclosure
 
 -- Exactly the fields redeem mutates, including the cumulative cohort and audit.
 def outcome (result : Option State) :=
   result.map fun state => (state.epoch, state.remaining, state.cohort, state.audit)
 
-example : CedarPooSpec.AgenticAI.LanguageModel.Disclosure.cases.all
+example : VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.cases.all
     (fun (_, root, state, effect, _) =>
       authorized root state effect == Reference.Disclosure.authorized root state effect) = true := by
   native_decide
 
-example : CedarPooSpec.AgenticAI.LanguageModel.Disclosure.cases.all
+example : VerticalPooSpec.AgenticAI.LanguageModel.Disclosure.cases.all
     (fun (_, _, state, effect, _) =>
       [DeployableRoot.governed, .incident, .recovered].all fun root =>
         decide (prepare root state effect = Reference.Disclosure.prepare root state effect) &&
@@ -305,13 +305,13 @@ end Custody
 open Lean in
 run_cmd do
   let allowed := ["propext", "Classical.choice", "Quot.sound"]
-  for declaration in [``CedarPooSpec.Functional.Ready.policySnapshot_compiled,
-      ``CedarPooSpec.Functional.Refreshed.compiled,
-      ``CedarPooSpec.Functional.Refreshed.allowed_eq] do
+  for declaration in [``VerticalPooSpec.Functional.Ready.policySnapshot_compiled,
+      ``VerticalPooSpec.Functional.Refreshed.compiled,
+      ``VerticalPooSpec.Functional.Refreshed.allowed_eq] do
     let dependencies ← collectAxioms declaration
     for dependency in dependencies do
       unless allowed.contains dependency.toString do
         throwError "Functional admission axiom boundary changed: {declaration}: {dependency}"
   logInfo "FUNCTIONAL-CEDAR-ADMISSION-AXIOMS-OK three universal snapshot/refresh proofs"
 
-end CedarPooSpec.EffectfulCapabilitiesTest
+end VerticalPooSpec.EffectfulCapabilitiesTest

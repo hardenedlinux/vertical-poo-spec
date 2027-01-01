@@ -1,5 +1,5 @@
 //! Python is a consumer of the existing typed Rust runtime, never its semantic owner.
-use cedar_poo_runtime::{Manifest, SchemaEvolutionBundle, ValidatedManifest};
+use vertical_poo_runtime::{Manifest, SchemaEvolutionBundle, ValidatedManifest};
 use pyo3::exceptions::PyValueError;
 use pyo3::types::{PyBytes, PyModule, PyModuleMethods};
 use pyo3::{Bound, PyResult, Python, pyfunction, pymodule, wrap_pyfunction};
@@ -13,17 +13,17 @@ fn encode(value: &impl Serialize) -> Result<Vec<u8>, String> {
 fn replay(input: &[u8]) -> Result<Vec<u8>, String> {
     let manifest: Manifest =
         serde_json::from_slice(input).map_err(|error| format!("manifest JSON: {error}"))?;
-    encode(&cedar_poo_runtime::replay_manifest(&manifest)?)
+    encode(&vertical_poo_runtime::replay_manifest(&manifest)?)
 }
 fn replay_validated(input: &[u8]) -> Result<Vec<u8>, String> {
     let manifest: ValidatedManifest = serde_json::from_slice(input)
         .map_err(|error| format!("validated manifest JSON: {error}"))?;
-    encode(&cedar_poo_runtime::replay_validated_manifest(&manifest)?)
+    encode(&vertical_poo_runtime::replay_validated_manifest(&manifest)?)
 }
 fn replay_revision(input: &[u8]) -> Result<Vec<u8>, String> {
     let bundle: SchemaEvolutionBundle = serde_json::from_slice(input)
         .map_err(|error| format!("schema evolution bundle JSON: {error}"))?;
-    encode(&cedar_poo_runtime::replay_schema_only_revision(&bundle)?)
+    encode(&vertical_poo_runtime::replay_schema_only_revision(&bundle)?)
 }
 fn native_bytes<'py>(
     py: Python<'py>,

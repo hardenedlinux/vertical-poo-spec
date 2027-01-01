@@ -6,7 +6,7 @@ use crate::gateway::{
     ReviewBinding, ReviewRecord, Signed, Version, verify_publications,
 };
 use crate::{Case, ReplayReceipt, json_sha256, value_sha256};
-use cedar_poo_core::SchemaSourceJson;
+use vertical_poo_core::SchemaSourceJson;
 use std::sync::Arc;
 
 /// A trusted review submission contains source bytes, not a caller no-gain flag.

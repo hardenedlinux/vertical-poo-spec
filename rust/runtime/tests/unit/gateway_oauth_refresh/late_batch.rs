@@ -16,7 +16,7 @@ use crate::gateway::{
     ProviderAuditTrust, ProviderJournal, ProviderOutcome, Reconciliation, Signed, Witness,
     WitnessFrontier, reconcile_intent, verify,
 };
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};

@@ -1,10 +1,10 @@
 //! In-memory admission and release boundary for a Google SDP table effect.
 //! The caller owns authenticated transport, approval facts, and durable storage.
 
-use cedar_poo_pseudonymization::google_sdp::{
+use vertical_poo_pseudonymization::google_sdp::{
     CheckedTableOutput, GoogleSdpResponse, SelectedTabularInput, TabularAesSiv, WrappedKeyBinding,
 };
-use cedar_poo_runtime::{Case, ValidatedManifest, replay_validated_manifest};
+use vertical_poo_runtime::{Case, ValidatedManifest, replay_validated_manifest};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};

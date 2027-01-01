@@ -1,7 +1,7 @@
-import CedarPooSpec.Scenarios
+import VerticalPooSpec.Scenarios
 
-namespace CedarPooSpec.ScenariosTest
-open CedarPooSpec.Scenarios
+namespace VerticalPooSpec.ScenariosTest
+open VerticalPooSpec.Scenarios
 
 def synthetic : Metadata :=
   { id := "wallet-base", title := "Synthetic wallet", domain := "financial-services",
@@ -46,4 +46,4 @@ def child := derive parent incident (· + 1)
 #print axioms derivation_retains_parent
 #print axioms derivation_preserves_binding
 #print axioms invocation_retains_metadata
-end CedarPooSpec.ScenariosTest
+end VerticalPooSpec.ScenariosTest

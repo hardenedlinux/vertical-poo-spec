@@ -1,5 +1,5 @@
 use super::CatalogSources;
-use cedar_poo_core::JsonSourceIdentity;
+use vertical_poo_core::JsonSourceIdentity;
 use serde_json::{Value, json};
 use std::ops::Deref;
 fn source() -> Value {

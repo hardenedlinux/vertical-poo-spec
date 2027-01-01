@@ -1,6 +1,6 @@
 use super::{DurableRefreshLedger, durable_directory};
 use crate::gateway::oauth_refresh_durable::EffectStatus;
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 
 #[test]
 fn durable_restore_requires_explicit_effect_inventory() {

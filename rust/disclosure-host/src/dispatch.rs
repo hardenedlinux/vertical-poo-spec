@@ -1,9 +1,9 @@
 //! Trusted local persistence and a simulated final receiver for disclosure.
 use super::Effect;
-use cedar_poo_core::operation_identity::OperationId;
-pub use cedar_poo_core::operation_identity::ReceiverCut;
-use cedar_poo_runtime::gateway::{Signed, public_key, verify};
-use cedar_poo_runtime::gateway_source_sha256;
+use vertical_poo_core::operation_identity::OperationId;
+pub use vertical_poo_core::operation_identity::ReceiverCut;
+use vertical_poo_runtime::gateway::{Signed, public_key, verify};
+use vertical_poo_runtime::gateway_source_sha256;
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read};
@@ -53,7 +53,7 @@ impl DispatchBinding {
             .as_ref()
             .map(|d| (&d.before, &d.after));
         let digest = gateway_source_sha256(&(
-            "cedar-poo/disclosure-effect/v1",
+            "vertical-poo/disclosure-effect/v1",
             &effect.operation_id.0,
             &effect.sources,
             &effect.destination,
@@ -82,7 +82,7 @@ pub struct DisclosureOutcome {
 }
 
 impl DisclosureOutcome {
-    pub const DOMAIN: &str = "cedar-poo/disclosure-outcome/v1";
+    pub const DOMAIN: &str = "vertical-poo/disclosure-outcome/v1";
 }
 
 /// One trusted, non-rollback directory per workflow authority. Records are
@@ -318,7 +318,7 @@ fn receiver_point(directory: &Path) -> Result<AcknowledgedImage, String> {
         return Err("missing committed receiver cut".into());
     }
     sync_directory(directory)?;
-    AcknowledgedImage::capture("cedar-poo/disclosure-receiver-image/v1", &files)
+    AcknowledgedImage::capture("vertical-poo/disclosure-receiver-image/v1", &files)
 }
 
 fn is_digest(name: &str) -> bool {

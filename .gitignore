@@ -22,6 +22,6 @@ __pycache__/
 /.cache/render/
 
 # Local maturin editable build products; publish wheels as CI artifacts only.
-/python/packages/bridge/src/cedar_poo_bridge/_native*.so
-/python/packages/bridge/src/cedar_poo_bridge/_native*.pyd
-/python/packages/bridge/src/cedar_poo_bridge/_native*.dylib
+/python/packages/bridge/src/vertical_poo_bridge/_native*.so
+/python/packages/bridge/src/vertical_poo_bridge/_native*.pyd
+/python/packages/bridge/src/vertical_poo_bridge/_native*.dylib

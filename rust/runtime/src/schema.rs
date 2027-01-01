@@ -14,7 +14,7 @@ use std::time::Instant;
 /// A schema-bearing manifest intended for admission as a deployment candidate.
 #[derive(Debug, Deserialize)]
 pub struct ValidatedManifest {
-    pub schema: cedar_poo_core::SchemaSourceJson,
+    pub schema: vertical_poo_core::SchemaSourceJson,
     #[serde(deserialize_with = "crate::input::cases")]
     pub cases: Vec<Case>,
 }

@@ -1,8 +1,8 @@
-import CedarPooSpec.Functional.ObjectProfile
+import VerticalPooSpec.Functional.ObjectProfile
 
 /-! Native workload inputs; actual admission and projection remain shared. -/
-namespace CedarPooSpec.FunctionalProfileWorkloads
-open LeanPoo CedarPooSpec.Functional.ObjectProfile
+namespace VerticalPooSpec.FunctionalProfileWorkloads
+open LeanPoo VerticalPooSpec.Functional.ObjectProfile
 
 structure Probe where
   name : String
@@ -54,4 +54,4 @@ def run (probe : Probe) : IO Unit := do
       IO.println s!"PROFILE-PREP name={probe.name} mode={mode} sample={sample} iterations=128 fields={probe.fields} cold_ns={coldNs} shared_ns={sharedNs} cold_small_allocation_heartbeats={coldAlloc} shared_small_allocation_heartbeats={sharedAlloc} checksum={checksum}"
       IO.println s!"measurement: profile.{probe.name}.{mode}.cold.sample{sample} {coldNs} ns"
       IO.println s!"measurement: profile.{probe.name}.{mode}.shared.sample{sample} {sharedNs} ns"
-end CedarPooSpec.FunctionalProfileWorkloads
+end VerticalPooSpec.FunctionalProfileWorkloads

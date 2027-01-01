@@ -17,8 +17,16 @@ async function observe(raw:string){
  try{return await readProofMap(model,'ZeroTrustProofs');}
  finally{await model.close();console.log('SDK-PROOF-STAGES',JSON.stringify({sourceSHA256:Bun.SHA256.hash(raw,'hex'),connect_ms:connected-started,parse_ms:parsed-connected,observe_ms:performance.now()-parsed}));}
 }
+const leanExec=(()=>{
+ const probed=Bun.spawnSync(['lake','env','sh','-c','printf "%s\\n%s" "$(which lean)" "$LEAN_PATH"'],{cwd:root.pathname});
+ if(probed.exitCode===0){
+  const[bin,leanPath]=new TextDecoder().decode(probed.stdout).split('\n');
+  if(bin&&leanPath)return{cmd:[bin,'-M','2048','-T','10000000','--stdin'],env:{...process.env,LEAN_PATH:leanPath}};
+ }
+ return{cmd:['lake','env','lean','-M','2048','-T','10000000','--stdin'],env:process.env};
+})();
 function check(map:ProofMap){
- const checked=Bun.spawnSync(['lake','env','lean','-M','2048','-T','10000000','--stdin'],{cwd:root.pathname,stdin:Buffer.from(leanProofCheck(map))});
+ const checked=Bun.spawnSync(leanExec.cmd,{cwd:root.pathname,env:leanExec.env,stdin:Buffer.from(leanProofCheck(map))});
  return{code:checked.exitCode,signal:checked.signalCode,stdout:new TextDecoder().decode(checked.stdout),stderr:new TextDecoder().decode(checked.stderr)};
 }
 const raw=()=>readFile(new URL(source,root),'utf8');
@@ -42,7 +50,7 @@ test('SDK observation tolerates formatting and discovers added declarations with
  const original=await raw(),baseline=await observe(original);
  const reformatted=await observe(original.replace('part required : Definition;','// SDK owns syntax\n part\n required :\n Definition;'));
  expect(reformatted.cards).toEqual(baseline.cards);expect(reformatted.uses).toEqual(baseline.uses);
- const extra='part additional : Definition; attribute additionalSymbol : String = "CedarPooSpec.ZeroTrust.Framework"; attribute additionalSource : String = "CedarPooSpec/ZeroTrust/Model.lean";';
+ const extra='part additional : Definition; attribute additionalSymbol : String = "VerticalPooSpec.ZeroTrust.Framework"; attribute additionalSource : String = "VerticalPooSpec/ZeroTrust/Model.lean";';
  const expanded=await observe(original.replace('view model {',extra+'\nview model {'));
  expect(expanded.cards.length).toBe(baseline.cards.length+1);expect(expanded.cards.some(card=>card.id==='ZeroTrustProofs::additional')).toBe(true);
 },30000);
@@ -56,9 +64,9 @@ test('SDK proof contracts reject missing metadata, invalid roles and unresolved/
  await expect(observe('package ZeroTrustProofs {}')).rejects.toThrow('Empty');
 },30000);
 const negativeChecks:[string,(source:string)=>string,string][]=[
- ['missing declaration',source=>source.replace('CedarPooSpec.ZeroTrust.Framework.required','CedarPooSpec.ZeroTrust.Framework.notDeclared'),'missing diagram declaration'],
+ ['missing declaration',source=>source.replace('VerticalPooSpec.ZeroTrust.Framework.required','VerticalPooSpec.ZeroTrust.Framework.notDeclared'),'missing diagram declaration'],
  ['false theorem role',source=>source.replace('part required : Definition;','part required : KernelLaw;'),'not a theorem'],
- ['source module drift',source=>source.replace('attribute requiredSource : String = "CedarPooSpec/ZeroTrust/Composition.lean"','attribute requiredSource : String = "CedarPooSpec/ZeroTrust/Model.lean"'),'declaration/source mismatch'],
+ ['source module drift',source=>source.replace('attribute requiredSource : String = "VerticalPooSpec/ZeroTrust/Composition.lean"','attribute requiredSource : String = "VerticalPooSpec/ZeroTrust/Model.lean"'),'declaration/source mismatch'],
  ['fabricated lemma use',source=>source.replace('("ZeroTrustProofs::usage")','("ZeroTrustProofs::refinement")').replace('view model {','connection fabricated connect refinement to recovery;\n view model { expose fabricated;'),'lemma edge absent from proof term'],
 ];
 for(const[name,change,message]of negativeChecks)test('native Lean refuses '+name,async()=>{
@@ -75,7 +83,7 @@ test('activity diagrams bind actual Lean API and Final field declarations withou
    expect(receipt.proofClaims.record?.fields).toHaveLength(8);
    const missing=check({...receipt.proofClaims,record:{symbol:receipt.proofClaims.record!.symbol,fields:receipt.proofClaims.record!.fields.slice(1)}});
    expect(missing.code).not.toBe(0);expect(missing.stdout+missing.stderr).toContain('task fields are incomplete');
-   const substituted=check({...receipt.proofClaims,record:{symbol:receipt.proofClaims.record!.symbol,fields:receipt.proofClaims.record!.fields.map((field,index)=>index===0?'CedarPooSpec.Gateway.PublicationReview.Final.approved':field)}});
+   const substituted=check({...receipt.proofClaims,record:{symbol:receipt.proofClaims.record!.symbol,fields:receipt.proofClaims.record!.fields.map((field,index)=>index===0?'VerticalPooSpec.Gateway.PublicationReview.Final.approved':field)}});
    expect(substituted.code).not.toBe(0);expect(substituted.stdout+substituted.stderr).toContain('task fields are incomplete');
   }
   const result=check(receipt.proofClaims);

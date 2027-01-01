@@ -1,4 +1,4 @@
-import CedarPooSpec.Gateway.OAuthReceiver
+import VerticalPooSpec.Gateway.OAuthReceiver
 
 namespace Tests.Gateway.RecoveryPlan
 
@@ -105,7 +105,7 @@ def Round.toJson (round : Round) : Lean.Json := Lean.Json.mkObj [
   ("steps", Lean.Json.arr (round.steps.map Step.toJson).toArray)]
 
 def fixture : Lean.Json := Lean.Json.mkObj [
-  ("format", Lean.toJson "cedar-poo-legacy-recovery-plan-v4"),
+  ("format", Lean.toJson "vertical-poo-legacy-recovery-plan-v4"),
   ("scope", Lean.toJson "settled-read-only-recovery"),
   ("identity_mapping", Lean.toJson "operation-authority-provider-and-exact-signed-sources"),
   ("rounds", Lean.Json.arr (rounds.map Round.toJson).toArray)]

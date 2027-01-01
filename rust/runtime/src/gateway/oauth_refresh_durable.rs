@@ -14,10 +14,10 @@ use crate::gateway::{
     WitnessFrontier,
 };
 use crate::gateway::{Envelope, PreparedEffect, Simulator};
-use cedar_poo_commerce::admission::{
+use vertical_poo_commerce::admission::{
     AdmittedDelegation, CommerceAdmissionHost, DelegatedAdmissionRequest, PurchaseCharge,
 };
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use p256::ecdsa::VerifyingKey;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -154,7 +154,7 @@ impl Image {
 
     fn inventory_identity(&self) -> Result<String, String> {
         crate::json_sha256(&(
-            "cedar-poo-effect-inventory-v1",
+            "vertical-poo-effect-inventory-v1",
             &self.reserved,
             &self.effects,
         ))
@@ -183,7 +183,7 @@ impl DelegatedPaymentUse<'_> {
     /// Signature and current authority checks run during final mediation.
     pub fn commitment(&self) -> Result<String, String> {
         crate::json_sha256(&(
-            "cedar-poo-delegated-purchase-v1",
+            "vertical-poo-delegated-purchase-v1",
             self.request.lean_lineage,
             self.request.lean_offer,
         ))

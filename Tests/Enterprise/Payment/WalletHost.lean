@@ -1,9 +1,9 @@
 import Examples.Scenarios.FinancialServices.Wallet.Binance2026Host
 
-namespace CedarPooSpec.WalletHostTest
-open CedarPooSpec.Vertical.FinancialServices
-open CedarPooSpec.WalletSigningExample
-open CedarPooSpec.Binance2026Scenario.HostBoundary PaymentHost
+namespace VerticalPooSpec.WalletHostTest
+open VerticalPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.WalletSigningExample
+open VerticalPooSpec.Binance2026Scenario.HostBoundary PaymentHost
 
 example : plan.valid := by native_decide
 example : (observations.map (·.admitted)) = [true,false,false,false,false,false,false] := by native_decide
@@ -12,8 +12,8 @@ example : emitted.next.pending = none ∧ emitted.next.unknown = true := by nati
 example : PaymentHost.prepare host emitted.next (input emitted.next) = none := by native_decide
 example : PaymentHost.emit host (emitted.next.refresh current) (input emitted.next) plan ack = none := by native_decide
 
-example : (CedarPooSpec.Attackers.run surface foothold campaign).outputs.length = 0 := by native_decide
-example : (CedarPooSpec.Attackers.run surface
+example : (VerticalPooSpec.Attackers.run surface foothold campaign).outputs.length = 0 := by native_decide
+example : (VerticalPooSpec.Attackers.run surface
     { foothold with known := [.signerNetwork, .signerCredential] }
     [.call (input state), .call (input state)]).outputs.length = 1 := by native_decide
 
@@ -87,4 +87,4 @@ example : (PaymentHost.prepare host state (input state)).isSome = true := by nat
 #print axioms unknown_cannot_prepare
 #print axioms requirement_preserves_original
 #print axioms invocation_retains_plan
-end CedarPooSpec.WalletHostTest
+end VerticalPooSpec.WalletHostTest

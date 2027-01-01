@@ -1,8 +1,8 @@
-use cedar_poo_commerce::projection::{
+use vertical_poo_commerce::projection::{
     LeanMandateClaims, LeanOfferClaims, mandate_claims, mandate_matches, offer_claims,
     offer_matches,
 };
-use cedar_poo_commerce::signatures::{
+use vertical_poo_commerce::signatures::{
     MandateOfferTrust, MandatePayload, OfferPayload, PrincipalId, delegation_signing_bytes,
     sha256_hex,
 };
@@ -24,8 +24,8 @@ fn key_hex(key: &SigningKey) -> String {
 }
 
 fn verified_evidence() -> (
-    cedar_poo_commerce::signatures::VerifiedMandate,
-    cedar_poo_commerce::signatures::VerifiedOffer,
+    vertical_poo_commerce::signatures::VerifiedMandate,
+    vertical_poo_commerce::signatures::VerifiedOffer,
 ) {
     let principal_key = signer(1);
     let agent_key = signer(2);

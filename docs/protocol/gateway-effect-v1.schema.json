@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:cedar-poo:gateway-effect:1.0",
+  "$id": "urn:vertical-poo:gateway-effect:1.0",
   "title": "Cedar POO Gateway Effect Protocol 1.0",
   "$ref": "#/$defs/envelope",
   "$defs": {

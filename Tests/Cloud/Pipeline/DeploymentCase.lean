@@ -1,9 +1,9 @@
 import Examples.Cloud.Pipeline.DeploymentCase
 
-namespace CedarPooSpec.Cloud.Pipeline.DeploymentCaseTest
+namespace VerticalPooSpec.Cloud.Pipeline.DeploymentCaseTest
 
-open CedarPooSpec.Cloud.Pipeline.DeploymentCase
-open CedarPooSpec.PolicyModules
+open VerticalPooSpec.Cloud.Pipeline.DeploymentCase
+open VerticalPooSpec.PolicyModules
 
 theorem schemaValid : schema.validateWellFormed.isOk = true := by native_decide
 
@@ -21,8 +21,8 @@ theorem selectedRootsPublish :
 theorem incidentChangesOnlyTwoOwnedQuarantines :
     ((model.compileRevision "DeploymentReady" "DeploymentIncident").toOption.get
       (by native_decide)).changedPolicyIds =
-        [CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.incident.policyId,
+        [VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.incident.policyId,
           deploymentIncident.policyId] := by
   native_decide
 
-end CedarPooSpec.Cloud.Pipeline.DeploymentCaseTest
+end VerticalPooSpec.Cloud.Pipeline.DeploymentCaseTest

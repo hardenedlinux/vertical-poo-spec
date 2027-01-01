@@ -1,13 +1,13 @@
-import CedarPooSpec.Attackers.ProfileObject
-import CedarPooSpec.Vertical.FinancialServices.PaymentContainment
+import VerticalPooSpec.Attackers.ProfileObject
+import VerticalPooSpec.Vertical.FinancialServices.PaymentContainment
 import Examples.Scenarios.FinancialServices.Wallet.Base
 
 /-! Attacker capabilities and executable traces for the financial case.
 This graph encodes the public high-level campaign, not undisclosed exploits.
 Its independent workflow and signing roots are explicit separation premises. -/
-namespace CedarPooSpec.Binance2026Scenario
-open CedarPooSpec.Vertical.FinancialServices PaymentSigning
-open CedarPooSpec.WalletSigningExample CedarPooSpec.Attackers
+namespace VerticalPooSpec.Binance2026Scenario
+open VerticalPooSpec.Vertical.FinancialServices PaymentSigning
+open VerticalPooSpec.WalletSigningExample VerticalPooSpec.Attackers
 
 inductive Capability where
   | engineerBEndpoint | internalAI | engineerAEndpoint | engineerCEndpoint
@@ -65,7 +65,7 @@ def model := selectedModel.get (by native_decide)
 
 /-- Reported dates are UTC source claims from the initial report, not an
 assertion that undisclosed exploit mechanics have been reproduced. -/
-def metadata : CedarPooSpec.Scenarios.Metadata :=
+def metadata : VerticalPooSpec.Scenarios.Metadata :=
   { id := "binance-2026-10-29", title := "Binance wallet-signing incident",
     domain := "financial-services/payment", summary := "Endpoint and AI-tool compromise through deployment authority to wallet signing and persistent delegation",
     kind := .reportedIncident,
@@ -80,7 +80,7 @@ def metadata : CedarPooSpec.Scenarios.Metadata :=
       "Synthetic control-flow model; no malware, MPC/HSM or EVM reproduction"] }
 
 def scenario :=
-  (CedarPooSpec.Scenarios.derive CedarPooSpec.WalletSigningExample.scenario metadata
+  (VerticalPooSpec.Scenarios.derive VerticalPooSpec.WalletSigningExample.scenario metadata
     (fun wallet => (wallet, model))).toOption.get (by native_decide)
 
 def reachable (known : List Capability) (input : PaymentSigning.Request) : Bool :=
@@ -140,7 +140,7 @@ theorem attacker_outputs_are_checked (actions : List (Action Capability PaymentS
     (by simp [foothold, ProfileObject.Certified.initialState]) actions
 
 namespace Containment
-open CedarPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.Vertical.FinancialServices
 
 def clean : PaymentContainment.Snapshot :=
   ⟨scenario.model.1.1, { exposure with code := none }⟩
@@ -194,7 +194,7 @@ structure ReplayStage where
 
 private def replayStage (id : String) (reportedOn : Option String) (actions : List (Action Capability PaymentSigning.Request))
     (goal : Capability) : ReplayStage :=
-  let observed := CedarPooSpec.Attackers.run Containment.surface Containment.foothold actions
+  let observed := VerticalPooSpec.Attackers.run Containment.surface Containment.foothold actions
   { id, reportedOn, reached := decide (goal ∈ observed.known),
     signerReachable := reachable observed.known deploymentRequest,
     signatures := observed.outputs.length, refused := observed.refused }
@@ -207,4 +207,4 @@ def replayStages : List ReplayStage := [
 
 
 
-end CedarPooSpec.Binance2026Scenario
+end VerticalPooSpec.Binance2026Scenario

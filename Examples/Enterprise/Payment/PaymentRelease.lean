@@ -1,6 +1,6 @@
-import CedarPooSpec.Governance.SeparationOfDuties
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Vertical.FinancialServices.ControllerReleaseProfile
+import VerticalPooSpec.Governance.SeparationOfDuties
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Vertical.FinancialServices.ControllerReleaseProfile
 
 /-!
 Two authorization queries form one payment release. The controls illustrate
@@ -8,11 +8,11 @@ separation of duties and compound authorization; all amounts and identities
 are fictive application assumptions.
 -/
 
-namespace CedarPooSpec.PaymentReleaseExample
+namespace VerticalPooSpec.PaymentReleaseExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance
-open CedarPooSpec.Vertical.FinancialServices
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance
+open VerticalPooSpec.Vertical.FinancialServices
 
 def userType : EntityType := ⟨"User", []⟩
 def roleType : EntityType := ⟨"Role", []⟩
@@ -116,9 +116,9 @@ def controllerProfile : ControllerReleaseProfile.Object :=
     (by native_decide)
 
 /-- One admission for all projections of this exact immutable profile. -/
-def controllerProfileAccess : CedarPooSpec.Functional.ObjectProfile.Session ControllerReleaseProfile.contract (CedarPooSpec.Functional.ObjectProfile.factory ControllerReleaseProfile.contract) controllerProfile :=
-  (CedarPooSpec.Functional.ObjectProfile.Session.open ControllerReleaseProfile.contract
-    (CedarPooSpec.Functional.ObjectProfile.factory ControllerReleaseProfile.contract) controllerProfile).toOption.get (by native_decide)
+def controllerProfileAccess : VerticalPooSpec.Functional.ObjectProfile.Session ControllerReleaseProfile.contract (VerticalPooSpec.Functional.ObjectProfile.factory ControllerReleaseProfile.contract) controllerProfile :=
+  (VerticalPooSpec.Functional.ObjectProfile.Session.open ControllerReleaseProfile.contract
+    (VerticalPooSpec.Functional.ObjectProfile.factory ControllerReleaseProfile.contract) controllerProfile).toOption.get (by native_decide)
 
 def controllerRelease : ControllerRelease :=
   (controllerProfileAccess.read .control).get (by native_decide)
@@ -161,8 +161,8 @@ def model : Model := modelResult.toOption.get (by native_decide)
 def roots : List String :=
   ["Base", "Threshold", "Duties", "Risk", "Retired", "Integrated", "Restricted"]
 
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema roots
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema roots
       (by native_decide)
 
 def request (principal action resource : EntityUID) : Request :=
@@ -170,8 +170,8 @@ def request (principal action resource : EntityUID) : Request :=
 
 def authorized
      (root : String) (principal action resource : EntityUID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PaymentReleaseExample.model CedarPooSpec.PaymentReleaseExample.schema :=
-      CedarPooSpec.PaymentReleaseExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PaymentReleaseExample.model VerticalPooSpec.PaymentReleaseExample.schema :=
+      VerticalPooSpec.PaymentReleaseExample.program) : Bool :=
   match programContext.authorize root [request principal action resource] entities with
   | .error _ => false
   | .ok receipt => receipt.allowed
@@ -179,8 +179,8 @@ def authorized
 /-- The application must require both permissions on the same payment snapshot. -/
 def releaseOperation
      (root : String) (preparer releaser resource : EntityUID)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PaymentReleaseExample.model CedarPooSpec.PaymentReleaseExample.schema :=
-      CedarPooSpec.PaymentReleaseExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PaymentReleaseExample.model VerticalPooSpec.PaymentReleaseExample.schema :=
+      VerticalPooSpec.PaymentReleaseExample.program) : Bool :=
   let requests := [request preparer prepare resource, request releaser release resource]
   match programContext.authorize root requests entities with
   | .error _ => false
@@ -209,8 +209,8 @@ def branchCases : List (String × String × EntityUID × EntityUID × EntityUID 
   ("integrated-unmatched-release-probe", "Integrated", bob, release, unmatched, .deny)]
 
 def operationsExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PaymentReleaseExample.model CedarPooSpec.PaymentReleaseExample.schema :=
-      CedarPooSpec.PaymentReleaseExample.program) : Bool := operationCases.all fun (_, root, preparer, releaser, resource, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PaymentReleaseExample.model VerticalPooSpec.PaymentReleaseExample.schema :=
+      VerticalPooSpec.PaymentReleaseExample.program) : Bool := operationCases.all fun (_, root, preparer, releaser, resource, expected) =>
   (releaseOperation (programContext := programContext)) root preparer releaser resource == expected
 
 theorem operationsExactFully : operationsExact = true := by native_decide
@@ -221,8 +221,8 @@ theorem emptyCompoundRejected :
      | .error _ => false) = false := by native_decide
 
 def branchCasesExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PaymentReleaseExample.model CedarPooSpec.PaymentReleaseExample.schema :=
-      CedarPooSpec.PaymentReleaseExample.program) : Bool := branchCases.all fun (_, root, principal, action, resource, expected) =>
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PaymentReleaseExample.model VerticalPooSpec.PaymentReleaseExample.schema :=
+      VerticalPooSpec.PaymentReleaseExample.program) : Bool := branchCases.all fun (_, root, principal, action, resource, expected) =>
   match programContext.response root (request principal action resource) entities with
   | .error _ => false
   | .ok response =>
@@ -231,8 +231,8 @@ def branchCasesExact
 theorem branchCasesExactFully : branchCasesExact = true := by native_decide
 
 def controlsNeedComposition
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PaymentReleaseExample.model CedarPooSpec.PaymentReleaseExample.schema :=
-      CedarPooSpec.PaymentReleaseExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PaymentReleaseExample.model VerticalPooSpec.PaymentReleaseExample.schema :=
+      VerticalPooSpec.PaymentReleaseExample.program) : Bool :=
   (releaseOperation (programContext := programContext)) "Base" dave dave sameActor &&
   !(releaseOperation (programContext := programContext)) "Duties" dave dave sameActor &&
   (releaseOperation (programContext := programContext)) "Threshold" alice bob large &&
@@ -263,10 +263,10 @@ theorem validatedIntegrated :
   native_decide
 
 def allRootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PaymentReleaseExample.model CedarPooSpec.PaymentReleaseExample.schema :=
-      CedarPooSpec.PaymentReleaseExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PaymentReleaseExample.model VerticalPooSpec.PaymentReleaseExample.schema :=
+      VerticalPooSpec.PaymentReleaseExample.program) : Bool :=
   roots.all fun root => (programContext.publish root).isOk
 
 theorem allRootsValidatedFully : allRootsValidated = true := by native_decide
 
-end CedarPooSpec.PaymentReleaseExample
+end VerticalPooSpec.PaymentReleaseExample

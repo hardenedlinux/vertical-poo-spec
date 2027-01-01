@@ -1,6 +1,6 @@
 import Examples.Health.Interoperability.UnitedStatesPayer
-import CedarPooSpec.Admission.BoundOperation
-import CedarPooSpec.Vertical.Health.ClinicalEvidence
+import VerticalPooSpec.Admission.BoundOperation
+import VerticalPooSpec.Vertical.Health.ClinicalEvidence
 
 /-!
 Synthetic Host projection for one Provider Access operation. The Host must
@@ -8,11 +8,11 @@ authenticate the validator result and actual patient, consent, treatment
 relationship, and resource bytes before constructing these values.
 -/
 
-namespace CedarPooSpec.UnitedStatesPayerExample.Admission
+namespace VerticalPooSpec.UnitedStatesPayerExample.Admission
 
-open Cedar.Spec CedarPooSpec.Admission CedarPooSpec.UnitedStatesPayerExample
-open CedarPooSpec.Vertical.Health.ClinicalEvidence
-open CedarPooSpec.Vertical.Health.Region.PackageMetadata
+open Cedar.Spec VerticalPooSpec.Admission VerticalPooSpec.UnitedStatesPayerExample
+open VerticalPooSpec.Vertical.Health.ClinicalEvidence
+open VerticalPooSpec.Vertical.Health.Region.PackageMetadata
 
 structure Effect where
   actor : EntityUID
@@ -144,4 +144,4 @@ def projectedCasesConform : Bool := projectedCases.all fun (_, req, expected) =>
 theorem projectedCasesConformFully : projectedCasesConform = true := by
   native_decide
 
-end CedarPooSpec.UnitedStatesPayerExample.Admission
+end VerticalPooSpec.UnitedStatesPayerExample.Admission

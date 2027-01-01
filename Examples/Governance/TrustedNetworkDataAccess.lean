@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Governance.AttestedDataAccess
-import CedarPooSpec.PolicyJson
-import CedarPooSpec.Admission.SourceNetwork
+import VerticalPooSpec.PolicyJson
+import VerticalPooSpec.Admission.SourceNetwork
 
 /-!
 A network-boundary revision of the attested-data scenario. An upstream gateway
@@ -9,12 +9,12 @@ projects the verified source IP as a Cedar extension value; this model does
 not authenticate the address or enforce the returned decision.
 -/
 
-namespace CedarPooSpec.TrustedNetworkDataAccessExample
+namespace VerticalPooSpec.TrustedNetworkDataAccessExample
 
-open Cedar.Spec Cedar.Validation Cedar.Data CedarPooSpec.PolicyModules
-open CedarPooSpec.AttestedDataAccessExample
-open CedarPooSpec.AttestedManifest
-open CedarPooSpec.Admission
+open Cedar.Spec Cedar.Validation Cedar.Data VerticalPooSpec.PolicyModules
+open VerticalPooSpec.AttestedDataAccessExample
+open VerticalPooSpec.AttestedManifest
+open VerticalPooSpec.Admission
 
 def networkControl (range : String) : SourceNetwork :=
   { policyId := "network-boundary",
@@ -43,7 +43,7 @@ def boundaries : List NetworkBoundary := [corporate, enclave]
 def networkModelResult : Except LeanPoo.C4.Error Model :=
   boundaries.foldlM (fun current boundary =>
     current.extend boundary.name boundary.parent [boundary.edit])
-    CedarPooSpec.AttestedDataAccessExample.model
+    VerticalPooSpec.AttestedDataAccessExample.model
 
 def networkModel : Model := networkModelResult.toOption.get (by native_decide)
 
@@ -64,8 +64,8 @@ def networkSchema : Schema :=
   ⟨schemaWithClassification.ets, Map.make [(queryAction, networkActionEntry)]⟩
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def networkProgram : CedarPooSpec.Functional.Program networkModel networkSchema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def networkProgram : VerticalPooSpec.Functional.Program networkModel networkSchema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     networkModel networkSchema (networkModel.modules.map (·.name)) (by native_decide)
 
 def networkEntities : Entities := Map.make
@@ -108,8 +108,8 @@ def cases : List (String × String × Request × Decision) := [
     requestWithIp financeDataset {} officeIp, .deny)]
 
 def decisionsExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.TrustedNetworkDataAccessExample.networkModel CedarPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
-      CedarPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.TrustedNetworkDataAccessExample.networkModel VerticalPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
+      VerticalPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Bool :=
   cases.all fun (_, root, req, expected) =>
     match programContext.response root req networkEntities with
     | .error _ => false
@@ -141,4 +141,4 @@ def earlierRootAllowsExternal : Bool :=
 
 theorem externalAccessClosed : earlierRootAllowsExternal = true := by native_decide
 
-end CedarPooSpec.TrustedNetworkDataAccessExample
+end VerticalPooSpec.TrustedNetworkDataAccessExample

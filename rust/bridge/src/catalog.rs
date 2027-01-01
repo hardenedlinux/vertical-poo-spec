@@ -2,7 +2,7 @@
 use crate::catalog_observation::{
     CatalogObservation, memory_end, memory_end_entry, memory_start, record,
 };
-use cedar_poo_runtime::{
+use vertical_poo_runtime::{
     ReplayMetrics, render_identified_policy_sources, replay_schema_only_revision,
 };
 use serde_json::{Value, json};
@@ -33,7 +33,7 @@ pub(crate) fn replay_observed(
     }
     let memory = memory_start(&observation);
     let planned = observation.as_ref().map(|_| Instant::now());
-    let mut preparation = cedar_poo_runtime::CatalogPreparation::from_sources(
+    let mut preparation = vertical_poo_runtime::CatalogPreparation::from_sources(
         catalog
             .values()
             .filter(|raw| crate::catalog_input::is_schema_bound(&crate::catalog_input::fields(raw)))

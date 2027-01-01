@@ -1,16 +1,16 @@
 import Examples.Scenarios.FinancialServices.Wallet.Binance2026
 
-namespace CedarPooSpec.WalletSigningTest
-open CedarPooSpec.Vertical.FinancialServices PaymentSigning
-open CedarPooSpec.WalletSigningExample
-open CedarPooSpec.Gateway.EffectProtocol
+namespace VerticalPooSpec.WalletSigningTest
+open VerticalPooSpec.Vertical.FinancialServices PaymentSigning
+open VerticalPooSpec.WalletSigningExample
+open VerticalPooSpec.Gateway.EffectProtocol
 
 -- Concrete incident provenance is carried by the shared functional Scenario.
-example : CedarPooSpec.Binance2026Scenario.scenario.metadata.value.id = "binance-2026-10-29" := by native_decide
-example : CedarPooSpec.Binance2026Scenario.scenario.metadata.value.kind = .reportedIncident := by native_decide
-example : (CedarPooSpec.Binance2026Scenario.scenario.ancestors.map (·.id)) =
+example : VerticalPooSpec.Binance2026Scenario.scenario.metadata.value.id = "binance-2026-10-29" := by native_decide
+example : VerticalPooSpec.Binance2026Scenario.scenario.metadata.value.kind = .reportedIncident := by native_decide
+example : (VerticalPooSpec.Binance2026Scenario.scenario.ancestors.map (·.id)) =
     ["wallet-native-value-signing"] := by native_decide
-example : (CedarPooSpec.Binance2026Scenario.scenario.metadata.value.disclosures.map (·.status)) =
+example : (VerticalPooSpec.Binance2026Scenario.scenario.metadata.value.disclosures.map (·.status)) =
     [.preliminary] := by native_decide
 
 -- Positive controls bind actual C4/Cedar decisions, preparation and final use.
@@ -48,7 +48,7 @@ def transactionAttacks : List (String × Transaction) := [
   ("amount", { transaction with amount := "500.0000" }),
   ("asset", { transaction with asset := "BTC" }),
   ("chain", { transaction with network := "ethereum:10" }),
-  ("payer", { transaction with payer := CedarPooSpec.AgentPaymentExample.reserveAccount }),
+  ("payer", { transaction with payer := VerticalPooSpec.AgentPaymentExample.reserveAccount }),
   ("fee", { transaction with feeCap := "99.0000" }),
   ("nonce", { transaction with nonce := 43 }),
   ("calldata", { transaction with calldata := [1, 2, 3] }),
@@ -145,7 +145,7 @@ example : exposure.pause.submitClear.observeClear
 example : exposure.pause.submitClear.observeClear
     { clearObservation with network := "ethereum:10" } = none := by decide
 example : exposure.pause.submitClear.observeClear
-    { clearObservation with wallet := CedarPooSpec.AgentPaymentExample.reserveAccount } = none := by decide
+    { clearObservation with wallet := VerticalPooSpec.AgentPaymentExample.reserveAccount } = none := by decide
 example : exposure.pause.submitClear.observeClear
     { clearObservation with code := some "replacement-delegate" } = none := by decide
 
@@ -158,7 +158,7 @@ example : (release { current with authenticatesAudit := fun _ => true }
     { request with evidence := inventedEvidence }).isSome = true := by native_decide
 
 -- Explicit attacker graph and traces, including acquisition preconditions.
-open CedarPooSpec.Attackers CedarPooSpec.Binance2026Scenario
+open VerticalPooSpec.Attackers VerticalPooSpec.Binance2026Scenario
 example : decide (Capability.signerNetwork ∈ (run surface foothold path).known) = true := by native_decide
 example : (run surface foothold campaign).outputs.length = 0 := by native_decide
 example : (run surface foothold campaign).refused = 4 := by native_decide
@@ -184,8 +184,8 @@ example : (run bypassSurface foothold (path ++ [.call deploymentRequest])).outpu
 example : (run bypassSurface foothold (path ++ [.call deploymentRequest])).outputs.all
     SigningEvent.safe = false := by native_decide
 
-#print axioms CedarPooSpec.Attackers.run_preserves_absence
-#print axioms CedarPooSpec.Attackers.run_preserves_outputs
+#print axioms VerticalPooSpec.Attackers.run_preserves_absence
+#print axioms VerticalPooSpec.Attackers.run_preserves_outputs
 #print axioms signing_root_unreachable
 #print axioms workflow_root_unreachable
 #print axioms attacker_outputs_are_checked
@@ -201,4 +201,4 @@ example : (run bypassSurface foothold (path ++ [.call deploymentRequest])).outpu
 #print axioms pause_preserves_outstanding_authority
 #print axioms submission_preserves_outstanding_authority
 #print axioms unconfirmed_clear_refused
-end CedarPooSpec.WalletSigningTest
+end VerticalPooSpec.WalletSigningTest

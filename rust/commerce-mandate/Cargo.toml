@@ -1,5 +1,5 @@
 [package]
-name = "cedar-poo-commerce-mandate"
+name = "vertical-poo-commerce-mandate"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

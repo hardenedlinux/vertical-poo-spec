@@ -1,14 +1,14 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Chain.AgentChain
 
-namespace CedarPooSpec.AgentChainExport
+namespace VerticalPooSpec.AgentChainExport
 
-open CedarPooSpec.AgentChainExample
+open VerticalPooSpec.AgentChainExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AgentChainExample.chainModel CedarPooSpec.AgentDelegationExample.schema :=
-      CedarPooSpec.AgentChainExample.chainProgram) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentChainExample.chainModel VerticalPooSpec.AgentDelegationExample.schema :=
+      VerticalPooSpec.AgentChainExample.chainProgram) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, delegationRoot, originRoot, path, origin, _) in cases do
     if validPath path then
       for ((root, req), index) in (checks delegationRoot originRoot path origin).zipIdx do
@@ -17,4 +17,4 @@ def manifest
         rows := rows ++ [receipt]
   return { cases := rows }
 
-end CedarPooSpec.AgentChainExport
+end VerticalPooSpec.AgentChainExport

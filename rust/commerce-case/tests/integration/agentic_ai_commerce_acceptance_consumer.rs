@@ -1,4 +1,4 @@
-use cedar_poo_commerce::acceptance::{AcceptanceTicket, RootFence};
+use vertical_poo_commerce::acceptance::{AcceptanceTicket, RootFence};
 
 #[test]
 fn lean_acceptance_decisions_match() {
@@ -25,7 +25,7 @@ fn lean_acceptance_decisions_match() {
 
 #[test]
 fn irreversible_retirement_and_independent_roots() {
-    use cedar_poo_commerce::acceptance::AuthorizationRoot;
+    use vertical_poo_commerce::acceptance::AuthorizationRoot;
     let active = RootFence {
         root: AuthorizationRoot {
             budget_scope: "scope".into(),
@@ -63,7 +63,7 @@ fn irreversible_retirement_and_independent_roots() {
 
 #[test]
 fn takeover_fences_old_owner_and_acceptance_is_irreversible() {
-    use cedar_poo_commerce::acceptance::DispatchOwnership;
+    use vertical_poo_commerce::acceptance::DispatchOwnership;
     let ready = DispatchOwnership {
         request_commitment: "body".into(),
         generation: 0,
@@ -90,7 +90,7 @@ fn takeover_fences_old_owner_and_acceptance_is_irreversible() {
 
 #[test]
 fn lean_ownership_trace_matches_rust() {
-    use cedar_poo_commerce::acceptance::DispatchOwnership;
+    use vertical_poo_commerce::acceptance::DispatchOwnership;
     let fixture: serde_json::Value = serde_json::from_slice(include_bytes!(
         "../../../../Tests/Conformance/commerce-acceptance-v1.json"
     ))

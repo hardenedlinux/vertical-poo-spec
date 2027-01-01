@@ -161,8 +161,8 @@ state epoch, stable approval instance ID, logical operation ID, proposed call,
 and payload digest.
 =prepare= checks the approval's exact effect and remaining uses.
 =commit= rechecks those fields and current Cedar authorization, consumes one
-use from the [[file:../../../../CedarPooSpec/Admission/AuthorityConsumption.lean][public authority ledger]], admits the ID through the
-[[file:../../../../CedarPooSpec/Admission/OperationIdentity.lean][operation ledger]], and advances the epoch on success.
+use from the [[file:../../../../VerticalPooSpec/Admission/AuthorityConsumption.lean][public authority ledger]], admits the ID through the
+[[file:../../../../VerticalPooSpec/Admission/OperationIdentity.lean][operation ledger]], and advances the epoch on success.
 Lean checks three failure
 paths: two sends prepared on one budget snapshot cannot both commit; changing
 the payload after approval fails; and a sensitive read invalidates a
@@ -181,7 +181,7 @@ checks that a fresh approval cannot reopen the first operation. Old tickets, eff
 duplicate approval IDs fail closed. =prepare= does not reserve a use: competing
 tickets may be prepared, and the Host must serialize their commits.
 
-The [[file:../../../../CedarPooSpec/Admission/PolicySnapshot.lean][PolicySnapshot API]] closes a distinct revision gap. A second native POO
+The [[file:../../../../VerticalPooSpec/Admission/PolicySnapshot.lean][PolicySnapshot API]] closes a distinct revision gap. A second native POO
 construction publishes the same =CrossAgentGoverned= root name with an
 additional veto on worker B. Worker A's selected send still receives an
 error-free Allow, but =reloadedPolicyRejectsPreparedTicket= rejects its old ticket

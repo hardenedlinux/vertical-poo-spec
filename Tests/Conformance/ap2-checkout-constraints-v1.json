@@ -920,6 +920,6 @@
       }
     }
   ],
-  "schema": "cedar-poo.ap2.checkout-constraints.v1",
+  "schema": "vertical-poo.ap2.checkout-constraints.v1",
   "sdk_source_sha256": "5a2eedaa96d7cd962c7baa75161b9f376b2ba37eafcb9fbea551a2573a50698d"
 }

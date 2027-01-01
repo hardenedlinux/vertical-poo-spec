@@ -1,10 +1,10 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Governance.Personnel.AssetAccess
-import CedarPooSpec.Governance.Personnel.Status
-import CedarPooSpec.Governance.Personnel.Assignment
-import CedarPooSpec.Governance.Personnel.KnowledgeScope
-import CedarPooSpec.Governance.ScopedApproval
-import CedarPooSpec.PolicyModules
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Governance.Personnel.AssetAccess
+import VerticalPooSpec.Governance.Personnel.Status
+import VerticalPooSpec.Governance.Personnel.Assignment
+import VerticalPooSpec.Governance.Personnel.KnowledgeScope
+import VerticalPooSpec.Governance.ScopedApproval
+import VerticalPooSpec.PolicyModules
 import Cedar.Validation
 
 /-!
@@ -13,11 +13,11 @@ The example uses synthetic identities and Host-attested snapshots. It proves
 decisions about mediated operations, not control of an already cloned copy.
 -/
 
-namespace CedarPooSpec.SourceCustodyExample
+namespace VerticalPooSpec.SourceCustodyExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Governance
-open CedarPooSpec.Governance.Personnel.AssetAccess
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Governance
+open VerticalPooSpec.Governance.Personnel.AssetAccess
 
 def userType : EntityType := ⟨"User", []⟩
 def agentType : EntityType := ⟨"Agent", []⟩
@@ -194,8 +194,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Retain checked policies for this exact model/schema, never request decisions. -/
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema
     (model.modules.map (·.name)) (by native_decide)
 
 def state (origin : EntityUID) : Snapshot :=
@@ -231,16 +231,16 @@ def releaseDelegation : Personnel.Delegation :=
 
 def decisionIn
      (root : String) (store : Entities) (operation : Operation)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SourceCustodyExample.model CedarPooSpec.SourceCustodyExample.schema :=
-      CedarPooSpec.SourceCustodyExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SourceCustodyExample.model VerticalPooSpec.SourceCustodyExample.schema :=
+      VerticalPooSpec.SourceCustodyExample.program) : Bool :=
   match programContext.authorize root [operation.request] store with
   | .error _ => false
   | .ok receipt => receipt.allowed
 
 def decision
      (root : String) (operation : Operation)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SourceCustodyExample.model CedarPooSpec.SourceCustodyExample.schema :=
-      CedarPooSpec.SourceCustodyExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SourceCustodyExample.model VerticalPooSpec.SourceCustodyExample.schema :=
+      VerticalPooSpec.SourceCustodyExample.program) : Bool :=
   (decisionIn (programContext := programContext)) root entities operation
 
 def normalRead : Operation :=
@@ -316,8 +316,8 @@ def partnerReadOperation : Operation :=
   ⟨readEffect, (state partner).withApproval partnerApproval readEffect 10⟩
 def partnerRead
      (root : String)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.SourceCustodyExample.model CedarPooSpec.SourceCustodyExample.schema :=
-      CedarPooSpec.SourceCustodyExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.SourceCustodyExample.model VerticalPooSpec.SourceCustodyExample.schema :=
+      VerticalPooSpec.SourceCustodyExample.program) : Bool :=
   (decision (programContext := programContext)) root partnerReadOperation
 def incidentRelease : Operation :=
   let current := approvedRelease 1
@@ -351,4 +351,4 @@ def fullSourceAssessment : Personnel.KnowledgeScope.Assessment :=
   Personnel.KnowledgeScope.assess knowledgeCatalog fullSourceExposure
     integrationTask architectureBoundary
 
-end CedarPooSpec.SourceCustodyExample
+end VerticalPooSpec.SourceCustodyExample

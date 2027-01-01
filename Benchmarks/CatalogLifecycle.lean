@@ -1,19 +1,19 @@
-import CedarPooSpec.Transport.SourceCatalog
+import VerticalPooSpec.Transport.SourceCatalog
 
 /-! Native lifecycle algorithms depend on typed producers, not a domain catalog.
 They compile alongside the catalog; the executable supplies the same complete input. -/
-namespace CedarPooSpec.CatalogLifecycleBenchmark
+namespace VerticalPooSpec.CatalogLifecycleBenchmark
 
 /-- The actual typed catalog, with one warmup and three fixed native samples.
 Preparation and serialization stay inside their IO clock boundaries. -/
-@[noinline] private def prepareActual (entries : List (String × CedarPooSpec.Transport.EntryProducer)) :
-    IO CedarPooSpec.Transport.EncodedJson :=
-  IO.ofExcept (CedarPooSpec.Transport.prepareCatalogFrom entries)
+@[noinline] private def prepareActual (entries : List (String × VerticalPooSpec.Transport.EntryProducer)) :
+    IO VerticalPooSpec.Transport.EncodedJson :=
+  IO.ofExcept (VerticalPooSpec.Transport.prepareCatalogFrom entries)
 
-@[noinline] private def renderActual (encoded : CedarPooSpec.Transport.EncodedJson) : IO String :=
+@[noinline] private def renderActual (encoded : VerticalPooSpec.Transport.EncodedJson) : IO String :=
   pure encoded.wire
 
-def benchmark (catalog : List (String × CedarPooSpec.Transport.EntryProducer)) : IO Unit := do
+def benchmark (catalog : List (String × VerticalPooSpec.Transport.EntryProducer)) : IO Unit := do
   let reference ← renderActual (← prepareActual catalog)
   let stdout ← IO.getStdout
   for sample in [1, 2, 3] do
@@ -31,28 +31,28 @@ def benchmark (catalog : List (String × CedarPooSpec.Transport.EntryProducer)) 
 
 -- Use the exact production publication step and retained cross-entry source pools.
 -- This attribution mode keeps the ordinary nine-measurement benchmark unchanged.
-@[noinline] private def produceActualEntry (producer : CedarPooSpec.Transport.EntryProducer) :
-    IO CedarPooSpec.Transport.Entry :=
+@[noinline] private def produceActualEntry (producer : VerticalPooSpec.Transport.EntryProducer) :
+    IO VerticalPooSpec.Transport.Entry :=
   IO.ofExcept producer.run
 
-@[noinline] private def publishActualEntry (entry : CedarPooSpec.Transport.Entry)
-    (pools : CedarPooSpec.Transport.SourcePools) :
-    IO (CedarPooSpec.Transport.EncodedJson × CedarPooSpec.Transport.SourcePools) := do
+@[noinline] private def publishActualEntry (entry : VerticalPooSpec.Transport.Entry)
+    (pools : VerticalPooSpec.Transport.SourcePools) :
+    IO (VerticalPooSpec.Transport.EncodedJson × VerticalPooSpec.Transport.SourcePools) := do
   let (encoded, next) ← IO.ofExcept ((entry.prepare).run pools)
   return (encoded.compact, next)
 
-@[noinline] private def finishActualEntries (entries : List (String × CedarPooSpec.Transport.EncodedJson))
-    (pools : CedarPooSpec.Transport.SourcePools) : IO CedarPooSpec.Transport.EncodedJson :=
+@[noinline] private def finishActualEntries (entries : List (String × VerticalPooSpec.Transport.EncodedJson))
+    (pools : VerticalPooSpec.Transport.SourcePools) : IO VerticalPooSpec.Transport.EncodedJson :=
   pure (pools.finish entries)
 
 -- Diagnostic intervention only: force the existing, proof-bound response thunks
 -- before the unmodified publisher. It still sees the same Cases and source pools.
-@[noinline] private def forceCaseResponse (row : CedarPooSpec.Transport.Case) : IO Nat := do
+@[noinline] private def forceCaseResponse (row : VerticalPooSpec.Transport.Case) : IO Nat := do
   let response := row.response.get
   return (match response.decision with | .allow => 1 | .deny => 0) +
     response.determiningPolicies.toList.length + response.erroringPolicies.toList.length
 
-private def forceManifestResponses (manifest : CedarPooSpec.Transport.Manifest) : IO (Nat × Nat) := do
+private def forceManifestResponses (manifest : VerticalPooSpec.Transport.Manifest) : IO (Nat × Nat) := do
   let mut rows := 0
   let mut checksum := 0
   for row in manifest.cases do
@@ -60,7 +60,7 @@ private def forceManifestResponses (manifest : CedarPooSpec.Transport.Manifest) 
     rows := rows + 1
   return (rows, checksum)
 
-private def forceEntryResponses : CedarPooSpec.Transport.Entry → IO (Nat × Nat)
+private def forceEntryResponses : VerticalPooSpec.Transport.Entry → IO (Nat × Nat)
   | .manifest value => forceManifestResponses value
   | .evolution before after => do
       let (first, left) ← forceManifestResponses before
@@ -68,8 +68,8 @@ private def forceEntryResponses : CedarPooSpec.Transport.Entry → IO (Nat × Na
       return (first + second, left + right)
   | _ => pure (0, 0)
 
-private def attributeActual (catalog : List (String × CedarPooSpec.Transport.EntryProducer)) (label : String) (separateAuthorization : Bool := false) : IO String := do
-  let mut pools : CedarPooSpec.Transport.SourcePools := {}
+private def attributeActual (catalog : List (String × VerticalPooSpec.Transport.EntryProducer)) (label : String) (separateAuthorization : Bool := false) : IO String := do
+  let mut pools : VerticalPooSpec.Transport.SourcePools := {}
   let mut entries := #[]
   let mut observations : Array (String × Nat × Nat × Nat × Nat) := #[]
   let mut authObservations : Array (String × Nat × Nat × Nat × Nat) := #[]
@@ -119,7 +119,7 @@ private def attributeActual (catalog : List (String × CedarPooSpec.Transport.En
   stdout.putStrLn s!"measurement: cedar.catalog.stages.{label}.serialize.small_allocations {renderedAlloc-finishedAlloc} count"
   return wire
 
-def stageBenchmark (catalog : List (String × CedarPooSpec.Transport.EntryProducer)) (separateAuthorization : Bool := false) : IO Unit := do
+def stageBenchmark (catalog : List (String × VerticalPooSpec.Transport.EntryProducer)) (separateAuthorization : Bool := false) : IO Unit := do
   -- The first-use pass is separately visible, after native import initialization.
   let first ← attributeActual catalog "first-use" separateAuthorization
   for sample in [1, 2, 3] do
@@ -130,4 +130,4 @@ def stageBenchmark (catalog : List (String × CedarPooSpec.Transport.EntryProduc
   (← IO.getStdout).putStrLn s!"CATALOG-STAGES-OK entries={catalog.length} bytes={reference.utf8ByteSize} checksum={hash reference} first_use=1 samples=3 production_wire_equal=true"
 
 
-end CedarPooSpec.CatalogLifecycleBenchmark
+end VerticalPooSpec.CatalogLifecycleBenchmark

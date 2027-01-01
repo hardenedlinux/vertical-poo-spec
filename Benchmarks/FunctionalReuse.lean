@@ -1,9 +1,9 @@
-import CedarPooSpec.Functional.Reuse
+import VerticalPooSpec.Functional.Reuse
 import Examples.Enterprise.Agent.Fanout.CrossAgentEgress
 
 /-! Fixed local Lean-run probe. Timings are observations, not admission thresholds. -/
-namespace CedarPooSpec.FunctionalReuseBenchmark
-open Cedar.Spec CedarPooSpec.Functional CedarPooSpec.CrossAgentEgressExample
+namespace VerticalPooSpec.FunctionalReuseBenchmark
+open Cedar.Spec VerticalPooSpec.Functional VerticalPooSpec.CrossAgentEgressExample
 
 def cold : Program model schema :=
   (prepareProgram standard model schema []).toOption.get (by native_decide)
@@ -13,7 +13,7 @@ def cold : Program model schema :=
   let allowed := (ready.authorize [request .delegationShared state sendA] entities).allowed
   ready.checked.policies.length + if allowed then 1 else 0
 
-@[noinline] def read (source : Program model schema) (root : String) (iteration : Nat) : Except CedarPooSpec.Functional.Error Nat := do
+@[noinline] def read (source : Program model schema) (root : String) (iteration : Nat) : Except VerticalPooSpec.Functional.Error Nat := do
   return observe (← source.at root) iteration
 
 def measure (source : Program model schema) (rootAt : Nat → String) (count : Nat) : IO (Nat × Nat) := do
@@ -43,8 +43,8 @@ def measureSlot (rootAt : Nat → String) (count : Nat) : IO (Nat × Nat × Nat)
 def measureRootScale : IO Unit := do
   for size in [8, 32, 128] do
     let modules := (List.range size).map fun index =>
-      ({ name := s!"Scale{index}", edits := [.extend { Policy.allowAll with id := "scale" }] } : CedarPooSpec.PolicyModules.Module)
-    let scaled : CedarPooSpec.PolicyModules.Model := { modules }
+      ({ name := s!"Scale{index}", edits := [.extend { Policy.allowAll with id := "scale" }] } : VerticalPooSpec.PolicyModules.Module)
+    let scaled : VerticalPooSpec.PolicyModules.Model := { modules }
     let names := modules.map (·.name)
     let start ← IO.monoNanosNow
     let retained ← match prepareProgram standard scaled schema names with
@@ -87,6 +87,6 @@ def main (args : List String) : IO Unit := do
       IO.println s!"measurement: functional.{label}.cold.sample{sample} {baseline.1} ns"
       IO.println s!"measurement: functional.{label}.retained.sample{sample} {retained.1} ns"
       IO.println s!"measurement: functional.{label}.slot.sample{sample} {slotted.1} ns"
-end CedarPooSpec.FunctionalReuseBenchmark
+end VerticalPooSpec.FunctionalReuseBenchmark
 
-def main (args : List String) : IO Unit := CedarPooSpec.FunctionalReuseBenchmark.main args
+def main (args : List String) : IO Unit := VerticalPooSpec.FunctionalReuseBenchmark.main args

@@ -49,7 +49,7 @@ A process mutex followed by an unprotected bank call is insufficient.
 
 * Model and receipts
 
-[[file:../../../CedarPooSpec/AgenticAI/Commerce/Acceptance.lean][Lean]] proves obsolete owners cannot accept, accepted operations cannot
+[[file:../../../VerticalPooSpec/AgenticAI/Commerce/Acceptance.lean][Lean]] proves obsolete owners cannot accept, accepted operations cannot
 reacquire ownership, and accepted operations cannot accept again. The actual
 Lean ownership trace is exported in =commerce-acceptance-v1.json= and consumed
 by the independent Rust acceptance profile. Rust also refuses u64 exhaustion.

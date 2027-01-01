@@ -7,7 +7,7 @@ treatment goal. It checks whether a linked executable treatment needs review;
 it neither parses the assessment nor assigns a risk rating.
 -/
 
-namespace CedarPooSpec.TaraHandoffExample
+namespace VerticalPooSpec.TaraHandoffExample
 
 structure TaraReference where
   source : String
@@ -102,4 +102,4 @@ theorem approvalCannotBeCarriedAcrossRevision :
         [.taraOwnerReview, .treatmentOwnerReview] := by
   native_decide
 
-end CedarPooSpec.TaraHandoffExample
+end VerticalPooSpec.TaraHandoffExample

@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.AWS.FinancialServices.Reconciliation.Reconciliation
-import CedarPooSpec.Authorization.Compound
+import VerticalPooSpec.Authorization.Compound
 
 /-! A reviewable plan across the sample's ledger, notice, knowledge, Graph,
 and write targets. Host facts stand for values the published REQUEST interceptor
 loads from persistent storage. This pure example does not authenticate or
 retrieve those facts, invoke a target, or establish transaction completion. -/
 
-namespace CedarPooSpec.AWS.Reconciliation.Workflow
+namespace VerticalPooSpec.AWS.Reconciliation.Workflow
 
-open Cedar.Spec CedarPooSpec.AWS.Reconciliation
+open Cedar.Spec VerticalPooSpec.AWS.Reconciliation
 
 /-- The interceptor checks the persisted proposal's reference and evidence
 quality rather than trusting the agent's requested write arguments. -/
@@ -37,8 +37,8 @@ def investigationActions : List EntityUID :=
 
 def investigationAllowed
      (root : String)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AWS.Reconciliation.model CedarPooSpec.AWS.Reconciliation.schema :=
-      CedarPooSpec.AWS.Reconciliation.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AWS.Reconciliation.model VerticalPooSpec.AWS.Reconciliation.schema :=
+      VerticalPooSpec.AWS.Reconciliation.program) : Bool :=
   match programContext.authorize root (investigationActions.map (readRequest agent)) entities with
   | .error _ => false
   | .ok receipt => receipt.allowed
@@ -89,8 +89,8 @@ def routeAllowed
      (root : String) (confidence : Option String)
     (requestedReference : String) (caseRecord : Option CaseRecord)
     (mail : MailCall) (draft : Option ApprovedDraft)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AWS.Reconciliation.model CedarPooSpec.AWS.Reconciliation.schema :=
-      CedarPooSpec.AWS.Reconciliation.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AWS.Reconciliation.model VerticalPooSpec.AWS.Reconciliation.schema :=
+      VerticalPooSpec.AWS.Reconciliation.program) : Bool :=
   match programContext.authorize root (routeRequests confidence) entities with
   | .error _ => false
   | .ok receipt =>
@@ -147,4 +147,4 @@ theorem cedarAllowDoesNotProveApprovedEmail :
     mailAllowed "GraphPaused" confirmedMail (some cleanDraft) = false := by
   native_decide
 
-end CedarPooSpec.AWS.Reconciliation.Workflow
+end VerticalPooSpec.AWS.Reconciliation.Workflow

@@ -8,11 +8,11 @@ import subprocess
 import sys
 import unittest
 
-import cedar_poo_bridge
-import cedar_poo_bridge._native as native
+import vertical_poo_bridge
+import vertical_poo_bridge._native as native
 
 ROOT = Path(__file__).resolve().parents[2]
-BRIDGE = ROOT / "rust/target/debug/cedar-poo-bridge"
+BRIDGE = ROOT / "rust/target/debug/vertical-poo-bridge"
 
 
 class InstalledBindings(unittest.TestCase):
@@ -20,7 +20,7 @@ class InstalledBindings(unittest.TestCase):
         path = Path(native.__file__).resolve()
         self.assertTrue(path.is_relative_to(Path(sys.prefix).resolve()))
         self.assertTrue(str(path).endswith(tuple(importlib.machinery.EXTENSION_SUFFIXES)))
-        self.assertIs(cedar_poo_bridge.replay_receipts, native.replay_receipts)
+        self.assertIs(vertical_poo_bridge.replay_receipts, native.replay_receipts)
         print("PYTHON-NATIVE-MODULE", sys.version.split()[0], hashlib.sha256(path.read_bytes()).hexdigest())
 
     def test_every_applicable_native_lean_entry_matches_original_rust_cli_bytes(self):

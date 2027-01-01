@@ -2,7 +2,7 @@ import Examples.Gateway.ReviewedEffectsLimits
 import Examples.ManifestCatalog
 import Productions.Gateway.ReviewedEffects
 
-namespace CedarPooSpec.ReviewedEffectCatalog
+namespace VerticalPooSpec.ReviewedEffectCatalog
 open Transport Production.ReviewedEffects
 private def qualified (manifest : Manifest) (row : Case) : Except String Plan := do
   let some origin := row.policy.origin | throw "missing proof-bound C4 origin"
@@ -50,12 +50,12 @@ def exportEntry (name : String) (entry : Entry) : IO Lean.Json := do
   return Lean.Json.mkObj [("format_version", Lean.toJson (1 : Nat)), ("entry", Lean.toJson name),
     ("groups", Lean.toJson outputs), ("refusals", Lean.toJson refused),
     ("original", ← IO.ofExcept (Transport.sourceCatalog [(name,entry)]))]
-end CedarPooSpec.ReviewedEffectCatalog
+end VerticalPooSpec.ReviewedEffectCatalog
 
 def main (args : List String) : IO Unit := do
   let [name] := args | throw (IO.userError "expected canonical catalogue entry name")
-  let some producer := CedarPooSpec.Manifests.entries.lookup name
+  let some producer := VerticalPooSpec.Manifests.entries.lookup name
     | throw (IO.userError "unknown catalogue entry")
   let entry ← IO.ofExcept producer.run
-  let json ← CedarPooSpec.ReviewedEffectCatalog.exportEntry name entry
+  let json ← VerticalPooSpec.ReviewedEffectCatalog.exportEntry name entry
   IO.println json.compress

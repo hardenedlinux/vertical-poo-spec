@@ -1,8 +1,8 @@
-import CedarPooSpec.Functional.Compilation
-import CedarPooSpec.Data.Lineage
-import CedarPooSpec.Data.LineageUse
-import CedarPooSpec.Governance.ScopedApproval
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Functional.Compilation
+import VerticalPooSpec.Data.Lineage
+import VerticalPooSpec.Data.LineageUse
+import VerticalPooSpec.Governance.ScopedApproval
+import VerticalPooSpec.PolicyJson
 
 /-!
 Synthetic medical model lifecycle inspired by publicly announced healthcare AI
@@ -11,11 +11,11 @@ The Host authenticates approvals, de-identification, lineage, review, and the
 actual training, publication, and inference effects.
 -/
 
-namespace CedarPooSpec.ModelStewardshipExample
+namespace VerticalPooSpec.ModelStewardshipExample
 
-open Cedar.Spec Cedar.Data CedarPooSpec.PolicyModules
-open CedarPooSpec.Data CedarPooSpec.Data.Lineage
-open CedarPooSpec.Governance
+open Cedar.Spec Cedar.Data VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Data VerticalPooSpec.Data.Lineage
+open VerticalPooSpec.Governance
 
 def actorType : EntityType := ⟨"Actor", []⟩
 def artifactType : EntityType := ⟨"Artifact", []⟩
@@ -136,8 +136,8 @@ def modelResult : Except LeanPoo.Object.CombineError Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Compile-stage capability for this schema-free semantic fixture. -/
-protected def program : CedarPooSpec.Functional.Compilation model :=
-  CedarPooSpec.Functional.compilation model
+protected def program : VerticalPooSpec.Functional.Compilation model :=
+  VerticalPooSpec.Functional.compilation model
 
 /-- The grant source, target, action, purpose, and governance revision must
     all match. The Host supplies authenticated grant and clock values. -/
@@ -178,4 +178,4 @@ def request (actor action resource : EntityUID) (facts : Facts) : Request :=
     ("clinicalValidationCurrent", .prim (.bool facts.clinicalValidationCurrent)),
     ("auditReady", .prim (.bool facts.auditReady))]⟩
 
-end CedarPooSpec.ModelStewardshipExample
+end VerticalPooSpec.ModelStewardshipExample

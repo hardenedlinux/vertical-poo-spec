@@ -1,6 +1,6 @@
-name = "CedarPooSpec"
+name = "VerticalPooSpec"
 version = "0.1.0"
-defaultTargets = ["CedarPooSpec"]
+defaultTargets = ["VerticalPooSpec"]
 # Use Lake's toolchain-owned, input-indexed cache; retain normal artifact paths.
 enableArtifactCache = true
 restoreAllArtifacts = true
@@ -16,7 +16,7 @@ git = "https://github.com/tao3k/lean-poo.git"
 rev = "feat/protocol-refinement-and-dsl"
 
 [[lean_lib]]
-name = "CedarPooSpec"
+name = "VerticalPooSpec"
 
 [[lean_lib]]
 name = "Examples"

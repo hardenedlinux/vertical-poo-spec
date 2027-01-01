@@ -1,7 +1,7 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.AWS.FinancialServices.LakehouseGateway.LakehouseGateway
 import Examples.Enterprise.AWS.FinancialServices.MultiAccountBanking.Lineage
-import CedarPooSpec.Authorization.Compound
+import VerticalPooSpec.Authorization.Compound
 
 /-! Proposed cross-organization claim-settlement plan. The lakehouse and
 banking modules model separate published AWS examples; this composition is an
@@ -9,7 +9,7 @@ engineering scenario, not a claim that AWS deployed them together. A Cedar
 allow represents one Gateway decision, never a claim-data receipt, delegated
 identity, bank execution, or completed settlement. -/
 
-namespace CedarPooSpec.AWS.ClaimSettlement
+namespace VerticalPooSpec.AWS.ClaimSettlement
 
 open Cedar.Spec
 
@@ -21,7 +21,7 @@ structure Actors where
   deriving BEq
 
 def sampleActors : Actors :=
-  ⟨CedarPooSpec.LakehouseGatewayExample.adjusterUS, CedarPooSpec.MultiAccountBankingExample.banker⟩
+  ⟨VerticalPooSpec.LakehouseGatewayExample.adjusterUS, VerticalPooSpec.MultiAccountBankingExample.banker⟩
 
 /-- A review plan draws from two claim-data calls and four banking calls.
     The latter retain the published bank route's Retail/Transaction owners. -/
@@ -29,26 +29,26 @@ structure Plan where
   actors : Actors
   claimsQuery : Decision
   claimDetails : Decision
-  bankCalls : List CedarPooSpec.MultiAccountBankingLineage.PlannedCall
+  bankCalls : List VerticalPooSpec.MultiAccountBankingLineage.PlannedCall
 
 def planned
      (claimsRoot bankRoot mode : String) (actors : Actors)
     (geography : Option String)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.LakehouseGatewayExample.model CedarPooSpec.LakehouseGatewayExample.schema × CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      (CedarPooSpec.LakehouseGatewayExample.program, CedarPooSpec.MultiAccountBankingExample.program)) : Option Plan := do
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.LakehouseGatewayExample.model VerticalPooSpec.LakehouseGatewayExample.schema × VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      (VerticalPooSpec.LakehouseGatewayExample.program, VerticalPooSpec.MultiAccountBankingExample.program)) : Option Plan := do
   let claimsRequests :=
-    [CedarPooSpec.LakehouseGatewayExample.queryClaims,
-      CedarPooSpec.LakehouseGatewayExample.claimDetails].map fun action =>
-        CedarPooSpec.LakehouseGatewayExample.request actors.adjuster action geography
+    [VerticalPooSpec.LakehouseGatewayExample.queryClaims,
+      VerticalPooSpec.LakehouseGatewayExample.claimDetails].map fun action =>
+        VerticalPooSpec.LakehouseGatewayExample.request actors.adjuster action geography
   let claims ← (programContext.1.authorize
-      claimsRoot claimsRequests CedarPooSpec.LakehouseGatewayExample.entities).toOption
+      claimsRoot claimsRequests VerticalPooSpec.LakehouseGatewayExample.entities).toOption
   let [claimsQuery, claimDetails] := claims.responses | none
   if !claimsQuery.erroringPolicies.isEmpty || !claimDetails.erroringPolicies.isEmpty then
     none
   else do
-    let calls := CedarPooSpec.MultiAccountBankingLineage.transferRoute.map fun call =>
+    let calls := VerticalPooSpec.MultiAccountBankingLineage.transferRoute.map fun call =>
       { call with origin := actors.bankOperator }
-    let bankCalls ← (CedarPooSpec.MultiAccountBankingLineage.plannedCalls (programContext := programContext.2))
+    let bankCalls ← (VerticalPooSpec.MultiAccountBankingLineage.plannedCalls (programContext := programContext.2))
       mode bankRoot calls
     return ⟨actors, claimsQuery.decision, claimDetails.decision, bankCalls⟩
 
@@ -57,13 +57,13 @@ def planned
 def gatewayPlanAllows
      (claimsRoot bankRoot mode : String) (actors : Actors)
     (geography : Option String)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.LakehouseGatewayExample.model CedarPooSpec.LakehouseGatewayExample.schema × CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      (CedarPooSpec.LakehouseGatewayExample.program, CedarPooSpec.MultiAccountBankingExample.program)) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.LakehouseGatewayExample.model VerticalPooSpec.LakehouseGatewayExample.schema × VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      (VerticalPooSpec.LakehouseGatewayExample.program, VerticalPooSpec.MultiAccountBankingExample.program)) : Bool :=
   match (planned (programContext := (programContext.1, programContext.2))) claimsRoot bankRoot mode actors geography with
   | none => false
   | some plan =>
       plan.claimsQuery == .allow && plan.claimDetails == .allow &&
-      plan.bankCalls.length == CedarPooSpec.MultiAccountBankingLineage.transferRoute.length &&
+      plan.bankCalls.length == VerticalPooSpec.MultiAccountBankingLineage.transferRoute.length &&
       plan.bankCalls.all fun call =>
         call.gatewayDecision == .allow &&
         call.required.contains .userJwtAgentToGateway &&
@@ -113,8 +113,8 @@ theorem sourceRootGapCrossesBoundary :
     Lake Formation and a trusted handoff must establish that separately. -/
 theorem policyholderToolAccessIsNotClaimProvenance :
     gatewayPlanAllows "FailClosed" "OwnerCombined" "SourceM2M"
-      { adjuster := CedarPooSpec.LakehouseGatewayExample.policyholderUS,
-        bankOperator := CedarPooSpec.MultiAccountBankingExample.banker }
+      { adjuster := VerticalPooSpec.LakehouseGatewayExample.policyholderUS,
+        bankOperator := VerticalPooSpec.MultiAccountBankingExample.banker }
       (some "US") = true := by
   native_decide
 
@@ -124,4 +124,4 @@ theorem actorsStayDistinct :
     sampleActors.adjuster != sampleActors.bankOperator := by
   native_decide
 
-end CedarPooSpec.AWS.ClaimSettlement
+end VerticalPooSpec.AWS.ClaimSettlement

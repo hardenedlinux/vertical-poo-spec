@@ -1,17 +1,17 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Health.MyHealthRecord.Lifecycle
 
 /-! Export the same finite consumer-platform decisions to official Cedar. -/
 
-namespace CedarPooSpec.MyHealthRecordExample.ValidatedExport
+namespace VerticalPooSpec.MyHealthRecordExample.ValidatedExport
 
-open CedarPooSpec.MyHealthRecordExample
+open VerticalPooSpec.MyHealthRecordExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.MyHealthRecordExample.model CedarPooSpec.MyHealthRecordExample.schema :=
-      CedarPooSpec.MyHealthRecordExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.MyHealthRecordExample.model VerticalPooSpec.MyHealthRecordExample.schema :=
+      VerticalPooSpec.MyHealthRecordExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let rows ← cases.mapM fun (name, root, req, _) =>
     owner.case name root root req entities
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.MyHealthRecordExample.ValidatedExport
+end VerticalPooSpec.MyHealthRecordExample.ValidatedExport

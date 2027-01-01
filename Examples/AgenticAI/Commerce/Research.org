@@ -11,7 +11,7 @@ agent's exact choice is inside its current authority and corresponds to the
 merchant's actual offer. This repository models that question separately from
 processor acceptance, settlement, and bank clearing.
 
-The public [[file:../../../CedarPooSpec/AgenticAI/Commerce/Budget.lean][Commerce Budget]] kernel represents a verified mandate, a verified
+The public [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Budget.lean][Commerce Budget]] kernel represents a verified mandate, a verified
 merchant offer, exact selected purchase terms (including an opaque checkout
 commitment), and one mandate's cumulative
 budget. It admits a purchase only when agent identity, mandate ID, merchant,
@@ -33,13 +33,13 @@ Its multi-purchase budget is a synthetic local contract, not AP2 conformance.
 The checkout commitment is an opaque value until the Host computes and verifies
 it against a canonical merchant checkout.
 
-The public [[file:../../../CedarPooSpec/AgenticAI/Commerce/Delegation.lean][delegation kernel]] additionally checks that each child Agent can only
+The public [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Delegation.lean][delegation kernel]] additionally checks that each child Agent can only
 narrow the preceding mandate's merchant, product, per-purchase, cumulative,
 asset, principal, policy epoch, and expiry constraints. It resolves an exact
 chain of parent snapshots and issuer Agent identities, and refuses reuse of
 an ancestor mandate ID, Agent ID, or Agent key. Its =verified= flag
 still asserts Host authentication. The public
-[[file:../../../CedarPooSpec/AgenticAI/Commerce/SharedBudget.lean][shared budget]] now charges the principal root and every ancestor for each
+[[file:../../../VerticalPooSpec/AgenticAI/Commerce/SharedBudget.lean][shared budget]] now charges the principal root and every ancestor for each
 accepted purchase across delegated branches. It retains exact lineages, refuses
 mandate ID rebinding and global purchase/offer replay, propagates ancestor
 revocation, and rejects stale root revisions. The Lean model proves revision
@@ -59,11 +59,11 @@ operation receipt. MRR Data owns this bridge and its consumers against the
 exact-pinned Lean fixture; =just check-agentic-ai-commerce-admission= verifies
 Cedar signature, projection and admission consumers.
 
-The public [[file:../../../CedarPooSpec/AgenticAI/Commerce/Credential.lean][credential boundary]] requires a credential to name the exact
+The public [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Credential.lean][credential boundary]] requires a credential to name the exact
 committed reservation, shared scope, operation, before/after content IDs and
 revisions, full authority lineage, checkout, issuer, and expiry. Current ancestor
 revocation denies a descendant credential even when its original receipt remains
-available. A later head retaining the exact reservation does not charge it again. The [[file:../../../CedarPooSpec/Vertical/FinancialServices/AgenticCommercePayment.lean][public HKD cents adapter]] checks that those objects
+available. A later head retaining the exact reservation does not charge it again. The [[file:../../../VerticalPooSpec/Vertical/FinancialServices/AgenticCommercePayment.lean][public HKD cents adapter]] checks that those objects
 correspond to a downstream =PaymentOperation=, including payer, merchant,
 amount in canonical cents, agent, mandate, nonce, and checkout commitment.
 The latter field is optional for generic payments but mandatory in this
@@ -80,12 +80,12 @@ public key; that parent Agent key must sign each child grant. The offer verifier
 also recomputes SHA-256 over the exact checkout bytes. Positive and
 altered-agent, altered-principal, altered-price, altered-checkout,
 wrong-issuer, widening-child, and ancestor-identity-reuse cases are executable under the
-=cedar-poo-commerce= crate and its independent Case consumer, which =just check-rust= covers. This is a
+=vertical-poo-commerce= crate and its independent Case consumer, which =just check-rust= covers. This is a
 local versioned encoding, not AP2 JWT or a live issuer integration. The Host
 must map *every* verified Rust field to the corresponding Lean object before
 setting =verified=, and must manage key enrollment, rotation, and revocation.
 The optional [[file:../../../rust/commerce/src/projection.rs][projection API]] now checks all signed mandate and offer fields against
-the [[file:../../../CedarPooSpec/AgenticAI/Commerce/Projection.lean][public Lean claims]]. =just check-agentic-ai-commerce-projection= tests a Lean JSON
+the [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Projection.lean][public Lean claims]]. =just check-agentic-ai-commerce-projection= tests a Lean JSON
 fixture against live Rust verified values and individually changes each field.
 This establishes field correspondence for the synthetic fixture; the Host
 still owns the live admission decision and dynamic checks.
@@ -124,7 +124,7 @@ autonomous transfers.
 The common engineering inference is that *agent recognition*, *delegated
 purchase authority*, *merchant price integrity*, and *payment execution* are
 independent facts. None implies the next. This is why the optional Rust module
-is named =cedar_poo_commerce::signatures=: it authenticates only the signed mandate,
+is named =vertical_poo_commerce::signatures=: it authenticates only the signed mandate,
 delegation, and merchant offer payloads plus checkout bytes. The public Lean
 model then checks structural scope and purchase correspondence, subject to a
 Host mapping and durable state. No cross-protocol conformance is claimed.
@@ -197,7 +197,7 @@ execution, fulfillment, or dispute verification.
 [[https://www.agenticcommerce.dev/docs/reference/payments][ACP Delegate Payment]] provides scoped allowances and token-creation idempotency;
 that does not establish one economic effect for our custom credential. [[https://ap2-protocol.org/ap2/implementation_considerations/][AP2]] assigns
 payment-mandate checks and signed payment receipts to different verifier roles.
-We therefore specify a separate [[file:../../../CedarPooSpec/AgenticAI/Commerce/Consumption.lean][consumption ledger]] keyed by budget scope and
+We therefore specify a separate [[file:../../../VerticalPooSpec/AgenticAI/Commerce/Consumption.lean][consumption ledger]] keyed by budget scope and
 purchase, independent of credential ID and provider. Its proved duplicate refusal
 applies regardless of the provider outcome. The [[https://github.com/tao3k/mrr-data/blob/feat/mrr-property-source-port/crates/mrr-data-commerce/src/consumption.rs][Rust claim]] reuses the existing
 MRR conditional port, authenticates the original reservation receipt, compares
@@ -246,7 +246,7 @@ mandate admission and shared presentation coordination remain designs.
 
 * Rust package ownership
 
-Cedar packages are direct children of =rust/=. =cedar-poo-commerce= owns the
+Cedar packages are direct children of =rust/=. =vertical-poo-commerce= owns the
 storage-independent signature, projection and admission APIs; its Case selects
 these capabilities. MRR Data owns =mrr-data-commerce= and the MRR-bound budget,
 recovered credential, consumption and provider-permit implementations and tests.

@@ -7,13 +7,13 @@ import tempfile
 import time
 import unittest
 from unittest import mock
-from cedar_poo_py_test.launch import events, StderrObservation, file_metadata
+from vertical_poo_py_test.launch import events, StderrObservation, file_metadata
 
 
 class LaunchProtocolTests(unittest.TestCase):
     def test_unavailable_xattrs_are_explicit_not_an_empty_success(self):
         with tempfile.NamedTemporaryFile() as source:
-            with mock.patch("cedar_poo_py_test.launch.os.listxattr", create=True,
+            with mock.patch("vertical_poo_py_test.launch.os.listxattr", create=True,
                             side_effect=AttributeError("unavailable platform API")):
                 observed = file_metadata(Path(source.name))
             self.assertIn("xattrs_error", observed)

@@ -1,12 +1,12 @@
 import Examples.Enterprise.Payment.PaymentRelease
 
-namespace CedarPooSpec.PaymentReleaseExport
+namespace VerticalPooSpec.PaymentReleaseExport
 
-open CedarPooSpec.PaymentReleaseExample
+open VerticalPooSpec.PaymentReleaseExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.PaymentReleaseExample.model CedarPooSpec.PaymentReleaseExample.schema :=
-      CedarPooSpec.PaymentReleaseExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.PaymentReleaseExample.model VerticalPooSpec.PaymentReleaseExample.schema :=
+      VerticalPooSpec.PaymentReleaseExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let operations ← LeanPoo.Functional.Validation.traverse
     (fun (name, root, preparer, releaser, resource, _) =>
       LeanPoo.Functional.Validation.traverse
@@ -20,4 +20,4 @@ def manifest
   let rows := operations.flatten ++ branches
   return { cases := rows }
 
-end CedarPooSpec.PaymentReleaseExport
+end VerticalPooSpec.PaymentReleaseExport

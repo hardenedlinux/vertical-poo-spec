@@ -1,4 +1,4 @@
-import CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance
+import VerticalPooSpec.Vertical.FinancialServices.TreasuryGovernance
 import LeanPoo.Challenge.Audit
 import Lean.Data.Json
 
@@ -30,7 +30,7 @@ Demonstrates the complete formal-refutation → Scheme-landing workflow:
 Strictly isolated inside `Productions/`: zero `Examples/` or `Tests/` imports.
 -/
 
-namespace CedarPooSpec.Production.FinancialServices.TreasuryAuditFixture
+namespace VerticalPooSpec.Production.FinancialServices.TreasuryAuditFixture
 
 open Cedar.Spec
 open LeanPoo.Object
@@ -42,8 +42,8 @@ open LeanPoo.Business.Syntax
 open LeanPoo.Quint
 open LeanPoo.Quint.Orchestrator
 open LeanPoo.Verification
-open CedarPooSpec.Vertical.FinancialServices
-open CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance
+open VerticalPooSpec.Vertical.FinancialServices
+open VerticalPooSpec.Vertical.FinancialServices.TreasuryGovernance
 
 /-! ## 1. Scheme-Style Prototype Hierarchy & ObjectContract Gate -/
 
@@ -587,4 +587,4 @@ def treasuryDynamicPipeline? : Except String (LeanPoo.Challenge.Pipeline LeanPoo
         ("params", Lean.Json.mkObj [("enableTlcEscalation", .bool true)]) ])
     LeanPoo.Challenge.builtinRegistry
 
-end CedarPooSpec.Production.FinancialServices.TreasuryAuditFixture
+end VerticalPooSpec.Production.FinancialServices.TreasuryAuditFixture

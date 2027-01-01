@@ -1,8 +1,8 @@
 import Productions.Data.StorageEffectFixture
 
-namespace CedarPooSpec.Data.StorageEffectTests
+namespace VerticalPooSpec.Data.StorageEffectTests
 
-open CedarPooSpec.Data.StorageEffectFixture
+open VerticalPooSpec.Data.StorageEffectFixture
 
 /-- The exported matrix has two accepted raw effects and fifteen vetoes. -/
 theorem exactRawStorageDecisions :
@@ -11,4 +11,4 @@ theorem exactRawStorageDecisions :
        false, false, false, false, false, false] := by
   native_decide
 
-end CedarPooSpec.Data.StorageEffectTests
+end VerticalPooSpec.Data.StorageEffectTests

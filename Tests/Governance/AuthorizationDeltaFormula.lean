@@ -1,12 +1,12 @@
-import CedarPooSpec.Authorization.Delta.OperationalExactProof
-import CedarPooSpec.Authorization.Delta.BooleanCore
+import VerticalPooSpec.Authorization.Delta.OperationalExactProof
+import VerticalPooSpec.Authorization.Delta.BooleanCore
 import Examples.Governance.TicketSharing
 
 open Cedar.Spec Cedar.Validation Cedar.SymCC
-open CedarPooSpec.Authorization.Delta
-open CedarPooSpec.TicketSharingExample
+open VerticalPooSpec.Authorization.Delta
+open VerticalPooSpec.TicketSharingExample
 
-namespace CedarPooSpec.AuthorizationDeltaFixture
+namespace VerticalPooSpec.AuthorizationDeltaFixture
 
 def typeEnv : TypeEnv := schema.environments.head!
 def symEnv : SymEnv := SymEnv.ofTypeEnv typeEnv
@@ -159,10 +159,10 @@ private theorem tdWF : td.WellFormed symEnv.entities ∧ td.typeOf = .bool := by
     proofs and reusable Boolean implication are kernel checked. Construction
     of the compiled revision and exact query shape still uses `native_decide`. -/
 theorem exactUnsat : symEnv ⊭ asserts :=
-  CedarPooSpec.Authorization.Delta.BooleanCore.unsatOfShapeAndWellFormedAtoms
+  VerticalPooSpec.Authorization.Delta.BooleanCore.unsatOfShapeAndWellFormedAtoms
     symEnv asserts pb pa ra rb st td
     (by simpa only [formula, base, v2b, v2a, v1b, v1a,
-      CedarPooSpec.Authorization.Delta.BooleanCore.formula] using exactQueryShape)
+      VerticalPooSpec.Authorization.Delta.BooleanCore.formula] using exactQueryShape)
     pbWF paWF raWF rbWF stWF tdWF
 
 theorem singletonTypeEnvironment : schema.environments = [typeEnv] := by
@@ -232,4 +232,4 @@ theorem noGainForValidatedTicketSharing
   exact noGainForValidatedPolicyBodies env hRequest hEntities hEnv hBefore hAfter hAllowed
 
 
-end CedarPooSpec.AuthorizationDeltaFixture
+end VerticalPooSpec.AuthorizationDeltaFixture

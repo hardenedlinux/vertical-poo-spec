@@ -1,11 +1,11 @@
-import CedarPooSpec.Functional.Reuse
+import VerticalPooSpec.Functional.Reuse
 import Tests.Functional.RootFamilies
 import Tests.Functional.Effectful
 
-namespace CedarPooSpec.FunctionalReuseTest
-open Cedar.Spec CedarPooSpec.Functional
+namespace VerticalPooSpec.FunctionalReuseTest
+open Cedar.Spec VerticalPooSpec.Functional
 namespace Cross
-open CedarPooSpec.CrossAgentEgressExample
+open VerticalPooSpec.CrossAgentEgressExample
 
 def cold : Program model schema :=
   (prepareProgram standard model schema []).toOption.get (by native_decide)
@@ -86,7 +86,7 @@ example : (match cold.authorizationCases [
 end Cross
 
 namespace Payment
-open CedarPooSpec.PaymentReleaseExample
+open VerticalPooSpec.PaymentReleaseExample
 
 def source : Program model schema :=
   (prepareProgram standard model schema []).toOption.get (by native_decide)
@@ -111,14 +111,14 @@ example : (CrossAgentEgressValidatedExport.manifest.bind (·.toJson)).map Lean.J
 open Lean in
 run_cmd do
   let allowed := ["propext", "Classical.choice", "Quot.sound"]
-  for declaration in [``CedarPooSpec.Functional.RootSlot.read_value,
-      ``CedarPooSpec.Functional.RootSlot.bound,
-      ``CedarPooSpec.Functional.RootSlot.read_hit,
-      ``CedarPooSpec.Functional.Program.authorizationCasesFrom_eq,
-      ``CedarPooSpec.Functional.Program.authorizationCases_eq] do
+  for declaration in [``VerticalPooSpec.Functional.RootSlot.read_value,
+      ``VerticalPooSpec.Functional.RootSlot.bound,
+      ``VerticalPooSpec.Functional.RootSlot.read_hit,
+      ``VerticalPooSpec.Functional.Program.authorizationCasesFrom_eq,
+      ``VerticalPooSpec.Functional.Program.authorizationCases_eq] do
     let dependencies ← collectAxioms declaration
     for dependency in dependencies do
       unless allowed.contains dependency.toString do
         throwError "Functional reuse axiom boundary changed: {declaration}: {dependency}"
   logInfo "FUNCTIONAL-CEDAR-REUSE-AXIOMS-OK five universal value/hit/bound/batch proofs"
-end CedarPooSpec.FunctionalReuseTest
+end VerticalPooSpec.FunctionalReuseTest

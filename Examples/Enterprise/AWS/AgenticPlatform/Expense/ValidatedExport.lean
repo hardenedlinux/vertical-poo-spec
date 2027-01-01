@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.AWS.AgenticPlatform.Expense.Expense
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 
-namespace CedarPooSpec.AWS.Expense.ValidatedExport
+namespace VerticalPooSpec.AWS.Expense.ValidatedExport
 
-open CedarPooSpec.AWS.Expense
+open VerticalPooSpec.AWS.Expense
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AWS.Expense.model CedarPooSpec.AWS.Expense.schema :=
-      CedarPooSpec.AWS.Expense.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AWS.Expense.model VerticalPooSpec.AWS.Expense.schema :=
+      VerticalPooSpec.AWS.Expense.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let rows ← cases.mapM fun (name, root, req, _) =>
     owner.case name root root req entities
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.AWS.Expense.ValidatedExport
+end VerticalPooSpec.AWS.Expense.ValidatedExport

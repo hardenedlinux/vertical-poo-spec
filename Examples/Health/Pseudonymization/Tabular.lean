@@ -1,13 +1,13 @@
-import CedarPooSpec.Pseudonymization
-import CedarPooSpec.Platform.Google.SensitiveDataProtection
+import VerticalPooSpec.Pseudonymization
+import VerticalPooSpec.Platform.Google.SensitiveDataProtection
 import Examples.Health.Pseudonymization
 
 /-! A synthetic structured record whose AES-SIV context is selected from a
 named field. The output fixture is consumed by the local RustCrypto test. -/
 
-namespace CedarPooSpec.PseudonymizationExample.Tabular
+namespace VerticalPooSpec.PseudonymizationExample.Tabular
 
-open CedarPooSpec.Pseudonymization
+open VerticalPooSpec.Pseudonymization
 
 def tokenProfile : TokenProfile :=
   { mode := .aesSiv, scope := "hospital-a", lineage := hospitalLineage }
@@ -51,7 +51,7 @@ theorem duplicatePatientColumnCannotSelect :
 
 def fixture : Except String Lean.Json := do
   let selected ← (recipe.select row).mapError (fun _ => "invalid tabular AES-SIV selection")
-  return CedarPooSpec.Platform.Google.SensitiveDataProtection.selectedTableJson
+  return VerticalPooSpec.Platform.Google.SensitiveDataProtection.selectedTableJson
     recipe selected
 
-end CedarPooSpec.PseudonymizationExample.Tabular
+end VerticalPooSpec.PseudonymizationExample.Tabular

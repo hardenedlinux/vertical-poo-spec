@@ -1,4 +1,4 @@
-import CedarPooSpec.Authorization.Delta.OperationalExact
+import VerticalPooSpec.Authorization.Delta.OperationalExact
 import Examples.Governance.TicketSharing
 
 /-!
@@ -7,11 +7,11 @@ This is an audit artifact for external proof-checker experiments. A solver's
 UNSAT text or CPC output is not a Lean proof of the query.
 -/
 
-namespace CedarPooSpec.AuthorizationDeltaProofProbe
+namespace VerticalPooSpec.AuthorizationDeltaProofProbe
 
 open Cedar.Spec Cedar.Validation Cedar.SymCC
-open CedarPooSpec.Authorization.Delta
-open CedarPooSpec.TicketSharingExample
+open VerticalPooSpec.Authorization.Delta
+open VerticalPooSpec.TicketSharingExample
 
 def script : IO String := do
   let revision := (model.compileRevision "Published" "Posture").toOption.get
@@ -41,7 +41,7 @@ def script : IO String := do
   | some text => pure text
   | none => throw (IO.userError "SMT-LIB encoder produced invalid UTF-8")
 
-end CedarPooSpec.AuthorizationDeltaProofProbe
+end VerticalPooSpec.AuthorizationDeltaProofProbe
 
 def main : IO Unit := do
-  IO.print (← CedarPooSpec.AuthorizationDeltaProofProbe.script)
+  IO.print (← VerticalPooSpec.AuthorizationDeltaProofProbe.script)

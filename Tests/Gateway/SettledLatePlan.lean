@@ -1,7 +1,7 @@
-import CedarPooSpec.Gateway.OAuthReceiptBatch
+import VerticalPooSpec.Gateway.OAuthReceiptBatch
 
 namespace Tests.Gateway.SettledLatePlan
-open CedarPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth
 
 /-- Portable predicates, derived independently from Lean rows and native signed sources. -/
 structure Step where
@@ -200,7 +200,7 @@ def Step.toJson (step : Step) : Lean.Json := Lean.Json.mkObj [
   ("recovered_substitution_refused", Lean.toJson step.recoveredSubstitutionRefused)]
 
 def fixture : Lean.Json := Lean.Json.mkObj [
-  ("format", Lean.toJson "cedar-poo-settled-late-plan-v3"),
+  ("format", Lean.toJson "vertical-poo-settled-late-plan-v3"),
   ("scope", Lean.toJson "late-settled-receipt-step-alignment"),
   ("identity_mapping", Lean.toJson "scoped-symbolic-receipt-and-native-signed-source-identity"),
   ("steps", Lean.Json.arr (steps.map Step.toJson).toArray)]

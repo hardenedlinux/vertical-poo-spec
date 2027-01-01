@@ -1,7 +1,7 @@
 import Tests.Gateway.Counterexamples
 import Tests.Gateway.Objects
 
-namespace CedarPooSpec.GatewayTest
+namespace VerticalPooSpec.GatewayTest
 
 #guard currentPublication.isSome
 #guard againstCurrent
@@ -74,4 +74,4 @@ def strongerPublicationChecks : Option (Bool × Bool) :=
 #print axioms Gateway.changed_context_cannot_bind
 #print axioms Gateway.published_execution_preserves_original_and_delta
 
-end CedarPooSpec.GatewayTest
+end VerticalPooSpec.GatewayTest

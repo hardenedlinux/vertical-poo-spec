@@ -1,5 +1,5 @@
 import Examples.Health.Pseudonymization.Deployment
-import CedarPooSpec.Governance.ScopedApproval
+import VerticalPooSpec.Governance.ScopedApproval
 
 /-!
 A finite Host contract for one synthetic hospital lifecycle. The pure state
@@ -7,10 +7,10 @@ transition models an atomic ticket redemption; a deployed Host must make the
 same checks and audit write durable before applying an external data effect.
 -/
 
-namespace CedarPooSpec.PseudonymizationExample.Lifecycle
+namespace VerticalPooSpec.PseudonymizationExample.Lifecycle
 
-open Cedar.Spec CedarPooSpec.PseudonymizationExample
-open CedarPooSpec.Governance
+open Cedar.Spec VerticalPooSpec.PseudonymizationExample
+open VerticalPooSpec.Governance
 
 inductive Step where
   | ingest | join | release | reidentify
@@ -210,4 +210,4 @@ theorem gcmIvMustBeAllocatedOnce :
       step state { gcmEffect with iv := "iv-2" }).isSome = true := by
   native_decide
 
-end CedarPooSpec.PseudonymizationExample.Lifecycle
+end VerticalPooSpec.PseudonymizationExample.Lifecycle

@@ -12,14 +12,14 @@ use super::witness::VerifiedLog;
 use super::{
     EffectIdentity, FactBinding, ProviderAction, ProviderJournal, Signed, Version, verify,
 };
-pub use cedar_poo_core::operation_identity::ReceiverCut;
-use cedar_poo_core::operation_identity::{OperationId, OperationLedger};
+pub use vertical_poo_core::operation_identity::ReceiverCut;
+use vertical_poo_core::operation_identity::{OperationId, OperationLedger};
 use p256::ecdsa::{SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 const VERSION: Version = Version { major: 1, minor: 0 };
-const DISPATCH_DOMAIN: &str = "cedar-poo/provider-dispatch";
+const DISPATCH_DOMAIN: &str = "vertical-poo/provider-dispatch";
 
 /// Exact witnessed intent authorized for a receiver cut and observed route.
 #[derive(Serialize, Deserialize)]
@@ -129,7 +129,7 @@ pub struct ReceiverCheckpoint {
 
 impl ReceiverCheckpoint {
     fn image_digest(image: &Image) -> Result<String, String> {
-        crate::json_sha256(&("cedar-poo/receiver-failover/v1", image))
+        crate::json_sha256(&("vertical-poo/receiver-failover/v1", image))
     }
 
     fn for_image(active: &Path, image: &Image) -> Result<Self, String> {
@@ -147,7 +147,7 @@ impl ReceiverCheckpoint {
     }
 
     fn identity(&self) -> Result<String, String> {
-        crate::json_sha256(&("cedar-poo/receiver-checkpoint/v1", self))
+        crate::json_sha256(&("vertical-poo/receiver-checkpoint/v1", self))
     }
 }
 

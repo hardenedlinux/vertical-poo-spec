@@ -7,10 +7,10 @@ separately authorized steps. A real Host must authenticate their fields against
 provider, query, and output evidence before admitting the next step.
 -/
 
-namespace CedarPooSpec.AgenticAI.LanguageModel.CrossStep
+namespace VerticalPooSpec.AgenticAI.LanguageModel.CrossStep
 
 open Cedar.Spec
-open CedarPooSpec.PseudonymizationExample
+open VerticalPooSpec.PseudonymizationExample
 
 structure TokenReceipt where
   source : EntityUID
@@ -31,7 +31,7 @@ structure DerivedReceipt where
   hospitalJoin : JoinReceipt
   researchJoin : JoinReceipt
   outputDigest : String
-  sources : List CedarPooSpec.Data.SourceLabel
+  sources : List VerticalPooSpec.Data.SourceLabel
   deriving DecidableEq
 
 /-- The synthetic token digest stands for an authenticated provider receipt. -/
@@ -86,7 +86,7 @@ def reidentify (state : Lifecycle.State) (token : TokenReceipt)
   else Lifecycle.step state effect
 
 def trajectory : Option (Disclosure.State × Lifecycle.State) := do
-  let researchGrant := Lifecycle.grant agent CedarPooSpec.PseudonymizationExample.join
+  let researchGrant := Lifecycle.grant agent VerticalPooSpec.PseudonymizationExample.join
     "study-one" research research
   let state : Lifecycle.State :=
     { Lifecycle.initial with approvals := researchGrant :: Lifecycle.initial.approvals }
@@ -132,4 +132,4 @@ theorem missingResearchReceiptCannotDerive :
       Disclosure.joinedResult.digest = none := by
   native_decide
 
-end CedarPooSpec.AgenticAI.LanguageModel.CrossStep
+end VerticalPooSpec.AgenticAI.LanguageModel.CrossStep

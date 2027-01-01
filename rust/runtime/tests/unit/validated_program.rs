@@ -16,7 +16,7 @@ fn fixture() -> ValidatedManifest {
     })).unwrap()
 }
 fn original(
-    schema: &cedar_poo_core::SchemaSourceJson,
+    schema: &vertical_poo_core::SchemaSourceJson,
     case: &Case,
 ) -> Result<crate::SchemaBoundReceipt, String> {
     replay_validated_manifest(&ValidatedManifest {

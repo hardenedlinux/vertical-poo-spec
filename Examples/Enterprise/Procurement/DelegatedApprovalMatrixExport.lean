@@ -1,4 +1,4 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Procurement.DelegatedApproval
 
 /-!
@@ -6,11 +6,11 @@ A finite cross-product checks the independent procurement rule and the
 Lean-to-Rust Cedar authorization boundary across both final revisions.
 -/
 
-namespace CedarPooSpec.DelegatedApprovalMatrixExport
+namespace VerticalPooSpec.DelegatedApprovalMatrixExport
 
 open Cedar.Spec
-open CedarPooSpec.DelegatedApprovalExample
-open CedarPooSpec.PurchaseApprovalExample
+open VerticalPooSpec.DelegatedApprovalExample
+open VerticalPooSpec.PurchaseApprovalExample
 
 def amounts : List String := ["-1.0000", "0.0000", "250.0000", "500.0000", "500.0001"]
 
@@ -33,8 +33,8 @@ def cases : List (String × String × Request × Decision) := Id.run do
   return rows.reverse
 
 def exact
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.DelegatedApprovalExample.delegatedModel CedarPooSpec.DelegatedApprovalExample.delegatedSchema :=
-      CedarPooSpec.DelegatedApprovalExample.delegatedProgram) : Bool := cases.all fun (_, root, req, expected) =>
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.DelegatedApprovalExample.delegatedModel VerticalPooSpec.DelegatedApprovalExample.delegatedSchema :=
+      VerticalPooSpec.DelegatedApprovalExample.delegatedProgram) : Bool := cases.all fun (_, root, req, expected) =>
   match owner.response root req delegatedEntities with
   | .error _ => false
   | .ok response =>
@@ -43,10 +43,10 @@ def exact
 theorem exactFully : exact = true := by native_decide
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.DelegatedApprovalExample.delegatedModel CedarPooSpec.DelegatedApprovalExample.delegatedSchema :=
-      CedarPooSpec.DelegatedApprovalExample.delegatedProgram) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.DelegatedApprovalExample.delegatedModel VerticalPooSpec.DelegatedApprovalExample.delegatedSchema :=
+      VerticalPooSpec.DelegatedApprovalExample.delegatedProgram) : Except String VerticalPooSpec.Transport.Manifest := do
   let exported ← cases.mapM fun (name, root, req, _) =>
     owner.case name root.toLower root req delegatedEntities
   return { cases := exported }
 
-end CedarPooSpec.DelegatedApprovalMatrixExport
+end VerticalPooSpec.DelegatedApprovalMatrixExport

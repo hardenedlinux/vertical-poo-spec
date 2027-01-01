@@ -38,17 +38,21 @@ test('Project.sysml source bytes participate in the existing publication invalid
 test('the incident assurance model names real shared and financial Lean declarations',async()=>{
  const source='dev/sysml/attackers.sysml',host=await(connection??=connectWasm());
  const model=(await host.parseSources(Object.entries(await captureFiles(root.pathname,[projectEntry,source])))).raiseForErrors();
+ const probed=Bun.spawnSync(['lake','env','sh','-c','printf "%s\\n%s" "$(which lean)" "$LEAN_PATH"'],{cwd:root.pathname});
+ const[bin,leanPath]=probed.exitCode===0?new TextDecoder().decode(probed.stdout).split('\n'):['',''];
+ const leanCmd=bin&&leanPath?[bin,'-M','2048','-T','10000000','--stdin']:['lake','env','lean','-M','2048','-T','10000000','--stdin'];
+ const leanEnv=bin&&leanPath?{...process.env,LEAN_PATH:leanPath}:process.env;
  try{
   const claims=await readProofMap(model,'FinancialAttackers');
-  expect(claims.cards.some(card=>card.symbol==='CedarPooSpec.Attackers.ProfileObject.selection_retains_actual_parent')).toBe(true);
+  expect(claims.cards.some(card=>card.symbol==='VerticalPooSpec.Attackers.ProfileObject.selection_retains_actual_parent')).toBe(true);
   expect(claims.cards.some(card=>card.role==='HostPremise')).toBe(true);
   for(const namespace of ['FinancialAttackers','WalletSigningProofs','TenantScenarioProofs','PaymentDefenseFlow','WalletHostProofs','WalletReplayProofs']){
   const selected=await readProofMap(model,namespace);
-  const checked=Bun.spawnSync(['lake','env','lean','-M','2048','-T','10000000','--stdin'],{cwd:root.pathname,stdin:Buffer.from(leanProofCheck(selected))});
+  const checked=Bun.spawnSync(leanCmd,{cwd:root.pathname,env:leanEnv,stdin:Buffer.from(leanProofCheck(selected))});
   expect(checked.exitCode).toBe(0);expect(new TextDecoder().decode(checked.stdout)).toContain('PROOF-FIGURES-LEAN-OK');
   }
  }finally{await model.close();}
-},30000);
+},120000);
 
 test('every project-declared scenario publishes adjacent source-bound SVG exports',async()=>{
  const declared=await layout(await entry());

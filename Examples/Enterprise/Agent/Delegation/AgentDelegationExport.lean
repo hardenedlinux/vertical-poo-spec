@@ -1,14 +1,14 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Delegation.AgentDelegation
 
-namespace CedarPooSpec.AgentDelegationExport
+namespace VerticalPooSpec.AgentDelegationExport
 
-open CedarPooSpec.AgentDelegationExample
+open VerticalPooSpec.AgentDelegationExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AgentDelegationExample.model CedarPooSpec.AgentDelegationExample.schema :=
-      CedarPooSpec.AgentDelegationExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDelegationExample.model VerticalPooSpec.AgentDelegationExample.schema :=
+      VerticalPooSpec.AgentDelegationExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, roots, agent, tool, origin, depth, capability, _) in flowCases do
     for ((root, req), index) in (checks roots agent tool origin depth capability).zipIdx do
       let receipt ← owner.case
@@ -20,4 +20,4 @@ def manifest
     rows := rows ++ [receipt]
   return { cases := rows }
 
-end CedarPooSpec.AgentDelegationExport
+end VerticalPooSpec.AgentDelegationExport

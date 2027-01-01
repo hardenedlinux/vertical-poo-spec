@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.AWS.FinancialServices.MultiAccountBanking.MultiAccountBanking
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 
-namespace CedarPooSpec.MultiAccountBankingValidatedExport
+namespace VerticalPooSpec.MultiAccountBankingValidatedExport
 
-open CedarPooSpec.MultiAccountBankingExample
+open VerticalPooSpec.MultiAccountBankingExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.MultiAccountBankingExample.model CedarPooSpec.MultiAccountBankingExample.schema :=
-      CedarPooSpec.MultiAccountBankingExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.MultiAccountBankingExample.model VerticalPooSpec.MultiAccountBankingExample.schema :=
+      VerticalPooSpec.MultiAccountBankingExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (label, action) in [
     ("customer", customer), ("accounts", accounts), ("balance", balance),
     ("profile", profile), ("update-balance", updateBalance),
@@ -34,6 +34,6 @@ def manifest
     let row ← owner.case
         s!"{variant}-{label}" variant root (request banker action) entities
     rows := rows ++ [row]
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.MultiAccountBankingValidatedExport
+end VerticalPooSpec.MultiAccountBankingValidatedExport

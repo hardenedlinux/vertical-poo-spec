@@ -1,9 +1,9 @@
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 import Examples.Language.ScopeAndPattern
 
-namespace CedarPooSpec.SchemaProjectionTest
+namespace VerticalPooSpec.SchemaProjectionTest
 
-open Cedar.Spec Cedar.Data CedarPooSpec.ScopeAndPatternExample
+open Cedar.Spec Cedar.Data VerticalPooSpec.ScopeAndPatternExample
 
 def missingType : EntityType := ⟨"Missing", []⟩
 
@@ -12,17 +12,17 @@ def danglingAncestorSchema : Cedar.Validation.Schema :=
     Map.empty⟩
 
 def rejectsDanglingAncestor : Bool :=
-  match CedarPooSpec.SchemaJson.schema danglingAncestorSchema with
+  match VerticalPooSpec.SchemaJson.schema danglingAncestorSchema with
   | .error (.invalidSchema _) => true
   | _ => false
 
 theorem rejectsDanglingAncestorFully : rejectsDanglingAncestor = true := by native_decide
 
-def emptyModel : CedarPooSpec.PolicyModules.Model :=
+def emptyModel : VerticalPooSpec.PolicyModules.Model :=
   { modules := [{ name := "Empty", edits := [] }] }
 
 def rejectsDanglingPublication : Bool :=
-  match CedarPooSpec.PolicyJson.publish emptyModel "Empty" danglingAncestorSchema with
+  match VerticalPooSpec.PolicyJson.publish emptyModel "Empty" danglingAncestorSchema with
   | .error (.schema _) => true
   | _ => false
 
@@ -36,7 +36,7 @@ def namespaceCollisionSchema : Cedar.Validation.Schema :=
     Map.empty⟩
 
 def rejectsNamespaceCollision : Bool :=
-  match CedarPooSpec.SchemaJson.schema namespaceCollisionSchema with
+  match VerticalPooSpec.SchemaJson.schema namespaceCollisionSchema with
   | .error (.invalidSchema _) => true
   | _ => false
 
@@ -44,7 +44,7 @@ theorem rejectsNamespaceCollisionFully :
     rejectsNamespaceCollision = true := by native_decide
 
 def rejectsNamespaceCollisionPublication : Bool :=
-  match CedarPooSpec.PolicyJson.publish emptyModel "Empty" namespaceCollisionSchema with
+  match VerticalPooSpec.PolicyJson.publish emptyModel "Empty" namespaceCollisionSchema with
   | .error (.schema _) => true
   | _ => false
 
@@ -58,7 +58,7 @@ def typeCollisionSchema : Cedar.Validation.Schema :=
     Map.empty⟩
 
 def rejectsTypeCollision : Bool :=
-  match CedarPooSpec.SchemaJson.schema typeCollisionSchema with
+  match VerticalPooSpec.SchemaJson.schema typeCollisionSchema with
   | .error (.invalidSchema _) => true
   | _ => false
 
@@ -66,11 +66,11 @@ theorem rejectsTypeCollisionFully :
     rejectsTypeCollision = true := by native_decide
 
 def rejectsTypeCollisionPublication : Bool :=
-  match CedarPooSpec.PolicyJson.publish emptyModel "Empty" typeCollisionSchema with
+  match VerticalPooSpec.PolicyJson.publish emptyModel "Empty" typeCollisionSchema with
   | .error (.schema _) => true
   | _ => false
 
 theorem rejectsTypeCollisionPublicationFully :
     rejectsTypeCollisionPublication = true := by native_decide
 
-end CedarPooSpec.SchemaProjectionTest
+end VerticalPooSpec.SchemaProjectionTest

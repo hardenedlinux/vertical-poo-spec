@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Procurement.PurchaseApproval
 
-namespace CedarPooSpec.PurchaseApprovalExport
+namespace VerticalPooSpec.PurchaseApprovalExport
 
-open CedarPooSpec.PurchaseApprovalExample
+open VerticalPooSpec.PurchaseApprovalExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.PurchaseApprovalExample.model CedarPooSpec.PurchaseApprovalExample.schema :=
-      CedarPooSpec.PurchaseApprovalExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.PurchaseApprovalExample.model VerticalPooSpec.PurchaseApprovalExample.schema :=
+      VerticalPooSpec.PurchaseApprovalExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let exported ← cases.mapM fun (name, root, req, _) =>
     owner.case name root.toLower root req entities
   return { cases := exported }
 
-end CedarPooSpec.PurchaseApprovalExport
+end VerticalPooSpec.PurchaseApprovalExport

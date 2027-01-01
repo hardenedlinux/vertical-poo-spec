@@ -1,11 +1,11 @@
 //! Native API latency, separate from full-corpus regression wall time.
 use super::{Bundle, Case, Prepared, activate_prepared, coverage, prepare, validate_refusals};
-use cedar_poo_core::SchemaSourceJson;
-use cedar_poo_runtime::gateway::{
+use vertical_poo_core::SchemaSourceJson;
+use vertical_poo_runtime::gateway::{
     EffectIo, Envelope, ProviderJournal, Receipt, ReleaseIdentity, ReviewAuthority, Signed,
     Simulator, Witness, reconcile, verify,
 };
-use cedar_poo_runtime::{ValidatedManifest, ValidatedProgram, replay_validated_manifest};
+use vertical_poo_runtime::{ValidatedManifest, ValidatedProgram, replay_validated_manifest};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, io::Write, time::Instant};
 
@@ -75,7 +75,7 @@ fn send(
     sim: &Simulator,
     witness: &mut Witness,
     provider: &mut ProviderJournal,
-) -> Result<cedar_poo_runtime::gateway::Signed, String> {
+) -> Result<vertical_poo_runtime::gateway::Signed, String> {
     let envelope = sim.envelope();
     let (outcome, receipt) = sim.execute(
         sim.prepare(&envelope)?,
@@ -365,11 +365,11 @@ fn growing_log(data: &mut Measurements) -> Result<(), String> {
     let recovery_memory = crate::allocation::begin_phase();
     for _ in 0..3 {
         let report = measure(data, "audit.intent.log-1026", || {
-            Ok(cedar_poo_runtime::gateway::reconcile_intent(
+            Ok(vertical_poo_runtime::gateway::reconcile_intent(
                 &provider,
                 &outcomes,
                 &snapshot,
-                cedar_poo_runtime::gateway::IntentAuditTrust {
+                vertical_poo_runtime::gateway::IntentAuditTrust {
                     authority: &historical,
                     intent,
                     provider_key: Some(&pending.provider_verifying_key()),
@@ -383,7 +383,7 @@ fn growing_log(data: &mut Measurements) -> Result<(), String> {
         let recovered = measure(data, "recover.intent.log-1026", || {
             Simulator::recover_with_provider_outcomes(
                 &authority,
-                cedar_poo_runtime::gateway::RecoveryEvidence {
+                vertical_poo_runtime::gateway::RecoveryEvidence {
                     witness: &witness,
                     publications: &[],
                     audit: &current,
@@ -421,7 +421,7 @@ fn growing_log(data: &mut Measurements) -> Result<(), String> {
 fn compare_signed_identity(data: &mut Measurements, entries: &[Signed]) -> Result<(), String> {
     let expected = entries
         .iter()
-        .map(cedar_poo_runtime::gateway_source_sha256)
+        .map(vertical_poo_runtime::gateway_source_sha256)
         .collect::<Result<Vec<_>, _>>()?;
     for stream in [false, true, true, false] {
         let phase = if stream {
@@ -435,7 +435,7 @@ fn compare_signed_identity(data: &mut Measurements, entries: &[Signed]) -> Resul
                 let digest = if stream {
                     std::hint::black_box(entry).source_sha256()?
                 } else {
-                    cedar_poo_runtime::gateway_source_sha256(std::hint::black_box(entry))?
+                    vertical_poo_runtime::gateway_source_sha256(std::hint::black_box(entry))?
                 };
                 if std::hint::black_box(digest) != *expected {
                     return Err("streaming identity differs from canonical reference".into());

@@ -9,14 +9,14 @@ and admission checks reject unknown/duplicate security fields and unsupported
 major/minor versions. Schema validity alone grants no authority. Facts use
 per-field source policy, not caller-selected provenance labels.
 
-[[file:../../CedarPooSpec/ZeroTrust/Evidence.lean][Generic fact evidence]] carries issuer, subject, audience, source, field,
+[[file:../../VerticalPooSpec/ZeroTrust/Evidence.lean][Generic fact evidence]] carries issuer, subject, audience, source, field,
 value commitment, source generation, origin and validity interval. The
 independent authority supplies expected bindings, required inventory and the
 verification interpretation. Claimed, unverified, omitted, duplicate, extra,
 expired and substituted fields refuse. The general theorems retain each exact
 current binding and the complete required inventory.
 
-[[file:../../CedarPooSpec/Gateway/EffectProtocol.lean][The shared effect Contract]] additionally binds protocol version, exact
+[[file:../../VerticalPooSpec/Gateway/EffectProtocol.lean][The shared effect Contract]] additionally binds protocol version, exact
 operation/object generation, request payload, action schema, audience and the
 registered review's before/after policies, schema, source, epoch and report.
 It requires enforcing mode, a mapped operation, no revocation, original
@@ -29,7 +29,7 @@ A source or review label is never a send capability.
 
 * Native module ownership
 
-The optional runtime owner remains =cedar_poo_runtime::gateway=. Its
+The optional runtime owner remains =vertical_poo_runtime::gateway=. Its
 [[file:../../rust/runtime/src/gateway/mod.rs][public boundary]] exports typed protocol values, source authority, witness,
 audit and simulation APIs. Separate files own wire verification, immutable
 source preparation, witness history, provider observations, reconciliation,
@@ -65,7 +65,7 @@ complete receipt.
 
 Nonidentity activation now uses the existing =Authorization.Delta.Release=
 and =Gateway.PublicationReview= owners in the same shared simulation as current
-effects. [[file:../../CedarPooSpec/Gateway/ReviewedEffect.lean][The reviewed-publication POO Contract]] checks the exact =advanceReviewed=
+effects. [[file:../../VerticalPooSpec/Gateway/ReviewedEffect.lean][The reviewed-publication POO Contract]] checks the exact =advanceReviewed=
 successor. Its kernel laws join that successor, the actual installed policies
 and the current typed Cedar receipt. A separate theorem retains the existing
 =PublicationReview.Final= original Contract, registration and Zero Trust
@@ -141,7 +141,7 @@ provider window and independently pinned checkpoint.
 
 * MCP boundary
 
-=cedar-poo-bridge gateway-stdio MANIFEST --enforce= or =--shadow= runs a fixed
+=vertical-poo-bridge gateway-stdio MANIFEST --enforce= or =--shadow= runs a fixed
 schema-qualified simulation profile using the same native admission owner.
 The manifest and source adapter are independently configured; request
 =clientInfo= and caller provenance labels establish no identity. Arguments must
@@ -299,7 +299,7 @@ arbitrary network streams or complete NIST/UCON certification.
 | Historical audit | Current source bindings must not be retroactively substituted for a completed effect's historical window. Recovery takes explicit independent audit trust and preserves the current source image. | A historical receipt can resolve that outcome; it grants no authority for a new effect or a new world. Missing outcomes retain unknown exposure and the burn. |
 | Request changes | Request context may contain business parameters as well as authorization data. Fact refresh preserves the complete original request, policies and Schema and changes entity evidence only. | A changed request/context requires a newly authorized logical operation; the current implementation does not silently reinterpret the original effect payload. |
 
-[[file:../../CedarPooSpec/Gateway/Lifecycle.lean][Lifecycle]] uses the public POO =Contract.withMeaning= operation to strengthen
+[[file:../../VerticalPooSpec/Gateway/Lifecycle.lean][Lifecycle]] uses the public POO =Contract.withMeaning= operation to strengthen
 the existing exact-successor publication Contract with current evidence, matching
 policy epoch and the pinned world. Its use Contract returns the exact current
 outcome. Kernel laws retain the original reviewed successor, reject changed-world
@@ -869,7 +869,7 @@ retained-heap or RSS bound. All existing watchdog and heap limits remain.
 
 The shared simulator now distinguishes a missing Gateway signature from missing
 completion evidence altogether. A provider-owned result is signed under its
-own configured root and the =cedar-poo/provider-outcome= domain, version 1.0.
+own configured root and the =vertical-poo/provider-outcome= domain, version 1.0.
 The unsigned outcome projection carries the exact witness-signed precommit,
 full action/result, original signed source statements and publication evidence.
 The provider signature covers that complete projection and the witness public

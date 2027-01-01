@@ -1,7 +1,7 @@
-import CedarPooSpec.Transport.SourceCatalog
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Transport.SourceCatalog
+import VerticalPooSpec.Functional.Capabilities
 
-namespace CedarPooSpec.Transport.SourceTableTest
+namespace VerticalPooSpec.Transport.SourceTableTest
 open LeanPoo.Functional.ObjectContract
 
 def initial : SourcePool .policy := {}
@@ -44,12 +44,12 @@ theorem arbitrary_published_value (pool : SourcePool kind) (source : Lean.Json) 
 #print axioms arbitrary_source_bound
 #print axioms arbitrary_source_frame
 #print axioms arbitrary_publication_contract
-end CedarPooSpec.Transport.SourceTableTest
+end VerticalPooSpec.Transport.SourceTableTest
 
 -- Streaming must stop at the first factory or publication error.
 #eval show IO Unit from do
-  let failed := CedarPooSpec.Transport.sourceCatalogFrom
-    [("first", CedarPooSpec.Transport.EntryProducer.of () (fun _ => .error "first factory")), ("later", CedarPooSpec.Transport.EntryProducer.of () (fun _ => .error "later factory"))]
+  let failed := VerticalPooSpec.Transport.sourceCatalogFrom
+    [("first", VerticalPooSpec.Transport.EntryProducer.of () (fun _ => .error "first factory")), ("later", VerticalPooSpec.Transport.EntryProducer.of () (fun _ => .error "later factory"))]
   match failed with
   | .error "first factory" => pure ()
   | _ => throw (IO.userError "factory error order changed")
@@ -57,102 +57,102 @@ end CedarPooSpec.Transport.SourceTableTest
   let store : Cedar.Spec.Entities := Cedar.Data.Map.make [
     (uid, ⟨Cedar.Data.Map.empty, Cedar.Data.Set.make [uid], Cedar.Data.Map.empty⟩)]
   let req : Cedar.Spec.Request := ⟨uid, uid, uid, Cedar.Data.Map.empty⟩
-  let source : CedarPooSpec.Transport.SourceSnapshot .policy :=
-    CedarPooSpec.Transport.SourceSnapshot.ofJson
+  let source : VerticalPooSpec.Transport.SourceSnapshot .policy :=
+    VerticalPooSpec.Transport.SourceSnapshot.ofJson
     (Lean.Json.mkObj [("staticPolicies", Lean.Json.mkObj []),
       ("templates", Lean.Json.mkObj []), ("templateLinks", Lean.toJson ([] : List Lean.Json))])
-  let input : CedarPooSpec.Transport.Case := {
+  let input : VerticalPooSpec.Transport.Case := {
     name := "self-ancestor", revision := "source"
     policy := { policies := [], snapshot := source, aligned := rfl }
     request := req, entities := store
     response := Thunk.mk fun _ => Cedar.Spec.isAuthorized req store []
     evaluated := rfl }
-  let malformed := CedarPooSpec.Transport.sourceCatalogFrom
-    [("first", CedarPooSpec.Transport.EntryProducer.of input (fun row => .ok (.manifest ⟨[row], none⟩))),
-     ("later", CedarPooSpec.Transport.EntryProducer.of () (fun _ => .error "later factory"))]
+  let malformed := VerticalPooSpec.Transport.sourceCatalogFrom
+    [("first", VerticalPooSpec.Transport.EntryProducer.of input (fun row => .ok (.manifest ⟨[row], none⟩))),
+     ("later", VerticalPooSpec.Transport.EntryProducer.of () (fun _ => .error "later factory"))]
   match malformed with
   | .error message =>
     if message == "later factory" then throw (IO.userError "publication error was deferred")
   | .ok _ => throw (IO.userError "malformed publication admitted")
   IO.println "SOURCE-CATALOG-FACTORY-OK first-factory/first-publication-error"
 
-#print axioms CedarPooSpec.Transport.publication_snapshot_contract
-#print axioms CedarPooSpec.Transport.publication_snapshot_value
-#print axioms CedarPooSpec.Transport.Case.inline_projection
-#print axioms CedarPooSpec.Transport.EntitySlot.read_value
-#print axioms CedarPooSpec.Transport.EntitySlot.bound
+#print axioms VerticalPooSpec.Transport.publication_snapshot_contract
+#print axioms VerticalPooSpec.Transport.publication_snapshot_value
+#print axioms VerticalPooSpec.Transport.Case.inline_projection
+#print axioms VerticalPooSpec.Transport.EntitySlot.read_value
+#print axioms VerticalPooSpec.Transport.EntitySlot.bound
 
 -- The real composed encoder must escape keys/values and retain every fragment.
 #eval show IO Unit from do
-  let source : CedarPooSpec.Transport.SourceSnapshot .policy :=
-    CedarPooSpec.Transport.SourceSnapshot.ofJson
+  let source : VerticalPooSpec.Transport.SourceSnapshot .policy :=
+    VerticalPooSpec.Transport.SourceSnapshot.ofJson
     (Lean.Json.mkObj [("unicode", Lean.toJson "μ\nquoted\"")])
-  let encoded := CedarPooSpec.Transport.EncodedJson.object [
+  let encoded := VerticalPooSpec.Transport.EncodedJson.object [
     ("array", .array [.snapshot source, .native (.bool true), .native .null]),
     ("number", .native (Lean.toJson (17 : Nat))),
     ("text", .native (Lean.toJson "comma,colon:bracket]"))] (by simp)
   unless encoded.wire == encoded.value.compress do
     throw (IO.userError "certified canonical fragment wire differs")
-  let unsorted := CedarPooSpec.Transport.EncodedJson.object [
+  let unsorted := VerticalPooSpec.Transport.EncodedJson.object [
     ("z", .snapshot source), ("a", .native (Lean.toJson "escaped"))] (by simp)
   unless (Lean.Json.parse unsorted.wire).toOption.map (·.compress) ==
       some unsorted.value.compress do
     throw (IO.userError "fragment value binding or key escaping failed")
-  let canonical := CedarPooSpec.Transport.EncodedJson.canonicalObject [
+  let canonical := VerticalPooSpec.Transport.EncodedJson.canonicalObject [
     ("z", .native (Lean.toJson "old")), ("a", .native (Lean.toJson "μ\n\"")),
     ("z", .native (Lean.toJson "last"))]
   unless canonical.compact.wire == canonical.value.compress do
     throw (IO.userError "canonical key order/duplicate ownership/compact wire changed")
-  let native := CedarPooSpec.Transport.EncodedJson.nativeObject [
+  let native := VerticalPooSpec.Transport.EncodedJson.nativeObject [
     ("z", Lean.toJson "old"), ("a", Lean.toJson "μ\n\""), ("z", Lean.toJson "last")]
   unless native.wire == native.value.compress do
     throw (IO.userError "native field certificate/order/duplicate projection changed")
   IO.println "CERTIFIED-JSON-FRAGMENTS-OK escaping/order/full-values"
 
-#print axioms CedarPooSpec.PolicyPreparation.checkUsing_eq
-#print axioms CedarPooSpec.PolicyModules.Model.compilePlan_graph
-#print axioms CedarPooSpec.Transport.JsonFragments.length_eq
-#print axioms CedarPooSpec.Transport.EncodedJson.certified
+#print axioms VerticalPooSpec.PolicyPreparation.checkUsing_eq
+#print axioms VerticalPooSpec.PolicyModules.Model.compilePlan_graph
+#print axioms VerticalPooSpec.Transport.JsonFragments.length_eq
+#print axioms VerticalPooSpec.Transport.EncodedJson.certified
 #print axioms LeanPoo.C4.Prepared.at_eq
-#print axioms CedarPooSpec.PolicyModules.Model.compilePrepared_eq
-#print axioms CedarPooSpec.PolicyModules.Model.compilePlanPrepared_eq
+#print axioms VerticalPooSpec.PolicyModules.Model.compilePrepared_eq
+#print axioms VerticalPooSpec.PolicyModules.Model.compilePlanPrepared_eq
 #print axioms LeanPoo.Object.compilePrepared_eq
-#print axioms CedarPooSpec.Transport.EncodedJson.detach_eq
-#print axioms CedarPooSpec.Transport.EncodedJson.detach_certified
+#print axioms VerticalPooSpec.Transport.EncodedJson.detach_eq
+#print axioms VerticalPooSpec.Transport.EncodedJson.detach_certified
 
-#print axioms CedarPooSpec.Transport.EntryProducer.run_of
+#print axioms VerticalPooSpec.Transport.EntryProducer.run_of
 
-#print axioms CedarPooSpec.Transport.EncodedJson.canonicalObject_value
-#print axioms CedarPooSpec.Transport.EncodedJson.array_value
-#print axioms CedarPooSpec.Transport.EncodedJson.compact_wire
-#print axioms CedarPooSpec.Functional.deferProgram_eq
+#print axioms VerticalPooSpec.Transport.EncodedJson.canonicalObject_value
+#print axioms VerticalPooSpec.Transport.EncodedJson.array_value
+#print axioms VerticalPooSpec.Transport.EncodedJson.compact_wire
+#print axioms VerticalPooSpec.Functional.deferProgram_eq
 
-#print axioms CedarPooSpec.Transport.EncodedJson.nativeObject_value
+#print axioms VerticalPooSpec.Transport.EncodedJson.nativeObject_value
 
-#print axioms CedarPooSpec.PolicyPreparation.compilePrepared_eq
-#print axioms CedarPooSpec.Functional.compilation_eq
+#print axioms VerticalPooSpec.PolicyPreparation.compilePrepared_eq
+#print axioms VerticalPooSpec.Functional.compilation_eq
 
 -- A selected compile-stage factory may still refuse; metadata sharing cannot
 -- manufacture a successful Compiled witness or swallow the original failure.
-example (model : CedarPooSpec.PolicyModules.Model) (root : String) :
-    let owner : CedarPooSpec.Functional.Compilation model :=
+example (model : VerticalPooSpec.PolicyModules.Model) (root : String) :
+    let owner : VerticalPooSpec.Functional.Compilation model :=
       ⟨Thunk.mk (fun _ => model.prepareC4), fun _ name => .error (.missingModule name)⟩
     owner.compile root = .error (.missingModule root) := rfl
 
-#print axioms CedarPooSpec.PolicyModules.Model.prepareC4_current
+#print axioms VerticalPooSpec.PolicyModules.Model.prepareC4_current
 #print axioms LeanPoo.Object.compile_precedence
 
 -- A last-publication index is a hint, never source authority.
 #eval show IO Unit from do
-  let source : CedarPooSpec.Transport.SourceSnapshot .policy :=
-    CedarPooSpec.Transport.SourceSnapshot.ofJson (Lean.toJson "original")
-  let first := ({} : CedarPooSpec.Transport.SourcePool .policy).publishSnapshot source
+  let source : VerticalPooSpec.Transport.SourceSnapshot .policy :=
+    VerticalPooSpec.Transport.SourceSnapshot.ofJson (Lean.toJson "original")
+  let first := ({} : VerticalPooSpec.Transport.SourcePool .policy).publishSnapshot source
   let missing := { first.next with recent := some 999 }
-  let recovered : CedarPooSpec.Transport.Publication missing source.value :=
+  let recovered : VerticalPooSpec.Transport.Publication missing source.value :=
     missing.publishSnapshot source
   let changed := first.next.publish (Lean.toJson "changed")
   let stale := { changed.next with recent := some changed.reference.index }
-  let restored : CedarPooSpec.Transport.Publication stale source.value :=
+  let restored : VerticalPooSpec.Transport.Publication stale source.value :=
     stale.publishSnapshot source
   unless recovered.reference.index == first.reference.index && recovered.next.entries.size == 1 do
     throw (IO.userError "missing recent hint changed source publication")
@@ -160,9 +160,9 @@ example (model : CedarPooSpec.PolicyModules.Model) (root : String) :
     throw (IO.userError "stale recent hint admitted another source")
   IO.println "SOURCE-RECENT-OK full-source/missing/stale/index-fallback"
 
-#print axioms CedarPooSpec.Transport.SourcePool.publishSnapshot_recent
+#print axioms VerticalPooSpec.Transport.SourcePool.publishSnapshot_recent
 
-namespace CedarPooSpec.Transport.SourceTableTest
+namespace VerticalPooSpec.Transport.SourceTableTest
 
 -- Universal proof covers arbitrary public raw maps, not only canonical inputs.
 theorem arbitrary_record_key_admission (fields : List (String × α)) :
@@ -181,12 +181,12 @@ theorem arbitrary_record_key_admission (fields : List (String × α)) :
     unless PolicyJson.uniqueRecordKeys fields == decide (fields.map Prod.fst).Nodup do
       throw (IO.userError "record key admission changed")
   IO.println "RECORD-KEY-ADMISSION-OK ordered/unordered/duplicate/empty/unicode"
-end CedarPooSpec.Transport.SourceTableTest
+end VerticalPooSpec.Transport.SourceTableTest
 
 -- The actual field constructor consumes this strict, duplicate-free inventory
 -- Contract. Value binding is independently proved against the original Case.
 #eval show IO Unit from do
-  let contract := CedarPooSpec.Transport.caseFieldInventory
+  let contract := VerticalPooSpec.Transport.caseFieldInventory
   let fields := contract.fields.map fun field => (field.name, Lean.Json.null)
   unless (LeanPoo.Functional.ObjectContract.diagnose contract fields).isEmpty do
     throw (IO.userError "valid Case field inventory refused")
@@ -196,8 +196,8 @@ end CedarPooSpec.Transport.SourceTableTest
     unless !(LeanPoo.Functional.ObjectContract.diagnose contract changed).isEmpty do
       throw (IO.userError "missing/duplicate/extra Case field inventory admitted")
   IO.println "CASE-FIELDS-CONTRACT-OK complete/permuted/missing/duplicate/extra"
-#print axioms CedarPooSpec.Transport.Case.encodedFields_value
+#print axioms VerticalPooSpec.Transport.Case.encodedFields_value
 
-#print axioms CedarPooSpec.PolicyJson.entity_eq_layout
-#print axioms CedarPooSpec.PolicyJson.request_eq_layout
-#print axioms CedarPooSpec.PolicyJson.entityObject_eq_layout
+#print axioms VerticalPooSpec.PolicyJson.entity_eq_layout
+#print axioms VerticalPooSpec.PolicyJson.request_eq_layout
+#print axioms VerticalPooSpec.PolicyJson.entityObject_eq_layout

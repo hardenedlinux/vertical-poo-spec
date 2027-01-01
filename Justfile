@@ -25,7 +25,7 @@ lean-poo-api-find query:
     @rg -n -i --glob '*.lean' -e {{quote(query)}} .lake/packages/LeanPoo/LeanPoo
 
 build:
-    lake build CedarPooSpec
+    lake build VerticalPooSpec
 
 build-examples: build
     lake build Examples
@@ -34,7 +34,7 @@ build-productions: check-lean-layers build
     lake build Productions
 
 check-docs:
-    emacs --batch -Q --eval '(progn (require (quote org-element)) (dolist (file (append (list "README.org") (directory-files-recursively "CedarPooSpec" "\\.org$") (directory-files-recursively "docs" "\\.org$") (directory-files-recursively "Examples" "\\.org$") (directory-files-recursively "Productions" "\\.org$") (directory-files-recursively "rust" "\\.org$") (directory-files-recursively "Tests" "\\.org$") (directory-files-recursively "Benchmarks" "\\.org$"))) (with-temp-buffer (insert-file-contents file) (org-mode) (org-element-parse-buffer))) (princ "ORG-OK"))'
+    emacs --batch -Q --eval '(progn (require (quote org-element)) (dolist (file (append (list "README.org") (directory-files-recursively "VerticalPooSpec" "\\.org$") (directory-files-recursively "docs" "\\.org$") (directory-files-recursively "Examples" "\\.org$") (directory-files-recursively "Productions" "\\.org$") (directory-files-recursively "rust" "\\.org$") (directory-files-recursively "Tests" "\\.org$") (directory-files-recursively "Benchmarks" "\\.org$"))) (with-temp-buffer (insert-file-contents file) (org-mode) (org-element-parse-buffer))) (princ "ORG-OK"))'
 
 check: check-functional-consumers check-tests check-docs
     just check-conformance
@@ -66,9 +66,9 @@ check: check-functional-consumers check-tests check-docs
 
 # Lean feedback without running every Cedar/Rust scenario.
 check-quick:
-    lake build CedarPooSpec Tests
+    lake build VerticalPooSpec Tests
 
 check-lean: check-functional-consumers check-tests check-authorization-delta-proof check-policy-reuse
 
 check-lean-layers:
-    uv run --project python --package cedar-poo-py-test --locked cedar-poo-py-test check-lean-layers
+    uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check-lean-layers

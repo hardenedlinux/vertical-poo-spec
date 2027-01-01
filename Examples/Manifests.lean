@@ -1,3 +1,3 @@
 import Examples.ManifestCatalog
 
-def main (args : List String) : IO Unit := CedarPooSpec.Manifests.run args
+def main (args : List String) : IO Unit := VerticalPooSpec.Manifests.run args

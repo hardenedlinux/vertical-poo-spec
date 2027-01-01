@@ -5,8 +5,8 @@ use crate::gateway::wire::simulation_key;
 use crate::gateway::{EffectIdentity, Envelope, ReviewBinding, Version};
 use crate::{Case, Manifest, ReplayReceipt, ValidatedProgram, replay_manifest};
 use crate::{json_sha256, value_sha256};
-use cedar_poo_core::SchemaSourceJson;
-use cedar_poo_core::authority_consumption::{AuthorityGrant, AuthorityId, AuthorityLedger};
+use vertical_poo_core::SchemaSourceJson;
+use vertical_poo_core::authority_consumption::{AuthorityGrant, AuthorityId, AuthorityLedger};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 impl Simulator {
@@ -103,7 +103,7 @@ impl Simulator {
             ..review
         };
         let effect = EffectIdentity {
-            operation: json_sha256(&("cedar-poo-operation-v1", &case.revision, &case.name))?,
+            operation: json_sha256(&("vertical-poo-operation-v1", &case.revision, &case.name))?,
             object: case.request.resource.clone(),
             generation: 7,
             payload: cedar.request_sha256.clone(),

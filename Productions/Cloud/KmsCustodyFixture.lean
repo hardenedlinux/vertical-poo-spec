@@ -14,13 +14,13 @@
 -/
 
 import Lean.Data.Json
-import CedarPooSpec.Cloud.KmsCustodyMop
+import VerticalPooSpec.Cloud.KmsCustodyMop
 import LeanPoo.Challenge.Audit
 
 namespace Productions.Cloud.KmsCustodyFixture
 
 open Lean (Json)
-open CedarPooSpec.Cloud.KmsCustodyMop
+open VerticalPooSpec.Cloud.KmsCustodyMop
 open LeanPoo.Business
 open LeanPoo.Challenge
 open LeanPoo.Verification

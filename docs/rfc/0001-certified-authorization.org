@@ -4,8 +4,8 @@
 * Status
 
 The formal interface in this RFC is implemented by
-[[file:../../CedarPooSpec/Soundness.lean][Soundness.lean]] and
-[[file:../../CedarPooSpec/Slicing.lean][Slicing.lean]].
+[[file:../../VerticalPooSpec/Soundness.lean][Soundness.lean]] and
+[[file:../../VerticalPooSpec/Slicing.lean][Slicing.lean]].
 [[file:../../Examples/AuthorizationSoundness.lean][AuthorizationSoundness.lean]]
 closes a certificate for a nonempty policy set and demonstrates slicing
 at level zero. This RFC defines the Lean feature contract. It makes no
@@ -81,7 +81,7 @@ premises are not interchangeable with whole-set validation.
 
 ** Per-policy validation certificates
 
-[[file:../../CedarPooSpec/PolicyValidation.lean][PolicyValidation.lean]] gives each policy body an independent Lean-POO
+[[file:../../VerticalPooSpec/PolicyValidation.lean][PolicyValidation.lean]] gives each policy body an independent Lean-POO
 proof object with policy and schema dependencies. Its obligation is Cedar's
 =typecheckPolicyWithEnvironments typecheckPolicy= result, including entity
 checks and the impossible-policy check. The upstream =validate= definition

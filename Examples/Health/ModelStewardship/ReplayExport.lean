@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Health.ModelStewardship.Admission
 
 /-! Replay the exact operation projections checked through BoundOperation. -/
 
-namespace CedarPooSpec.ModelStewardshipExample.ReplayExport
+namespace VerticalPooSpec.ModelStewardshipExample.ReplayExport
 
-open CedarPooSpec.ModelStewardshipExample
-open CedarPooSpec.ModelStewardshipExample.Admission
+open VerticalPooSpec.ModelStewardshipExample
+open VerticalPooSpec.ModelStewardshipExample.Admission
 
 def manifest
-    (owner : CedarPooSpec.Functional.Compilation CedarPooSpec.ModelStewardshipExample.model :=
-      CedarPooSpec.ModelStewardshipExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Compilation VerticalPooSpec.ModelStewardshipExample.model :=
+      VerticalPooSpec.ModelStewardshipExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let cases : List (String × String × Effect × Snapshot) := [
     ("train-approved", "MedicalModel", trainingEffect, trainingSnapshot),
     ("train-swapped-source", "MedicalModel",
@@ -53,4 +53,4 @@ def manifest
         name root root (operationRequest effect snapshot) (entities snapshot.lineageRevision)
   return { cases := rows }
 
-end CedarPooSpec.ModelStewardshipExample.ReplayExport
+end VerticalPooSpec.ModelStewardshipExample.ReplayExport

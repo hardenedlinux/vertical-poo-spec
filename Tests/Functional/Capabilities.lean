@@ -1,12 +1,12 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Payment.PaymentReleaseExport
 import Examples.Health.PriorAuthorization.InternalChannelsExport
 import Examples.Health.PriorAuthorization.ValidatedExport
 import Tests.Language.SchemaProjection
 
-namespace CedarPooSpec.FunctionalCapabilitiesTest
+namespace VerticalPooSpec.FunctionalCapabilitiesTest
 
-open Cedar.Spec Cedar.Validation CedarPooSpec.Functional
+open Cedar.Spec Cedar.Validation VerticalPooSpec.Functional
 
 theorem fold_constants {Context Input Acc : Type}
     (combine : Context → Acc → Input → Acc)
@@ -115,7 +115,7 @@ def refusingPublisher : Operations
   | key => cedar key
 
 namespace Payment
-open CedarPooSpec.PaymentReleaseExample
+open VerticalPooSpec.PaymentReleaseExample
 
 -- Deliberately injected export refusal must not evaluate during authorization.
 def withoutExport : Program model schema :=
@@ -156,7 +156,7 @@ example : roots.all (fun root =>
 example : (prepareProgram standard model schema ["Integrated", "Integrated"]).toOption.map
     (fun program => program.entries.length) = some 1 := by native_decide
 
-example : (prepareProgram standard model CedarPooSpec.SchemaProjectionTest.danglingAncestorSchema
+example : (prepareProgram standard model VerticalPooSpec.SchemaProjectionTest.danglingAncestorSchema
     ["Integrated"]).isOk = false := by native_decide
 
 def changedEntities : Entities := Cedar.Data.Map.make (entities.toList.map fun (uid, data) =>
@@ -170,7 +170,7 @@ example : (program.authorize "Integrated" [request bob release small] entities).
 def revisedModel : PolicyModules.Model := { model with modules := model.modules.map fun item =>
   if item.name == "Threshold" then
     { item with edits := [.overlay ({ controllerTemplate with threshold := "1000.0000" } :
-        CedarPooSpec.Vertical.FinancialServices.ControllerRelease).bounded] }
+        VerticalPooSpec.Vertical.FinancialServices.ControllerRelease).bounded] }
   else item }
 
 def revisedProgram : Program revisedModel schema :=
@@ -197,13 +197,13 @@ def referenceManifest : Except String Lean.Json := do
     rows := rows ++ [row]
   return Lean.Json.mkObj [("cases", Lean.toJson rows)]
 
-example : (CedarPooSpec.PaymentReleaseExport.manifest.bind (·.toJson)).toOption.map (·.compress) =
+example : (VerticalPooSpec.PaymentReleaseExport.manifest.bind (·.toJson)).toOption.map (·.compress) =
     referenceManifest.toOption.map (·.compress) := by native_decide
 
 end Payment
 
 namespace Medical
-open CedarPooSpec.PriorAuthorizationInternalChannels
+open VerticalPooSpec.PriorAuthorizationInternalChannels
 
 def legacyAdmitted (root : String) (input : Envelope) : Bool :=
   match model.compile root with
@@ -232,13 +232,13 @@ def referenceManifest : Except String Lean.Json := do
     PolicyJson.authorizationCase name root model root (request input) entities
   SchemaJson.validatedManifest schema rows
 
-example : (CedarPooSpec.PriorAuthorizationInternalChannelsExport.manifest.bind (·.toJson)).toOption.map (·.compress) =
+example : (VerticalPooSpec.PriorAuthorizationInternalChannelsExport.manifest.bind (·.toJson)).toOption.map (·.compress) =
     referenceManifest.toOption.map (·.compress) := by native_decide
 
 end Medical
 
 namespace PriorAuthorization
-open CedarPooSpec.PriorAuthorizationExample
+open VerticalPooSpec.PriorAuthorizationExample
 
 private def referenceReplay (root : String) (initial : State) (attempts : List Attempt) :
     List (Request × Bool) × State :=
@@ -281,7 +281,7 @@ def referenceManifest : Except String Lean.Json := do
       rows := rows ++ [row]
   SchemaJson.validatedManifest schema rows
 
-example : (CedarPooSpec.PriorAuthorizationValidatedExport.manifest.bind (·.toJson)).toOption.map (·.compress) =
+example : (VerticalPooSpec.PriorAuthorizationValidatedExport.manifest.bind (·.toJson)).toOption.map (·.compress) =
     referenceManifest.toOption.map (·.compress) := by native_decide
 
 def malformedReference : Except String Lean.Json := do
@@ -289,12 +289,12 @@ def malformedReference : Except String Lean.Json := do
     missingDisclosureFact entities
   return Lean.Json.mkObj [("cases", Lean.toJson [row])]
 
-example : (CedarPooSpec.PriorAuthorizationValidatedExport.malformedManifest.bind (·.toJson)).toOption.map (·.compress) =
+example : (VerticalPooSpec.PriorAuthorizationValidatedExport.malformedManifest.bind (·.toJson)).toOption.map (·.compress) =
     malformedReference.toOption.map (·.compress) := by native_decide
 
 end PriorAuthorization
 
-end CedarPooSpec.FunctionalCapabilitiesTest
+end VerticalPooSpec.FunctionalCapabilitiesTest
 
 open Lean Elab Command
 
@@ -302,12 +302,12 @@ open Lean Elab Command
 run_cmd do
   let allowed := ["propext", "Classical.choice", "Quot.sound"]
   for declaration in [
-      ``CedarPooSpec.FunctionalCapabilitiesTest.publication_exact,
-      ``CedarPooSpec.FunctionalCapabilitiesTest.fold_constants,
-      ``CedarPooSpec.Functional.coherent,
-      ``CedarPooSpec.Functional.Ready.allowed_eq,
-      ``CedarPooSpec.Vertical.Health.DisclosureProfile.policy_requires_contract,
-      ``CedarPooSpec.Vertical.FinancialServices.ControllerReleaseProfile.policy_requires_contract] do
+      ``VerticalPooSpec.FunctionalCapabilitiesTest.publication_exact,
+      ``VerticalPooSpec.FunctionalCapabilitiesTest.fold_constants,
+      ``VerticalPooSpec.Functional.coherent,
+      ``VerticalPooSpec.Functional.Ready.allowed_eq,
+      ``VerticalPooSpec.Vertical.Health.DisclosureProfile.policy_requires_contract,
+      ``VerticalPooSpec.Vertical.FinancialServices.ControllerReleaseProfile.policy_requires_contract] do
     let dependencies ← collectAxioms declaration
     for dependency in dependencies do
       unless allowed.contains dependency.toString do

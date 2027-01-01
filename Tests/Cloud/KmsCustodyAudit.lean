@@ -20,7 +20,7 @@ import Productions.Cloud.KmsCustodyFixture
 
 namespace Tests.Cloud.KmsCustodyAudit
 
-open CedarPooSpec.Cloud.KmsCustodyMop
+open VerticalPooSpec.Cloud.KmsCustodyMop
 open Productions.Cloud.KmsCustodyFixture
 open LeanPoo.Business
 open LeanPoo.Challenge
@@ -78,12 +78,12 @@ theorem kms_monitor_preserves_isolation_and_handover
 
 /-! ## 4. Kernel Axiom Hygiene Audit (`0 sorryAx`, `0 Lean.ofReduceBool`) -/
 
-#print axioms CedarPooSpec.Cloud.KmsCustodyMop.kmsJointContract_rejects_cross_tenant_input
-#print axioms CedarPooSpec.Cloud.KmsCustodyMop.kmsJointContract_rejects_nonExportable_export
-#print axioms CedarPooSpec.Cloud.KmsCustodyMop.kmsBusinessSpec_jointQuorum
-#print axioms CedarPooSpec.Cloud.KmsCustodyMop.kmsBusinessSpec_policyLattice
-#print axioms CedarPooSpec.Cloud.KmsCustodyMop.buggy_cross_tenant_unwrap_refuted_in_kernel
-#print axioms CedarPooSpec.Cloud.KmsCustodyMop.kmsCustodyQntSpec_frames_untouched_slots
+#print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsJointContract_rejects_cross_tenant_input
+#print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsJointContract_rejects_nonExportable_export
+#print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsBusinessSpec_jointQuorum
+#print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsBusinessSpec_policyLattice
+#print axioms VerticalPooSpec.Cloud.KmsCustodyMop.buggy_cross_tenant_unwrap_refuted_in_kernel
+#print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsCustodyQntSpec_frames_untouched_slots
 #print axioms Tests.Cloud.KmsCustodyAudit.kms_handover_prevents_split_brain
 #print axioms Tests.Cloud.KmsCustodyAudit.kms_monitor_preserves_isolation_and_handover
 

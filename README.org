@@ -1,17 +1,24 @@
 # SPDX-FileCopyrightText: 2026 hardenedlinux Linux Team and Contributors
 # SPDX-License-Identifier: Apache-2.0
 
-#+TITLE: Cedar POO Spec
+#+TITLE: Vertical POO Spec
 #+OPTIONS: toc:2
 
-Cedar POO Spec composes typed authorization capabilities using
-[[https://github.com/tao3k/lean-poo][LeanPoo]] and the upstream
-[[https://github.com/cedar-policy/cedar-spec][Cedar Lean specification]].
-It binds policy construction, validation, Contracts and proofs to concrete
-requests, then checks exported cases with the official Rust Cedar authorizer.
+Vertical POO Spec is a multi-vertical formal verification and business-logic
+security repository powered by [[https://github.com/tao3k/lean-poo][LeanPoo]]
+across Financial Services, Healthcare, Cloud KMS, Agentic AI Commerce, and
+Software Supply Chain.
 
-The canonical repository is [[https://github.com/hardenedlinux/cedar-poo-spec][hardenedlinux/cedar-poo-spec]].
-=tao3k/cedar-poo-spec= is a mirror.
+It integrates six orthogonal verification pillars into real production profiles:
+- *Cedar Authorization* ([[https://github.com/cedar-policy/cedar-spec][upstream Cedar Lean specification]] + official Rust Cedar authorizer): one core authorization capability for typed policy construction, validation, Delta impact analysis, and schema-bound replay.
+- *Pure Functional C4 MOP & Orthogonal Contracts* (=LeanPoo.Object.MOP.{Generic,SimpleGeneric}= + =DeclarativeMetadata.Contract=): monad-free CLOS multiple dispatch with non-bypassable contract composition.
+- *Business-Logic Verification & Runtime Monitors* (=LeanPoo.Business=): constructive conservation, quorum reconfiguration, four-valued policy lattices, kernel backward refutation, and certified execution monitors.
+- *Adversarial Challenge & Proof-Carrying Agent Synthesis* (=LeanPoo.Challenge.{Contract,Synthesis,Strengthening,Oracle}=): anti-translator mutant discrimination, non-vacuity checks, and verifier-guided counterexample synthesis.
+- *Monad-Transformer Multi-Backend Model Checking* (=LeanPoo.Quint.{Spec,Scheduler}=): single-source Quint/TLC/Apalache scheduling (=DispatchM=) preserving audit telemetry and skipping heavy tail backends after Zero-CLI violations.
+- *Cross-Language Host Conformance* (Rust SDK replay & Gerbil Scheme callsite guards).
+
+The canonical repository is [[https://github.com/hardenedlinux/vertical-poo-spec][hardenedlinux/vertical-poo-spec]].
+=tao3k/vertical-poo-spec= is a mirror.
 
 The top-level [[file:Project.sysml][Project.sysml]] declares the development model entry and source owners.
 [[file:dev/README.org][Development views]] use the existing deterministic-engineering renderer;
@@ -41,15 +48,15 @@ guide for the definitions, assumptions and implementation scope.
 | View and full image | Question it answers | Read next |
 |---------------------+---------------------+-----------|
 | [[file:dev/d2/architecture-overview.png][System overview]] | What belongs to the library, consumers and Host? | [[file:Productions/README.org][Production profiles]] · [[file:Productions/Backend.org][Backend design]] |
-| [[file:dev/d2/model-components.png][Reusable capabilities]] | Which controls can an application compose? | [[file:CedarPooSpec/Functional/README.org][Functional Cedar]] · [[file:docs/functional-coverage.org][Case coverage]] |
-| [[file:dev/d2/verticals-platforms.png][Industries and platforms]] | Am I choosing an industry rule or a platform adapter? | [[file:CedarPooSpec/Vertical/Health/README.org][Healthcare]] · [[file:CedarPooSpec/Vertical/FinancialServices/README.org][Financial services]] · [[file:CedarPooSpec/Platform/Google/README.org][Platform example]] |
-| [[file:dev/d2/security-frameworks.png][Zero Trust responsibilities]] | How do current-use requirements reach Gateway? | [[file:docs/zero-trust-contract.org][Framework contract]] · [[file:CedarPooSpec/Authorization/README.org][Authorization and Delta]] |
+| [[file:dev/d2/model-components.png][Reusable capabilities]] | Which controls can an application compose? | [[file:VerticalPooSpec/Functional/README.org][Functional Cedar]] · [[file:docs/functional-coverage.org][Case coverage]] |
+| [[file:dev/d2/verticals-platforms.png][Industries and platforms]] | Am I choosing an industry rule or a platform adapter? | [[file:VerticalPooSpec/Vertical/Health/README.org][Healthcare]] · [[file:VerticalPooSpec/Vertical/FinancialServices/README.org][Financial services]] · [[file:VerticalPooSpec/Platform/Google/README.org][Platform example]] |
+| [[file:dev/d2/security-frameworks.png][Zero Trust responsibilities]] | How do current-use requirements reach Gateway? | [[file:docs/zero-trust-contract.org][Framework contract]] · [[file:VerticalPooSpec/Authorization/README.org][Authorization and Delta]] |
 | [[file:dev/d2/zero-trust-model-proofs.png][Zero Trust model proofs]] | What follows from the premises, and what breaks under rollback? | [[file:docs/rfc/0010-zero-trust.org][Model, papers and proof boundaries]] |
-| [[file:dev/d2/zero-trust-object-proofs.png][Object and publication proofs]] | How are parent rules, consumption and review epochs preserved? | [[file:CedarPooSpec/ZeroTrust/README.org][Object composition and theorem guide]] |
+| [[file:dev/d2/zero-trust-object-proofs.png][Object and publication proofs]] | How are parent rules, consumption and review epochs preserved? | [[file:VerticalPooSpec/ZeroTrust/README.org][Object composition and theorem guide]] |
 | [[file:dev/d2/lean-catalog.png][Native catalog counts]] | Which transport forms occur in the 51-entry catalog? | [[file:Examples/README.org][Scenario catalog]] · [[file:docs/rfc/0006-schema-bound-cedar-replay.org][Schema-bound replay]] |
-| [[file:dev/d2/gateway-profile-workflow.png][Profile admission workflow]] | Which checks continue a request, and which stop it? | [[file:CedarPooSpec/Gateway/README.org][Gateway admission API]] |
+| [[file:dev/d2/gateway-profile-workflow.png][Profile admission workflow]] | Which checks continue a request, and which stop it? | [[file:VerticalPooSpec/Gateway/README.org][Gateway admission API]] |
 | [[file:dev/d2/gateway-publication-swimlanes.png][Publication roles and lock]] | Who checks, installs and observes under the shared boundary? | [[file:dev/README.org][Workflow and swimlane reading guide]] · [[file:docs/zero-trust-contract.org][Host obligations]] |
-| [[file:dev/d2/gateway-final-tasks.png][Final requirements]] | Which eight conditions must hold together? | [[file:CedarPooSpec/Gateway/PublicationReview.lean][Final record and laws]] · [[file:docs/diagram-review.org][Comprehension tasks and glossary]] |
+| [[file:dev/d2/gateway-final-tasks.png][Final requirements]] | Which eight conditions must hold together? | [[file:VerticalPooSpec/Gateway/PublicationReview.lean][Final record and laws]] · [[file:docs/diagram-review.org][Comprehension tasks and glossary]] |
 
 ** Choose reusable capabilities
 
@@ -58,9 +65,9 @@ than treating the catalogue as a mandatory execution sequence.
 
 [[file:dev/d2/model-components.png]]
 
-Read next: [[file:CedarPooSpec/Functional/README.org][typed Programs and Contracts]],
-[[file:CedarPooSpec/Authorization/README.org][policy validation and Delta]], or
-[[file:CedarPooSpec/AgenticAI/README.org][agent capabilities]].
+Read next: [[file:VerticalPooSpec/Functional/README.org][typed Programs and Contracts]],
+[[file:VerticalPooSpec/Authorization/README.org][policy validation and Delta]], or
+[[file:VerticalPooSpec/AgenticAI/README.org][agent capabilities]].
 
 ** Separate industry rules from platform integrations
 
@@ -69,10 +76,10 @@ selected controls to a particular integration.
 
 [[file:dev/d2/verticals-platforms.png]]
 
-Read next: [[file:CedarPooSpec/Vertical/Health/README.org][Healthcare]],
-[[file:CedarPooSpec/Vertical/FinancialServices/README.org][Financial services]],
-[[file:CedarPooSpec/Platform/AWS/AgentCore/README.org][AWS AgentCore]], or
-[[file:CedarPooSpec/Platform/Google/README.org][Google Sensitive Data Protection]].
+Read next: [[file:VerticalPooSpec/Vertical/Health/README.org][Healthcare]],
+[[file:VerticalPooSpec/Vertical/FinancialServices/README.org][Financial services]],
+[[file:VerticalPooSpec/Platform/AWS/AgentCore/README.org][AWS AgentCore]], or
+[[file:VerticalPooSpec/Platform/Google/README.org][Google Sensitive Data Protection]].
 
 ** Locate Zero Trust inside the shared model
 
@@ -82,7 +89,7 @@ actual effect boundary. Proofs and authenticated Host inputs have distinct roles
 [[file:dev/d2/security-frameworks.png]]
 
 Read next: [[file:docs/zero-trust-contract.org][framework contract]],
-[[file:CedarPooSpec/ZeroTrust/README.org][proof maps and required premises]], or
+[[file:VerticalPooSpec/ZeroTrust/README.org][proof maps and required premises]], or
 [[file:docs/rfc/0010-zero-trust.org][research sources and security-model limits]].
 
 The [[file:docs/diagram-review.org][student-perspective review]] covers all ten pictures, comprehension tasks,
@@ -95,9 +102,9 @@ a thumbnail is not a substitute for the linked definitions or proofs.
 
 | Layer | Owner | Responsibility |
 |-------+-------+----------------|
-| Object algorithms | LeanPoo | C4 resolution, typed object composition, dependency tracking, certified preparation and reuse. |
-| Cedar semantics | Upstream cedar-spec | Expressions, evaluation, typechecking, extensions and soundness. |
-| Reusable integration | =CedarPooSpec/= | Cedar-specific typed capabilities, Contracts, policy revisions, proofs and transport. |
+| Object & Verification Engine | LeanPoo | C4 resolution, monad-free MOP dispatch, orthogonal Contracts, =LeanPoo.Business=, =LeanPoo.Challenge= synthesis/strengthening, and =LeanPoo.Quint= scheduling. |
+| Cedar authorization core | Upstream cedar-spec | One core authorization pillar: policy expressions, evaluation, typechecking, extensions, and Rust conformance replay. |
+| Reusable vertical library | =VerticalPooSpec/= | Multi-vertical typed capabilities (Financial Services, Healthcare, Cloud KMS, Agentic AI, Supply Chain), Cedar authorization, Contracts, proofs, and transport. |
 | Production profiles | =Productions/= | Composed profiles and versioned exports, independent of Examples and Tests. |
 | Scenario validation | =Examples/= and =Tests/= | Concrete cases, independent oracles, negative controls and cross-language conformance. |
 | Native replay | =rust/= | SDK admission, replay receipts and domain/Host adapters. |
@@ -110,7 +117,7 @@ Host behavior; simulation is sufficient for this repository's conformance cases.
 
 ** Shared capabilities and domain composition
 
-[[file:CedarPooSpec/Functional/README.org][Functional Cedar]] selects typed compile,
+[[file:VerticalPooSpec/Functional/README.org][Functional Cedar]] selects typed compile,
 validate, publish and authorize operations. Its prepared Programs retain checked
 policy data for an immutable model/schema; each request still receives its own
 authorization. [[file:docs/functional-coverage.org][Coverage]] maps all applicable
@@ -118,11 +125,11 @@ families to their types, Contracts, proofs and Rust replay.
 
 | Library area | Scope |
 |--------------+-------|
-| [[file:CedarPooSpec/Authorization/README.org][Authorization]] and [[file:CedarPooSpec/ZeroTrust/README.org][ZeroTrust]] | Reusable decision and effect-boundary frameworks. |
-| [[file:CedarPooSpec/Pseudonymization/README.org][Pseudonymization]], [[file:CedarPooSpec/Gateway/README.org][Gateway]], =Admission/=, =Governance/= | Cross-industry lifecycle, admission and control composition. |
-| [[file:CedarPooSpec/Data/Lakehouse/README.org][Data]], [[file:CedarPooSpec/AgenticAI/README.org][AgenticAI]], [[file:CedarPooSpec/Cloud/README.org][Cloud]] | Cross-industry data, agent and build/release capabilities. |
-| =CedarPooSpec/Vertical/= | Reusable healthcare and financial-services controls. |
-| =CedarPooSpec/Platform/= | Platform-specific projections, including AWS. |
+| [[file:VerticalPooSpec/Authorization/README.org][Authorization]] and [[file:VerticalPooSpec/ZeroTrust/README.org][ZeroTrust]] | Reusable decision and effect-boundary frameworks. |
+| [[file:VerticalPooSpec/Pseudonymization/README.org][Pseudonymization]], [[file:VerticalPooSpec/Gateway/README.org][Gateway]], =Admission/=, =Governance/= | Cross-industry lifecycle, admission and control composition. |
+| [[file:VerticalPooSpec/Data/Lakehouse/README.org][Data]], [[file:VerticalPooSpec/AgenticAI/README.org][AgenticAI]], [[file:VerticalPooSpec/Cloud/README.org][Cloud]] | Cross-industry data, agent and build/release capabilities. |
+| =VerticalPooSpec/Vertical/= | Reusable healthcare and financial-services controls. |
+| =VerticalPooSpec/Platform/= | Platform-specific projections, including AWS. |
 
 Industry scenarios and deployment-specific facts are composed in Examples or
 downstream applications. [[file:Productions/Backend.org][Shared backend architecture]]
@@ -133,7 +140,7 @@ of any one AgenticAI example.
 
 | Path | Contents and entrypoint |
 |------+-------------------------|
-| =CedarPooSpec/= | Shared Lean library; [[file:docs/rfc/0008-functional-cedar-capabilities.org][Functional capability design]]. |
+| =VerticalPooSpec/= | Shared Lean library; [[file:docs/rfc/0008-functional-cedar-capabilities.org][Functional capability design]]. |
 | [[file:Productions/README.org][Productions/]] | Production profile/export contracts and the shared backend design. |
 | [[file:Examples/README.org][Examples/]] | Scenario index and adjacent modeling notes. |
 | [[file:Tests/README.org][Tests/]] | Proof regressions, rejection controls and conformance fixtures. |
@@ -194,10 +201,10 @@ provider reconciliation. [[file:docs/protocol/gateway-effect-v1.schema.json][Wir
 obligations. Validate with =just check-effect-protocol= and =just check-reviewed-effects=.
 The latter joins actual C4 nonidentity Delta review, separate expansion approval,
 publication and current SDK execution across the catalogue. The
-[[file:CedarPooSpec/Gateway/ReviewedEffect.lean][reviewed-publication Contract and kernel laws]] retain the exact installed
+[[file:VerticalPooSpec/Gateway/ReviewedEffect.lean][reviewed-publication Contract and kernel laws]] retain the exact installed
 successor and existing Zero Trust premises; signed publication history is
 checked again by the independent auditor.
-The [[file:CedarPooSpec/Gateway/Lifecycle.lean][current-use lifecycle Contracts]] additionally bind source renewal, sticky
+The [[file:VerticalPooSpec/Gateway/Lifecycle.lean][current-use lifecycle Contracts]] additionally bind source renewal, sticky
 revocation and authority-bound recovery; the [[file:docs/protocol/gateway-effect.org][boundary audit]] documents the remaining
 Host/Backend obligations and deliberate cross-world publication refusal.
 

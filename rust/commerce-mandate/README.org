@@ -2,7 +2,7 @@
 
 Default features are empty. Select =ap2-checkout= to use the storage-independent
 =checkout= module. The crate has no MRR, Cedar policy runtime, database or
-application Case dependency. =cedar-poo-commerce-case/ap2-checkout= independently
+application Case dependency. =vertical-poo-commerce-case/ap2-checkout= independently
 consumes its public API and the frozen SDK corpus.
 
 * Supported wire subset
@@ -103,8 +103,8 @@ A verified value is not a durable current-authority certificate.
 * Executable receipt
 
 #+begin_src sh
-cargo test --locked -p cedar-poo-commerce-case --no-default-features --features ap2-checkout --test agentic_ai_commerce_mandate_consumer
-cargo test --locked -p cedar-poo-commerce-mandate --all-features --lib
+cargo test --locked -p vertical-poo-commerce-case --no-default-features --features ap2-checkout --test agentic_ai_commerce_mandate_consumer
+cargo test --locked -p vertical-poo-commerce-mandate --all-features --lib
 #+end_src
 
 Eleven independent consumer tests cover 17 frozen wire vectors (3 accepted /

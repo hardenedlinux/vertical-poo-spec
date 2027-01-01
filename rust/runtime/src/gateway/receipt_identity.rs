@@ -1,7 +1,7 @@
 //! Exact source mapping selected from configured authority and independent evidence.
 use super::provider::PROVIDER_OUTCOME_DOMAIN;
 use super::{Commit, EffectIdentity, ProviderOutcome, Signed, Version, verify};
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use p256::ecdsa::VerifyingKey;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};

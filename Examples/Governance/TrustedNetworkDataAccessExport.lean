@@ -1,20 +1,20 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Governance.TrustedNetworkDataAccess
 
-namespace CedarPooSpec.TrustedNetworkDataAccessExport
+namespace VerticalPooSpec.TrustedNetworkDataAccessExport
 
-open CedarPooSpec.TrustedNetworkDataAccessExample
+open VerticalPooSpec.TrustedNetworkDataAccessExample
 
 def rows
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.TrustedNetworkDataAccessExample.networkModel CedarPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
-      CedarPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Except String (List CedarPooSpec.Transport.Case) :=
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.TrustedNetworkDataAccessExample.networkModel VerticalPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
+      VerticalPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Except String (List VerticalPooSpec.Transport.Case) :=
   cases.mapM fun (name, root, req, _) =>
     owner.case name root.toLower root req networkEntities
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.TrustedNetworkDataAccessExample.networkModel CedarPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
-      CedarPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.TrustedNetworkDataAccessExample.networkModel VerticalPooSpec.TrustedNetworkDataAccessExample.networkSchema :=
+      VerticalPooSpec.TrustedNetworkDataAccessExample.networkProgram) : Except String VerticalPooSpec.Transport.Manifest := do
   let exported ← (rows (owner := owner))
   return { cases := exported }
 
-end CedarPooSpec.TrustedNetworkDataAccessExport
+end VerticalPooSpec.TrustedNetworkDataAccessExport

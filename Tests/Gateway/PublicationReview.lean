@@ -1,6 +1,6 @@
-import CedarPooSpec.Gateway.PublicationReview
+import VerticalPooSpec.Gateway.PublicationReview
 
-namespace CedarPooSpec.Gateway.PublicationReviewTest
+namespace VerticalPooSpec.Gateway.PublicationReviewTest
 open LeanPoo.Functional.DeclarativeMetadata
 open PublicationReview
 
@@ -295,4 +295,4 @@ theorem rolled_back_frontier_allows_same_final_counterexample
 #print axioms Authorization.Delta.ReviewedInteraction.advanceReviewed_postcondition
 #print axioms Authorization.Delta.ReviewedInteraction.returned_state_rejects_republication
 
-end CedarPooSpec.Gateway.PublicationReviewTest
+end VerticalPooSpec.Gateway.PublicationReviewTest

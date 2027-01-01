@@ -17,7 +17,7 @@ use crate::gateway::{
     ProviderAuditTrust, ProviderJournal, ProviderOutcome, Reconciliation, ReviewBinding, Witness,
     WitnessFrontier, reconcile_intent, verify,
 };
-use cedar_poo_core::operation_identity::OperationId;
+use vertical_poo_core::operation_identity::OperationId;
 use std::path::Path;
 use std::sync::mpsc;
 

@@ -18,7 +18,7 @@ fn durable_lost_effect_reply_requires_independent_settlement_and_fences_old_writ
         AuditAuthority, EffectIdentity, FactAuthority, FactBinding, Origin, ProviderAuditTrust,
         ProviderJournal, ReviewBinding, Witness, WitnessFrontier,
     };
-    use cedar_poo_core::operation_identity::OperationId;
+    use vertical_poo_core::operation_identity::OperationId;
 
     let directory = durable_directory("outcome");
     let old = DurableRefreshLedger::new(&directory, "authority");
@@ -659,7 +659,7 @@ fn durable_lost_effect_reply_requires_independent_settlement_and_fences_old_writ
         history: &history,
         trust,
     };
-    let anticipated_cut = cedar_poo_core::operation_identity::ReceiverCut {
+    let anticipated_cut = vertical_poo_core::operation_identity::ReceiverCut {
         generation: winner.cut().unwrap().generation + 1,
         ..winner.cut().unwrap()
     };

@@ -50,7 +50,7 @@ fn hash_encoding(
 
 // The source owner supplies its own exact wire; arbitrary bytes cannot be paired
 // with another value. Preserve the canonical fallback if object order changes.
-pub(crate) fn schema_sha256(source: &cedar_poo_core::SchemaSourceJson) -> Result<String, String> {
+pub(crate) fn schema_sha256(source: &vertical_poo_core::SchemaSourceJson) -> Result<String, String> {
     fn ordered(value: &Value) -> bool {
         match value {
             Value::Object(fields) => fields.keys().is_sorted() && fields.values().all(ordered),

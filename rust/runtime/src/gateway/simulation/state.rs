@@ -10,7 +10,7 @@ use crate::gateway::{
 use crate::gateway::{Origin, Receipt};
 use crate::{Case, ReplayReceipt};
 use crate::{json_sha256, value_sha256};
-use cedar_poo_core::authority_consumption::AuthorityLedger;
+use vertical_poo_core::authority_consumption::AuthorityLedger;
 use p256::ecdsa::{SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

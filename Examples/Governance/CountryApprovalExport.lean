@@ -1,20 +1,20 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Governance.CountryApproval
 
-namespace CedarPooSpec.CountryApprovalExport
+namespace VerticalPooSpec.CountryApprovalExport
 
-open CedarPooSpec.CountryApprovalExample
+open VerticalPooSpec.CountryApprovalExample
 
 def rows
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.CountryApprovalExample.model CedarPooSpec.CountryApprovalExample.schema :=
-      CedarPooSpec.CountryApprovalExample.program) : Except String (List CedarPooSpec.Transport.Case) :=
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.CountryApprovalExample.model VerticalPooSpec.CountryApprovalExample.schema :=
+      VerticalPooSpec.CountryApprovalExample.program) : Except String (List VerticalPooSpec.Transport.Case) :=
   cases.mapM fun (name, root, req, _) =>
     owner.case name root.toLower root req entities
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.CountryApprovalExample.model CedarPooSpec.CountryApprovalExample.schema :=
-      CedarPooSpec.CountryApprovalExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.CountryApprovalExample.model VerticalPooSpec.CountryApprovalExample.schema :=
+      VerticalPooSpec.CountryApprovalExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let exported ← (rows (owner := owner))
   return { cases := exported }
 
-end CedarPooSpec.CountryApprovalExport
+end VerticalPooSpec.CountryApprovalExport

@@ -1,4 +1,4 @@
-import CedarPooSpec.Vertical.Health.EmergencyDisclosureMop
+import VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop
 import LeanPoo.Challenge.Audit
 import Lean.Data.Json
 
@@ -17,7 +17,7 @@ and verifies hardened `:around` MOP + non-vacuous legitimate clinical workflows.
 Strictly isolated inside `Productions/`: zero `Examples/` or `Tests/` imports.
 -/
 
-namespace CedarPooSpec.Production.Health.EmergencyDisclosureFixture
+namespace VerticalPooSpec.Production.Health.EmergencyDisclosureFixture
 
 open LeanPoo.Object
 open LeanPoo.Object.MethodCombination
@@ -28,7 +28,7 @@ open LeanPoo.Business.Syntax
 open LeanPoo.Quint
 open LeanPoo.Quint.Orchestrator
 open LeanPoo.Verification
-open CedarPooSpec.Vertical.Health.EmergencyDisclosureMop
+open VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop
 
 /-! ## 1. Scheme-Style Prototype Hierarchy & ObjectContract Gate -/
 
@@ -455,4 +455,4 @@ def healthBuggyHostReport : LeanPoo.Challenge.Report :=
 def healthBuggyBreakGlassReport : LeanPoo.Challenge.Report :=
   LeanPoo.Challenge.defaultPipeline.run healthBuggyBreakGlassTarget
 
-end CedarPooSpec.Production.Health.EmergencyDisclosureFixture
+end VerticalPooSpec.Production.Health.EmergencyDisclosureFixture

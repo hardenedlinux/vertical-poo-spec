@@ -1,10 +1,10 @@
-import CedarPooSpec.AgenticAI.Boundary
-import CedarPooSpec.Data.CumulativeDisclosure
-import CedarPooSpec.Admission.OperationIdentity
+import VerticalPooSpec.AgenticAI.Boundary
+import VerticalPooSpec.Data.CumulativeDisclosure
+import VerticalPooSpec.Admission.OperationIdentity
 
 namespace Tests.AgenticAI.Boundary
 
-open CedarPooSpec.AgenticAI
+open VerticalPooSpec.AgenticAI
 
 def delta : SelectionDelta :=
   { before := ["p1", "p2", "p3"], after := ["p1", "p2"] }
@@ -39,7 +39,7 @@ theorem sinkAndBaseChecksCannotBeOverridden :
 /-- A workspace edit and a second-channel tool response can each preserve two
 candidates in isolation while their shared history singles out one. -/
 theorem isolatedChannelsAdmitButSharedHistoryRefuses :
-    let initial : CedarPooSpec.Data.CumulativeDisclosure.Ledger := ⟨["p1", "p2", "p3"], 2⟩
+    let initial : VerticalPooSpec.Data.CumulativeDisclosure.Ledger := ⟨["p1", "p2", "p3"], 2⟩
     let workspace := ["p1", "p2"]
     let tool := ["p2", "p3"]
     initial.admits workspace = true ∧ initial.admits tool = true ∧
@@ -50,22 +50,22 @@ theorem isolatedChannelsAdmitButSharedHistoryRefuses :
 end Tests.AgenticAI.Boundary
 
 
-#print axioms CedarPooSpec.Admission.OperationLedger.reserved_operation_refused
-#print axioms CedarPooSpec.Admission.retired_cut_refused
-#print axioms CedarPooSpec.Admission.receive_requires_exact_current_effect
-#print axioms CedarPooSpec.Admission.reconciliation_requires_independent_exact_binding
-#print axioms CedarPooSpec.Admission.dispatch_invocation_fences_and_reserves
-#print axioms CedarPooSpec.Admission.sender_commit_retains_all_components
-#print axioms CedarPooSpec.Admission.restored_receiver_refuses_old_cut
-#print axioms CedarPooSpec.Admission.conflicting_settlement_refused
-#print axioms CedarPooSpec.Admission.settlement_invocation_preserves_sender
-#print axioms CedarPooSpec.Admission.matching_settlement_idempotent
+#print axioms VerticalPooSpec.Admission.OperationLedger.reserved_operation_refused
+#print axioms VerticalPooSpec.Admission.retired_cut_refused
+#print axioms VerticalPooSpec.Admission.receive_requires_exact_current_effect
+#print axioms VerticalPooSpec.Admission.reconciliation_requires_independent_exact_binding
+#print axioms VerticalPooSpec.Admission.dispatch_invocation_fences_and_reserves
+#print axioms VerticalPooSpec.Admission.sender_commit_retains_all_components
+#print axioms VerticalPooSpec.Admission.restored_receiver_refuses_old_cut
+#print axioms VerticalPooSpec.Admission.conflicting_settlement_refused
+#print axioms VerticalPooSpec.Admission.settlement_invocation_preserves_sender
+#print axioms VerticalPooSpec.Admission.matching_settlement_idempotent
 
 
-#print axioms CedarPooSpec.Admission.provider_receipt_preserves_reservation
-#print axioms CedarPooSpec.Admission.acknowledged_fence_survives_remote_reopen
+#print axioms VerticalPooSpec.Admission.provider_receipt_preserves_reservation
+#print axioms VerticalPooSpec.Admission.acknowledged_fence_survives_remote_reopen
 
-open CedarPooSpec.Admission in
+open VerticalPooSpec.Admission in
 theorem staleReplicaCanAcceptPreviouslyUnseenOperation :
     let old : ReceiverCut := ⟨"sink", 7⟩
     let current : ReceiverCut := ⟨"sink", 8⟩
@@ -74,8 +74,8 @@ theorem staleReplicaCanAcceptPreviouslyUnseenOperation :
       receiveDispatch current request request {} = none := by
   decide
 
-#print axioms CedarPooSpec.Admission.promotion_retains_acknowledged_image
-#print axioms CedarPooSpec.Admission.promoted_receiver_rejects_retired_cut
-#print axioms CedarPooSpec.Admission.promoted_sender_preserves_no_retry
-#print axioms CedarPooSpec.Admission.promoted_sender_retains_settlements
-#print axioms CedarPooSpec.Admission.missing_settlement_refuses_promotion
+#print axioms VerticalPooSpec.Admission.promotion_retains_acknowledged_image
+#print axioms VerticalPooSpec.Admission.promoted_receiver_rejects_retired_cut
+#print axioms VerticalPooSpec.Admission.promoted_sender_preserves_no_retry
+#print axioms VerticalPooSpec.Admission.promoted_sender_retains_settlements
+#print axioms VerticalPooSpec.Admission.missing_settlement_refuses_promotion

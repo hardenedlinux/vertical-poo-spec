@@ -1,15 +1,15 @@
 import Examples.Health.ModelStewardship.Admission
 
-namespace CedarPooSpec.ModelStewardshipTest
+namespace VerticalPooSpec.ModelStewardshipTest
 
-open CedarPooSpec.ModelStewardshipExample
-open CedarPooSpec.ModelStewardshipExample.Admission
+open VerticalPooSpec.ModelStewardshipExample
+open VerticalPooSpec.ModelStewardshipExample.Admission
 
-private def integrated : CedarPooSpec.PolicyModules.Model :=
+private def integrated : VerticalPooSpec.PolicyModules.Model :=
   integratedResult.toOption.get (by native_decide)
 
-private def trainingOwner : CedarPooSpec.PolicyModules.Model :=
-  (CedarPooSpec.PolicyModules.Model.define "Training" [.extend trainingPermit]).toOption.get
+private def trainingOwner : VerticalPooSpec.PolicyModules.Model :=
+  (VerticalPooSpec.PolicyModules.Model.define "Training" [.extend trainingPermit]).toOption.get
     (by native_decide)
 
 theorem independentOwnerCompiles :
@@ -30,11 +30,11 @@ theorem missingOwnerRootIsRejected :
     (trainingOwner.combine "Missing" [] "InvalidMedicalModel").isOk = false := by
   native_decide
 
-private def conflictingPolicyOwner : CedarPooSpec.PolicyModules.Model :=
-  (CedarPooSpec.PolicyModules.Model.define "OtherTraining"
+private def conflictingPolicyOwner : VerticalPooSpec.PolicyModules.Model :=
+  (VerticalPooSpec.PolicyModules.Model.define "OtherTraining"
     [.extend trainingPermit]).toOption.get (by native_decide)
 
-private def conflictingCombined : CedarPooSpec.PolicyModules.Model :=
+private def conflictingCombined : VerticalPooSpec.PolicyModules.Model :=
   (trainingOwner.combine "Training"
     [(conflictingPolicyOwner, "OtherTraining")] "ConflictingMedicalModel").toOption.get
       (by native_decide)
@@ -57,20 +57,20 @@ theorem extendedRootRemainsFirstClassObject : model.currentObject?.isSome = true
 
 theorem objectBackedCompilationAgreesWithUncached :
     (integrated.compile "MedicalModel").toOption =
-      (({ modules := integrated.modules } : CedarPooSpec.PolicyModules.Model).compile
+      (({ modules := integrated.modules } : VerticalPooSpec.PolicyModules.Model).compile
         "MedicalModel").toOption := by native_decide
 
 theorem changedModulesInvalidateObjectCache :
-    (({ integrated with modules := [] } : CedarPooSpec.PolicyModules.Model).compile
+    (({ integrated with modules := [] } : VerticalPooSpec.PolicyModules.Model).compile
       "MedicalModel").isOk = false := by native_decide
 
 theorem changedModulesHideCurrentObject :
-    (({ integrated with modules := [] } : CedarPooSpec.PolicyModules.Model).currentObject?).isNone =
+    (({ integrated with modules := [] } : VerticalPooSpec.PolicyModules.Model).currentObject?).isNone =
       true := by native_decide
 
 theorem extendedObjectCompilationAgreesWithUncached :
     (model.compile "Recovered").toOption =
-      (({ modules := model.modules } : CedarPooSpec.PolicyModules.Model).compile
+      (({ modules := model.modules } : VerticalPooSpec.PolicyModules.Model).compile
         "Recovered").toOption := by native_decide
 
 private def incidentExplanation :=
@@ -259,4 +259,4 @@ theorem changedConsentStateRejectedBeforeCedar :
     | .error .stateMismatch => true
     | _ => false) = true := by native_decide
 
-end CedarPooSpec.ModelStewardshipTest
+end VerticalPooSpec.ModelStewardshipTest

@@ -10,7 +10,7 @@ application control, not an AWS deployment claim.
 
 [[file:ClaimSettlementHandoff.lean][ClaimSettlementHandoff]] selects a synthetic case, claim-data digest,
 adjuster, bank operator, insurance and bank policy roots, and credential
-mode. Its [[file:../../../../CedarPooSpec/Admission/Handoff.lean][Admission object]] derives a second case by replacing only the case
+mode. Its [[file:../../../../VerticalPooSpec/Admission/Handoff.lean][Admission object]] derives a second case by replacing only the case
 ID and digest. Admission requires both the existing Gateway plan and an
 exact, current handoff grant for the Host-selected operation.
 

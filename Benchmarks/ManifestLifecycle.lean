@@ -12,12 +12,12 @@ def main (args : List String) : IO Unit := do
   let stderr ← IO.getStderr
   stderr.putStrLn (Lean.Json.mkObj [
     ("observation", Lean.toJson "native-main-entry"), ("pid", Lean.toJson pid.toNat),
-    ("import_initialization_ns", Lean.toJson (started - CedarPooSpec.ManifestInitialization.started)),
+    ("import_initialization_ns", Lean.toJson (started - VerticalPooSpec.ManifestInitialization.started)),
     ("unix_ns", Lean.toJson entry.toNanosecondsSinceUnixEpoch.toInt)]).compress
-  if args == ["benchmark"] then CedarPooSpec.CatalogLifecycleBenchmark.benchmark CedarPooSpec.Manifests.entries
-  else if args == ["stages"] then CedarPooSpec.CatalogLifecycleBenchmark.stageBenchmark CedarPooSpec.Manifests.entries
-  else if args == ["stages-authorized"] then CedarPooSpec.CatalogLifecycleBenchmark.stageBenchmark CedarPooSpec.Manifests.entries true
-  else CedarPooSpec.Manifests.run args true
+  if args == ["benchmark"] then VerticalPooSpec.CatalogLifecycleBenchmark.benchmark VerticalPooSpec.Manifests.entries
+  else if args == ["stages"] then VerticalPooSpec.CatalogLifecycleBenchmark.stageBenchmark VerticalPooSpec.Manifests.entries
+  else if args == ["stages-authorized"] then VerticalPooSpec.CatalogLifecycleBenchmark.stageBenchmark VerticalPooSpec.Manifests.entries true
+  else VerticalPooSpec.Manifests.run args true
   stderr.putStrLn (Lean.Json.mkObj [
     ("observation", Lean.toJson "native-main-return"), ("success", Lean.toJson true),
     ("unix_ns", Lean.toJson (← Std.Time.Timestamp.now).toNanosecondsSinceUnixEpoch.toInt),

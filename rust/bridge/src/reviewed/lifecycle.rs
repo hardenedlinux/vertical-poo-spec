@@ -1,6 +1,6 @@
 //! Continuous-use replay over the same actual C4 publications and trusted sources.
 use super::{Group, Prepared, install_prepared};
-use cedar_poo_runtime::gateway::{
+use vertical_poo_runtime::gateway::{
     EffectIo, Outcome, PreparedPublications, ProviderJournal, PublicationDelivery,
     RecoveryEvidence, ReviewSubmission, Simulator, Witness, WitnessFrontier, reconcile,
 };
@@ -54,7 +54,7 @@ fn observe(label: &str, sim: &Simulator, prepared: &PreparedPublications) -> Res
         "now":view.now,"epoch":view.policy_epoch}),
     )
 }
-fn refuse_old(sim: &Simulator, old: &cedar_poo_runtime::gateway::Envelope) -> Result<(), String> {
+fn refuse_old(sim: &Simulator, old: &vertical_poo_runtime::gateway::Envelope) -> Result<(), String> {
     if sim.prepare(old).is_ok() {
         return Err("old source evidence survived renewal".into());
     }
@@ -274,7 +274,7 @@ fn failed_source(
     Ok(rows)
 }
 fn recovery_boundaries(
-    case: &cedar_poo_runtime::Case,
+    case: &vertical_poo_runtime::Case,
     seed: &Simulator,
     prepared: &PreparedPublications,
 ) -> Result<Vec<Value>, String> {
@@ -410,11 +410,11 @@ fn provider_recovery(
     }
     let mut audit = pending.audit_authority(&witness);
     audit.prepared_publications = Some(prepared.clone());
-    if cedar_poo_runtime::gateway::reconcile_provider_outcomes(
+    if vertical_poo_runtime::gateway::reconcile_provider_outcomes(
         &provider,
         &outcomes,
         &witness.snapshot(),
-        cedar_poo_runtime::gateway::ProviderAuditTrust {
+        vertical_poo_runtime::gateway::ProviderAuditTrust {
             authority: &audit,
             provider_key: &pending.provider_verifying_key(),
         },
@@ -425,7 +425,7 @@ fn provider_recovery(
     let history = pending.publication_history()?;
     let settle = |authority: &Simulator,
                   journal: &ProviderJournal,
-                  proofs: &[cedar_poo_runtime::gateway::Signed]| {
+                  proofs: &[vertical_poo_runtime::gateway::Signed]| {
         Simulator::recover_with_provider_outcomes(
             authority,
             RecoveryEvidence {
@@ -617,7 +617,7 @@ fn scoped_recovery(
             .map(|proof| {
                 let mut proof = proof.clone();
                 if phase == "invalid-foreign-signature" {
-                    let outcome: cedar_poo_runtime::gateway::ProviderOutcome =
+                    let outcome: vertical_poo_runtime::gateway::ProviderOutcome =
                         serde_json::from_slice(&proof.payload).map_err(|e| e.to_string())?;
                     if outcome.outcome.action.effect.operation == foreign_envelope.effect.operation
                     {
@@ -634,11 +634,11 @@ fn scoped_recovery(
         let history = own.publication_history()?;
         let mut audit = own.audit_authority(&witness);
         audit.prepared_publications = Some(prepared.clone());
-        if cedar_poo_runtime::gateway::reconcile_provider_outcomes(
+        if vertical_poo_runtime::gateway::reconcile_provider_outcomes(
             &provider,
             &outcomes,
             &witness.snapshot(),
-            cedar_poo_runtime::gateway::ProviderAuditTrust {
+            vertical_poo_runtime::gateway::ProviderAuditTrust {
                 authority: &audit,
                 provider_key: &own.provider_verifying_key(),
             },

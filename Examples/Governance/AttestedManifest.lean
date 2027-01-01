@@ -3,7 +3,7 @@ Fixed root and artifact-revision identities for the attested governance case.
 Selecting a revision is explicit; constructing a query never advances it.
 -/
 
-namespace CedarPooSpec.AttestedManifest
+namespace VerticalPooSpec.AttestedManifest
 
 structure Version where
   major : Nat
@@ -46,4 +46,4 @@ theorem publishedRevisionsAreFixed :
     Root.strengthened.artifactRevision = "attested-governed-0.2" := by
   native_decide
 
-end CedarPooSpec.AttestedManifest
+end VerticalPooSpec.AttestedManifest

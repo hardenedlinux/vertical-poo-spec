@@ -1,9 +1,9 @@
 import Cedar.Validation.RequestEntityValidator
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Cloud.Pipeline.ReleaseBoundary
-import CedarPooSpec.Cloud.Pipeline.Evidence
-import CedarPooSpec.Cloud.Pipeline.SourceControlBoundary
-import CedarPooSpec.Cloud.Pipeline.SourceProfile
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Cloud.Pipeline.ReleaseBoundary
+import VerticalPooSpec.Cloud.Pipeline.Evidence
+import VerticalPooSpec.Cloud.Pipeline.SourceControlBoundary
+import VerticalPooSpec.Cloud.Pipeline.SourceProfile
 
 /-!
 Synthetic pipeline release based on Google Cloud Threat Intelligence's 2026
@@ -11,10 +11,10 @@ cross-stage hardening guidance. No real Google, GitHub, or registry state is
 read here; the Host must attest the projected facts and execute the effect.
 -/
 
-namespace CedarPooSpec.Cloud.Pipeline.GoogleThreatCase
+namespace VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Cloud.Pipeline CedarPooSpec.Governance
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Cloud.Pipeline VerticalPooSpec.Governance
 
 def builderType : EntityType := ⟨"Builder", []⟩
 def artifactType : EntityType := ⟨"Artifact", []⟩
@@ -261,14 +261,14 @@ def modelResult : Except LeanPoo.Object.CombineError Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Prepared against this exact model/schema; requests and entities remain current. -/
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema
     (model.modules.map (·.name)) (by native_decide)
 
 def allowed
      (root : String) (resource : EntityUID) (facts : Facts)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.model CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.schema :=
-      CedarPooSpec.Cloud.Pipeline.GoogleThreatCase.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.model VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.schema :=
+      VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase.program) : Bool :=
   match programContext.authorize root [request resource facts] entities with
   | .error _ => false
   | .ok receipt => receipt.allowed
@@ -373,4 +373,4 @@ def cases : List (String × String × EntityUID × Facts × Bool) := [
   ("recovery-keeps-cache-isolation", "Recovered", candidate,
     { cacheIsolated := false }, false)]
 
-end CedarPooSpec.Cloud.Pipeline.GoogleThreatCase
+end VerticalPooSpec.Cloud.Pipeline.GoogleThreatCase

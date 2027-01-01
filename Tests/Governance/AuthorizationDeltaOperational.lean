@@ -1,5 +1,5 @@
-import CedarPooSpec.Authorization.Delta.OperationalExact
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Authorization.Delta.OperationalExact
+import VerticalPooSpec.PolicyJson
 import Examples.Governance.TicketSharing
 
 /-!
@@ -8,11 +8,11 @@ policy and keeps the same Allow/Deny decision; an error-rejecting Host changes
 its execution decision. The operational delta must expose that witness.
 -/
 
-namespace CedarPooSpec.AuthorizationDeltaOperationalTest
+namespace VerticalPooSpec.AuthorizationDeltaOperationalTest
 
 open Cedar.Spec Cedar.Validation Cedar.Data
-open CedarPooSpec.PolicyModules CedarPooSpec.TicketSharingExample
-open CedarPooSpec.Authorization.Delta
+open VerticalPooSpec.PolicyModules VerticalPooSpec.TicketSharingExample
+open VerticalPooSpec.Authorization.Delta
 
 def amountActionEntry : ActionSchemaEntry :=
   { actionEntry with context := Map.make [
@@ -110,19 +110,19 @@ def run : IO Lean.Json := do
   match ← analyzeOperationalImpact deniedRevision amountSchema with
   | .error (.afterError _ _) => pure ()
   | _ => throw (IO.userError "conservative qualification missed a deny-only error")
-  let .ok beforeCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok beforeCase := VerticalPooSpec.PolicyJson.authorizationCase
       "error-delta-before" "Baseline" errorModel "Baseline"
       errorWitness.request errorWitness.entities
     | throw (IO.userError "could not export baseline witness")
-  let .ok afterCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok afterCase := VerticalPooSpec.PolicyJson.authorizationCase
       "error-delta-after" "UnderflowGuard" errorModel "UnderflowGuard"
       errorWitness.request errorWitness.entities
     | throw (IO.userError "could not export revised witness")
-  let .ok exactBeforeCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok exactBeforeCase := VerticalPooSpec.PolicyJson.authorizationCase
       "exact-error-before" "Baseline" errorModel "Baseline"
       exactLoss.witness.request exactLoss.witness.entities
     | throw (IO.userError "could not export exact baseline witness")
-  let .ok exactAfterCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok exactAfterCase := VerticalPooSpec.PolicyJson.authorizationCase
       "exact-error-after" "UnderflowGuard" errorModel "UnderflowGuard"
       exactLoss.witness.request exactLoss.witness.entities
     | throw (IO.userError "could not export exact revised witness")
@@ -137,7 +137,7 @@ def run : IO Lean.Json := do
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson
       [beforeCase, afterCase, exactBeforeCase, exactAfterCase])])]
 
-end CedarPooSpec.AuthorizationDeltaOperationalTest
+end VerticalPooSpec.AuthorizationDeltaOperationalTest
 
 def main : IO Unit := do
-  IO.println (← CedarPooSpec.AuthorizationDeltaOperationalTest.run).compress
+  IO.println (← VerticalPooSpec.AuthorizationDeltaOperationalTest.run).compress

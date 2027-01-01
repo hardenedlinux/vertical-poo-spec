@@ -1,18 +1,18 @@
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Cloud.DataProtection.PseudonymizationGate
-import CedarPooSpec.Pseudonymization.Tabular
-import CedarPooSpec.Platform.Google.SensitiveDataProtection
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Cloud.DataProtection.PseudonymizationGate
+import VerticalPooSpec.Pseudonymization.Tabular
+import VerticalPooSpec.Platform.Google.SensitiveDataProtection
 import Examples.Cloud.Pipeline.GoogleThreatCase
 
 /-! Synthetic customer profiles combining a release pipeline with a Google
 SDP-shaped AES-SIV transformation. The provider REST adapter remains in Rust;
 the Host must authenticate its actual response and redeem the effect. -/
 
-namespace CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease
+namespace VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.Pseudonymization CedarPooSpec.Cloud.DataProtection
-open CedarPooSpec.Cloud.Pipeline
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.Pseudonymization VerticalPooSpec.Cloud.DataProtection
+open VerticalPooSpec.Cloud.Pipeline
 
 def datasetType : EntityType := ⟨"Dataset", []⟩
 def serviceType : EntityType := ⟨"Service", []⟩
@@ -41,7 +41,7 @@ def selectedInput : AesSivTableInput :=
   (recipe.select row).toOption.get (by native_decide)
 
 def selectedFixture : Lean.Json :=
-  CedarPooSpec.Platform.Google.SensitiveDataProtection.selectedTableJson
+  VerticalPooSpec.Platform.Google.SensitiveDataProtection.selectedTableJson
     recipe selectedInput
 
 def profileData (profile : TokenProfile) : EntityData :=
@@ -119,8 +119,8 @@ def modelResult : Except LeanPoo.Object.CombineError Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Exact checked policy snapshots; actual requests/entities remain per-call. -/
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema
     (model.modules.map (·.name)) (by native_decide)
 
 structure Choice where
@@ -143,30 +143,30 @@ def transformRequest (choice : Choice) : Request :=
 
 def allowed
      (root : String) (request : Request)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.model CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
-      CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.model VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
+      VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
   match programContext.authorize root [request] entities with
   | .error _ => false
   | .ok receipt => receipt.allowed
 
 def pipelineAllowed
      (choice : Choice)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.model CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
-      CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.model VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
+      VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
   (allowed (programContext := programContext)) choice.root (GoogleThreatCase.request GoogleThreatCase.candidate choice.pipeline)
 
 def transformAllowed
      (choice : Choice)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.model CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
-      CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.model VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
+      VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
   (allowed (programContext := programContext)) choice.root (transformRequest choice)
 
 /-- The sample Host admission checks both decisions before dispatching the
     provider effect; production redemption still needs an atomic receipt. -/
 def admitted
      (choice : Choice)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.model CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
-      CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.model VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.schema :=
+      VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease.program) : Bool :=
   match programContext.authorize choice.root
       [GoogleThreatCase.request GoogleThreatCase.candidate choice.pipeline,
        transformRequest choice] entities with
@@ -203,4 +203,4 @@ def choices : List Choice := [
     pipeline := { incidentActive := true },
     expectedPipeline := true, expectedTransform := true }]
 
-end CedarPooSpec.Cloud.DataProtection.GoogleSdpRelease
+end VerticalPooSpec.Cloud.DataProtection.GoogleSdpRelease

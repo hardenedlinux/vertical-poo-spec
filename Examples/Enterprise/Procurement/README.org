@@ -33,10 +33,10 @@ does not authenticate these inputs.
 
 =Base= permits operations approvers and deliberately lacks an amount bound.
 =Base= introduces a public
-[[file:../../../CedarPooSpec/Governance/MemberGrant.lean][Governance.MemberGrant]] for approver-role and operations-group membership.
+[[file:../../../VerticalPooSpec/Governance/MemberGrant.lean][Governance.MemberGrant]] for approver-role and operations-group membership.
 =Budget= revises that same grant with a decimal comparison against the order's
 limit. =Duties= independently adds the public
-[[file:../../../CedarPooSpec/Governance/SeparationOfDuties.lean][Governance.SeparationOfDuties]] control over the order's recorded requester.
+[[file:../../../VerticalPooSpec/Governance/SeparationOfDuties.lean][Governance.SeparationOfDuties]] control over the order's recorded requester.
 =Integrated=
 composes both branches through =Model.extend= and =Model.mix=. =Delegated=
 overlays the bounded permit with

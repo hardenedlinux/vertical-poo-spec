@@ -1,7 +1,7 @@
 //! Explicit source-bound schema lifetime across related manifest replays.
 use crate::observation::ReplayMetrics;
 use cedar_policy::{Schema, Validator};
-use cedar_poo_core::SchemaSourceJson;
+use vertical_poo_core::SchemaSourceJson;
 use std::sync::{Arc, OnceLock};
 
 pub(crate) struct PreparedSchema {

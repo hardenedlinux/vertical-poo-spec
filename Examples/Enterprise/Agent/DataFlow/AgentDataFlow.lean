@@ -1,4 +1,4 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Delegation.AgentDelegation
 import LeanPoo.Object.Multimethod
 
@@ -7,10 +7,10 @@ An agent's right to read a document does not imply a right to publish its
 contents to a repository. Both decisions use one caller-supplied entity store.
 -/
 
-namespace CedarPooSpec.AgentDataFlowExample
+namespace VerticalPooSpec.AgentDataFlowExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
-open CedarPooSpec.AgentDelegationExample
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
+open VerticalPooSpec.AgentDelegationExample
 
 def documentType : EntityType := ⟨"Document", []⟩
 def repositoryType : EntityType := ⟨"Repository", []⟩
@@ -194,8 +194,8 @@ def dataModelResult : Except LeanPoo.C4.Error Model := do
 def dataModel : Model := dataModelResult.toOption.get (by native_decide)
 
 /-- Prepared against this exact model/schema; requests and entities remain current. -/
-def program : CedarPooSpec.Functional.Program dataModel dataSchema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard dataModel dataSchema
+def program : VerticalPooSpec.Functional.Program dataModel dataSchema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard dataModel dataSchema
     (dataModel.modules.map (·.name)) (by native_decide)
 
 def readRequest (source origin : EntityUID) : Request :=
@@ -214,12 +214,12 @@ def checks (readRoot publishRoot : String) (source repo origin approver : Entity
 def authorizeFlow
      (readRoot publishRoot : String) (source repo origin approver : EntityUID)
     (approved : Bool)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Bool :=
   match programContext.authorizeLayers
       (checks readRoot publishRoot source repo origin approver approved) dataEntities with
   | .error _ => false
-  | .ok receipts => CedarPooSpec.Authorization.Compound.layersAllowed receipts
+  | .ok receipts => VerticalPooSpec.Authorization.Compound.layersAllowed receipts
 
 def cases : List (String × String × String × EntityUID × EntityUID × EntityUID × EntityUID × Bool × Bool) := [
   ("independent-checks-internal-to-public", "ReadBase", "PublishBase", internalDoc, publicRepo, admin, support, false, true),
@@ -239,15 +239,15 @@ def cases : List (String × String × String × EntityUID × EntityUID × Entity
   ("restored-public-document", "ReadTenant", "PublishRestored", publicDoc, publicRepo, admin, reviewer, true, true)]
 
 def casesExact
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Bool := cases.all fun (_, readRoot, publishRoot, source, repo,
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Bool := cases.all fun (_, readRoot, publishRoot, source, repo,
     origin, approver, approved, expected) =>
   (authorizeFlow (programContext := programContext)) readRoot publishRoot source repo origin approver approved == expected
 theorem casesExactFully : casesExact = true := by native_decide
 
 def casesErrorFree
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Bool := cases.all fun (_, readRoot, publishRoot, source, repo,
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Bool := cases.all fun (_, readRoot, publishRoot, source, repo,
     origin, approver, approved, _) =>
   match programContext.authorizeLayers
       (checks readRoot publishRoot source repo origin approver approved) dataEntities with
@@ -256,8 +256,8 @@ def casesErrorFree
 theorem casesErrorFreeFully : casesErrorFree = true := by native_decide
 
 def branchesNeedComposition
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Bool :=
   (authorizeFlow (programContext := programContext)) "ReadTenant" "PublishClassified" publicDoc publicRepo
       admin support false &&
   (authorizeFlow (programContext := programContext)) "ReadTenant" "PublishReview" internalDoc publicRepo
@@ -312,21 +312,21 @@ def malformedChecks : List (String × Request) := [
   ("ReadTenant", readRequest publicDoc admin),
   ("PublishGoverned", malformedReviewRequest)]
 def malformedReviewRejected
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Bool :=
   match programContext.authorizeLayers
       malformedChecks dataEntities with
   | .ok [readLayer, publishLayer] =>
       publishLayer.response.decision == .allow &&
       !publishLayer.response.erroringPolicies.isEmpty &&
-      !CedarPooSpec.Authorization.Compound.layersAllowed [readLayer, publishLayer]
+      !VerticalPooSpec.Authorization.Compound.layersAllowed [readLayer, publishLayer]
   | _ => false
 theorem malformedReviewRejectedFully : malformedReviewRejected = true := by
   native_decide
 
 def classifiedLeakBoundary
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Bool :=
   match programContext.authorizeLayers
       (checks "ReadTenant" "PublishClassified" internalDoc publicRepo admin reviewer true)
       dataEntities with
@@ -337,12 +337,12 @@ def classifiedLeakBoundary
 theorem classifiedLeakBoundaryFully : classifiedLeakBoundary = true := by native_decide
 
 def allRootsValidated
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.AgentDataFlowExample.dataModel CedarPooSpec.AgentDataFlowExample.dataSchema :=
-      CedarPooSpec.AgentDataFlowExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.AgentDataFlowExample.dataModel VerticalPooSpec.AgentDataFlowExample.dataSchema :=
+      VerticalPooSpec.AgentDataFlowExample.program) : Bool :=
   ["ReadBase", "ReadTenant", "PublishBase", "PublishScoped",
     "PublishClassified", "PublishReview", "PublishGoverned", "PublishDispatched",
     "PublishRevoked", "PublishRestored"].all fun root =>
       (programContext.publish root).isOk
 theorem allRootsValidatedFully : allRootsValidated = true := by native_decide
 
-end CedarPooSpec.AgentDataFlowExample
+end VerticalPooSpec.AgentDataFlowExample

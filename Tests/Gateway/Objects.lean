@@ -1,6 +1,6 @@
 import Tests.Gateway.Fixture
 
-namespace CedarPooSpec.GatewayTest
+namespace VerticalPooSpec.GatewayTest
 open Gateway.ProfileObject
 
 def baseObject := define "GatewayProfile" profile
@@ -59,7 +59,7 @@ def objectAdmission : Bool :=
 #print axioms Gateway.ProfileObject.read_preserves_original_requirements
 #print axioms Gateway.ProfileObject.inherited_obligations_are_satisfied
 #print axioms Gateway.Profile.Refines.trans
-#print axioms CedarPooSpec.Functional.ObjectProfile.materialized_source
-#print axioms CedarPooSpec.Functional.ObjectProfile.materialized_read
+#print axioms VerticalPooSpec.Functional.ObjectProfile.materialized_source
+#print axioms VerticalPooSpec.Functional.ObjectProfile.materialized_read
 
-end CedarPooSpec.GatewayTest
+end VerticalPooSpec.GatewayTest

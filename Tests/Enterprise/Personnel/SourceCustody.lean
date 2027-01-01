@@ -1,9 +1,9 @@
 import Examples.Enterprise.Personnel.SourceCustody
-import CedarPooSpec.Governance.Personnel.Admission
+import VerticalPooSpec.Governance.Personnel.Admission
 
-namespace CedarPooSpec.SourceCustodyTest
+namespace VerticalPooSpec.SourceCustodyTest
 
-open Cedar.Validation CedarPooSpec.SourceCustodyExample
+open Cedar.Validation VerticalPooSpec.SourceCustodyExample
 
 theorem startupDecisions :
     decision "SmallTeam" normalRead = true ∧
@@ -57,12 +57,12 @@ theorem taskKnowledgeTradeoff :
   native_decide
 
 def interfaceAdmitted : Bool :=
-  match CedarPooSpec.Governance.Personnel.KnowledgeScope.admit
+  match VerticalPooSpec.Governance.Personnel.KnowledgeScope.admit
       knowledgeCatalog architectureBoundary isolatedExposure researchBInterface with
   | .ok ledger => ledger.observed == interfaceExposure.observed
   | .error _ => false
 def fullSourceRejected : Bool :=
-  match CedarPooSpec.Governance.Personnel.KnowledgeScope.admit
+  match VerticalPooSpec.Governance.Personnel.KnowledgeScope.admit
       knowledgeCatalog architectureBoundary isolatedExposure researchBSource with
   | .error .criticalCombination => true
   | _ => false
@@ -72,7 +72,7 @@ theorem cumulativeKnowledgeAdmission :
   native_decide
 
 def integratedInterfaceAdmitted : Bool :=
-  match CedarPooSpec.Governance.Personnel.authorizeAndObserve model "SmallTeam"
+  match VerticalPooSpec.Governance.Personnel.authorizeAndObserve model "SmallTeam"
       entities researcherAInterfaceRead researcherAInterfaceRead.effect
       researcherAInterfaceRead.state knowledgeCatalog architectureBoundary
       isolatedExposure with
@@ -81,16 +81,16 @@ def integratedInterfaceAdmitted : Bool :=
   | .error _ => false
 
 def integratedFullSourceRejected : Bool :=
-  match CedarPooSpec.Governance.Personnel.authorizeAndObserve model "SmallTeam"
+  match VerticalPooSpec.Governance.Personnel.authorizeAndObserve model "SmallTeam"
       entities founderReadB founderReadB.effect founderReadB.state
       knowledgeCatalog architectureBoundary isolatedExposure with
   | .error (.knowledge .criticalCombination) => true
   | _ => false
 
 def trustedCoreException : Bool :=
-  let explicitlyAccepted : CedarPooSpec.Governance.Personnel.KnowledgeScope.Boundary String :=
+  let explicitlyAccepted : VerticalPooSpec.Governance.Personnel.KnowledgeScope.Boundary String :=
     ⟨[]⟩
-  match CedarPooSpec.Governance.Personnel.authorizeAndObserve model "SmallTeam"
+  match VerticalPooSpec.Governance.Personnel.authorizeAndObserve model "SmallTeam"
       entities founderReadB founderReadB.effect founderReadB.state
       knowledgeCatalog explicitlyAccepted isolatedExposure with
   | .ok (receipt, ledger) => receipt.allowed &&
@@ -131,7 +131,7 @@ theorem policiesValidate :
 def wrongEpochRejected : Bool :=
   let operation := approvedRelease 1
   let later := { operation.state with epoch := 2 }
-  match CedarPooSpec.Admission.BoundOperation.authorize operation
+  match VerticalPooSpec.Admission.BoundOperation.authorize operation
       operation.effect later model "SmallTeam" entities with
   | .error .stateMismatch => true
   | _ => false
@@ -139,7 +139,7 @@ def wrongEpochRejected : Bool :=
 def divertedDestinationRejected : Bool :=
   let operation := approvedRelease 1
   let diverted := { operation.effect with destination := competitorSink }
-  match CedarPooSpec.Admission.BoundOperation.authorize operation
+  match VerticalPooSpec.Admission.BoundOperation.authorize operation
       diverted operation.state model "SmallTeam" entities with
   | .error .effectMismatch => true
   | _ => false
@@ -149,4 +149,4 @@ theorem executionMustMatchAdmission :
     divertedDestinationRejected = true := by
   native_decide
 
-end CedarPooSpec.SourceCustodyTest
+end VerticalPooSpec.SourceCustodyTest

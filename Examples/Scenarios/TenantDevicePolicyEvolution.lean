@@ -1,7 +1,7 @@
-import CedarPooSpec.Scenarios
-import CedarPooSpec.Functional.Capabilities
-import CedarPooSpec.Slicing
-import CedarPooSpec.PolicyModules
+import VerticalPooSpec.Scenarios
+import VerticalPooSpec.Functional.Capabilities
+import VerticalPooSpec.Slicing
+import VerticalPooSpec.PolicyModules
 
 /-!
 A stock-Cedar authorization scenario. A principal may read a document only
@@ -9,10 +9,10 @@ inside its tenant, and an authority-projected device fact must be true.
 The fact is request context; this example adds no Cedar evaluator extension.
 -/
 
-namespace CedarPooSpec.TenantDeviceAuthorizationExample
+namespace VerticalPooSpec.TenantDeviceAuthorizationExample
 
 open Cedar.Spec Cedar.Validation Cedar.Data
-open CedarPooSpec.Soundness
+open VerticalPooSpec.Soundness
 open LeanPoo.Proof
 
 def userType : EntityType := ⟨"User", []⟩
@@ -87,7 +87,7 @@ def snapshot : AuthorizationSnapshot :=
 theorem authorizationCertificate : Certificate snapshot.proofObject :=
   snapshot.certificateOfChecks (by native_decide)
 
-def sliced : CedarPooSpec.Slicing.Snapshot := ⟨snapshot, 1⟩
+def sliced : VerticalPooSpec.Slicing.Snapshot := ⟨snapshot, 1⟩
 theorem sliceCertificate : Certificate sliced.proofObject :=
   sliced.certificate authorizationCertificate
     (okOfIsOk _ (by native_decide))
@@ -97,11 +97,11 @@ theorem closedCertificate : Certificate sliced.closedProofObject :=
 example : isAuthorized allowedRequest entities policies =
     isAuthorized allowedRequest
       (entities.sliceAtLevel allowedRequest 1) policies :=
-  CedarPooSpec.Slicing.certifiedSlice sliced sliceCertificate
+  VerticalPooSpec.Slicing.certifiedSlice sliced sliceCertificate
 
 example : ∀ p ∈ policies,
     evaluate p.toExpr allowedRequest entities ≠ .error .entityDoesNotExist :=
-  CedarPooSpec.Slicing.certifiedNoMissingEntity sliced closedCertificate
+  VerticalPooSpec.Slicing.certifiedNoMissingEntity sliced closedCertificate
 
 /-!
 Policy evolution is the POO use case. A baseline broad permit coexists with a
@@ -112,7 +112,7 @@ baseline permit. C4 determines which module
 edits are inherited; Cedar alone computes authorization decisions.
 -/
 
-open CedarPooSpec.PolicyModules
+open VerticalPooSpec.PolicyModules
 
 def tenantPermit : Policy :=
   { id := "tenant-read", effect := .permit,
@@ -158,8 +158,8 @@ def modelResult : Except LeanPoo.C4.Error Model := do
 def model : Model := modelResult.toOption.get (by native_decide)
 
 /-- Checked immutable policy context; current request inputs are supplied at consumption. -/
-protected def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard
+protected def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard
     model schema (model.modules.map (·.name)) (by native_decide)
 
 def finalPolicies : Policies :=
@@ -183,8 +183,8 @@ def expectedDecisions : List (String × Request × Decision) :=
    ("Remove", untrustedRequest, .deny)]
 
 def scenarioConforms
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.TenantDeviceAuthorizationExample.model CedarPooSpec.TenantDeviceAuthorizationExample.schema :=
-      CedarPooSpec.TenantDeviceAuthorizationExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.TenantDeviceAuthorizationExample.model VerticalPooSpec.TenantDeviceAuthorizationExample.schema :=
+      VerticalPooSpec.TenantDeviceAuthorizationExample.program) : Bool :=
   (LeanPoo.C4.linearize model.graph "Remove").toOption ==
       some ["Remove", "Composed", "TenantStrict", "DeviceVeto", "Base"] &&
   expectedDecisions.all fun (root, request, expected) =>
@@ -295,11 +295,11 @@ example : Cedar.Thm.AllEvaluateToBool evolvedSnapshot.policies
     evolvedSnapshot.request evolvedSnapshot.entities :=
   certifiedAuthorizationSound evolvedSnapshot evolvedCertificate
 
-def metadata : CedarPooSpec.Scenarios.Metadata :=
+def metadata : VerticalPooSpec.Scenarios.Metadata :=
   { id := "tenant-device-policy-evolution", title := "Tenant and device policy evolution",
     domain := "authorization/document-access", summary := "C4 composition and baseline-permit retirement",
     kind := .synthetic, limitations := ["Synthetic identities and policy migration; no historical incident claim"] }
 
-def scenario := (CedarPooSpec.Scenarios.create metadata model).toOption.get (by native_decide)
+def scenario := (VerticalPooSpec.Scenarios.create metadata model).toOption.get (by native_decide)
 
-end CedarPooSpec.TenantDeviceAuthorizationExample
+end VerticalPooSpec.TenantDeviceAuthorizationExample

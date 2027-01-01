@@ -29,7 +29,7 @@ cross-scope key reuse, and GCM nonce-dependent ciphertext and recovery. They
 test local cryptographic behavior; they are not Google Sensitive Data
 Protection API receipts or evidence of a persistent hospital Host.
 The [[file:Tabular.lean][tabular selection]] reads =patient_id= and =tenant_scope= from a synthetic
-row using the public [[file:../../../CedarPooSpec/Pseudonymization/Tabular.lean][AesSivTableRecipe]] boundary. Lean exports
+row using the public [[file:../../../VerticalPooSpec/Pseudonymization/Tabular.lean][AesSivTableRecipe]] boundary. Lean exports
 [[file:Fixtures/tabular-aes-siv.json][the selected input]]; the Rust AES-SIV test consumes the same fixture.
 The hospital recipe rejects duplicate columns and a context value that
 differs from its admitted context. The public recipe permits per-row contexts
@@ -45,7 +45,7 @@ round-trip result without emitting plaintext. =just example health
 pseudonymization= checks it and rejects a swapped context or key version.
 Both approvals still come from synthetic request facts; this is not a durable
 Host transaction or a Google provider execution receipt.
-The shared [[file:../../../CedarPooSpec/Platform/Google/SensitiveDataProtection.lean][Google Lean projection]] creates the selected fixture used by
+The shared [[file:../../../VerticalPooSpec/Platform/Google/SensitiveDataProtection.lean][Google Lean projection]] creates the selected fixture used by
 this hospital and the Cloud customer example. The
 [[file:../../../rust/pseudonymization/src/google_sdp.rs][Google SDP request boundary]] consumes that fixture and a
 Host-resolved wrapped key descriptor. Its test checks the official table
@@ -75,7 +75,7 @@ uses synthetic Google response fixtures owned by this hospital scenario.
 * Object composition
 
 The public capability and its source map live in
-[[file:../../../CedarPooSpec/Pseudonymization/README.org][the public Pseudonymization README]], in the implementation directory. This section describes
+[[file:../../../VerticalPooSpec/Pseudonymization/README.org][the public Pseudonymization README]], in the implementation directory. This section describes
 the hospital's concrete composition.
 
 [[file:../Pseudonymization.lean][Pseudonymization.lean]] defines three
@@ -131,7 +131,7 @@ chosen-input lookup oracle for patient identifiers. This is an authorization
 boundary; the Host must also keep the ingestion interface private and bind
 its inputs to approved source records.
 
-The [[file:../../../CedarPooSpec/Governance/ScopedApproval.lean][public scoped approval object]] binds an actor, operation, purpose,
+The [[file:../../../VerticalPooSpec/Governance/ScopedApproval.lean][public scoped approval object]] binds an actor, operation, purpose,
 source dataset, target dataset, approval revision, and expiry. The
 [[file:Lifecycle.lean][continuous lifecycle]] derives the join, result-release,
 and emergency re-identification approval facts from these objects. It binds
@@ -167,7 +167,7 @@ rewraps existing data. A Host must explicitly rewrap the same data key and
 retain access to versions required for older tokens. Google's HMAC method
 does not expose the AES-SIV context tweak; its =transformVersion= still
 captures input canonicalization.
-The public [[file:../../../CedarPooSpec/Pseudonymization/Compatibility.lean][Pseudonymization.TokenRelation]] expresses the mode, scope,
+The public [[file:../../../VerticalPooSpec/Pseudonymization/Compatibility.lean][Pseudonymization.TokenRelation]] expresses the mode, scope,
 key-domain, token-key, and transform comparisons over Cedar's own expression AST. Their
 schema and entity values remain Cedar-owned.
 
@@ -182,7 +182,7 @@ actual Host payload or prove key possession.
 For HMAC, a scope label in Cedar cannot by itself prevent passive linkage:
 the same HMAC key and input recipe produce the same token across scopes.
 =DatasetObject= supplies the exported Cedar entity and projects a
-[[file:../../../CedarPooSpec/Pseudonymization/TokenCatalog.lean][Pseudonymization.TokenProfile]] for the public catalog check.
+[[file:../../../VerticalPooSpec/Pseudonymization/TokenCatalog.lean][Pseudonymization.TokenProfile]] for the public catalog check.
 =hmacCatalogSeparated= rejects distinct HMAC scopes that
 reuse one key-domain/version/transform tuple. The manifest exporter refuses
 such a catalog. =unsafeHmacStudyRejected= and =isolatedHmacStudyAccepted=

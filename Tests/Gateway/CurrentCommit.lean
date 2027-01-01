@@ -1,13 +1,13 @@
-import CedarPooSpec.Vertical.FinancialServices.AgenticCommercePayment
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.Vertical.FinancialServices.AgenticCommercePayment
+import VerticalPooSpec.SchemaJson
 import Examples.Enterprise.AWS.FinancialServices.LakehouseGateway.LakehouseGateway
 import Examples.Health.MyHealthRecord.ConsumerPlatform
 
 namespace Tests.Gateway.CurrentCommit
 
-open CedarPooSpec CedarPooSpec.Gateway.EffectProtocol
-open CedarPooSpec.Gateway.OAuth.Revocation.Crash
-open CedarPooSpec.AgenticAI.Commerce CedarPooSpec.Vertical.FinancialServices
+open VerticalPooSpec VerticalPooSpec.Gateway.EffectProtocol
+open VerticalPooSpec.Gateway.OAuth.Revocation.Crash
+open VerticalPooSpec.AgenticAI.Commerce VerticalPooSpec.Vertical.FinancialServices
 
 private def purchase (state : SharedBudget) (branch operation : String) : SharedBudget.ReservationInput :=
   let root := state.root
@@ -108,7 +108,7 @@ def joinedExercise (request : BeginInput) (reserved : Image) : Bool := Id.run do
     (delegatedCommitContract.invoke prepareDelegatedCommit
       { input with budget := purchase revoked "child-a" request.operation, independentBudget := revoked }).isOk == false
 
-open CedarPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth
 
 structure PaymentSnapshot where
   event : String
@@ -363,9 +363,9 @@ def paymentCrashFixture (durable : Revocation.Recovery.Store)
   let trust : ProviderAuditTrust :=
     ⟨"provider", "log", fun _ outcome => outcome.signature == [7], fun _ _ _ => true⟩
   let action : AuditRecord := ⟨intent.operation, "result"⟩
-  let outcome : ProviderOutcome := ⟨{}, "cedar-poo/provider-outcome", "log", ⟨action, intent⟩, [7]⟩
+  let outcome : ProviderOutcome := ⟨{}, "vertical-poo/provider-outcome", "log", ⟨action, intent⟩, [7]⟩
   let receiver : Receiver.Image := { cut := ⟨"receiver", 0⟩ }
-  let dispatch : CedarPooSpec.Admission.DispatchBinding := ⟨⟨intent.operation⟩, "effect-digest", receiver.cut⟩
+  let dispatch : VerticalPooSpec.Admission.DispatchBinding := ⟨⟨intent.operation⟩, "effect-digest", receiver.cut⟩
   let delivery : Receiver.Input := ⟨receiver, ⟨dispatch, "channel-one", outcome⟩, dispatch, "channel-one", intent, true⟩
   let primary : Receiver.Checkpoint := ⟨"primary", receiver, none, some durable.checkpoint.authorityId, "receiver-pin"⟩
   let managed : Receiver.ManagedInput := ⟨some primary, "primary", delivery,
@@ -397,16 +397,16 @@ def profiles : Except String Lean.Json := do
 
 end Tests.Gateway.CurrentCommit
 
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.current_commit_rejects_stale_generation
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.current_commit_rejects_older_image
-#print axioms CedarPooSpec.Gateway.OAuth.Revocation.Crash.current_commit_binds_oauth_target
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_commit_preserves_debits
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_commit_preserves_prior_hold
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_commit_refuses_losing_revision
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_commit_refuses_losing_revision_with_current_oauth
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.current_commit_rejects_stale_generation
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.current_commit_rejects_older_image
+#print axioms VerticalPooSpec.Gateway.OAuth.Revocation.Crash.current_commit_binds_oauth_target
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_commit_preserves_debits
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_commit_preserves_prior_hold
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_commit_refuses_losing_revision
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_commit_refuses_losing_revision_with_current_oauth
 
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_recovery_cannot_reopen_operation
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_recovery_two_steps_preserve_reservations
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_recovery_two_steps_cannot_reopen
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_recovery_refuses_unobserved_outcome
-#print axioms CedarPooSpec.Vertical.FinancialServices.delegated_reconciliation_survives_handoff
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_recovery_cannot_reopen_operation
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_recovery_two_steps_preserve_reservations
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_recovery_two_steps_cannot_reopen
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_recovery_refuses_unobserved_outcome
+#print axioms VerticalPooSpec.Vertical.FinancialServices.delegated_reconciliation_survives_handoff

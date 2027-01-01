@@ -1,8 +1,8 @@
-import CedarPooSpec.Gateway.OAuthReceiptBatch
+import VerticalPooSpec.Gateway.OAuthReceiptBatch
 import Tests.Gateway.SettledLate
 
 namespace Tests.Gateway.SettledBatch
-open CedarPooSpec.Gateway.OAuth
+open VerticalPooSpec.Gateway.OAuth
 
 def exercise (original : ReceiptRecovery.Input) (missing : Receiver.ManagedReconciliation)
     (verified : PAR.VerifiedClient Refresh.RefreshDigest) (retry : Revocation.Crash.BeginInput) : Bool := Id.run do
@@ -17,7 +17,7 @@ def exercise (original : ReceiptRecovery.Input) (missing : Receiver.ManagedRecon
   let some pin := original.recovery.independent | return false
   -- Build the historical receiver checkpoint before the migration starts.
   -- During the batch the original signed receipt is withheld, not executed again.
-  let dispatch : CedarPooSpec.Admission.DispatchBinding :=
+  let dispatch : VerticalPooSpec.Admission.DispatchBinding :=
     ⟨⟨absent⟩, "historical-intent-digest", pin.image.cut⟩
   let delivery : Receiver.Delivery := ⟨dispatch, "original-channel", unknown⟩
   let receiverInput : Receiver.Input :=

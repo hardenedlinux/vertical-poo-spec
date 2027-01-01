@@ -1,4 +1,4 @@
-use cedar_poo_commerce::signatures::{
+use vertical_poo_commerce::signatures::{
     MandateOfferTrust, MandatePayload, OfferPayload, PrincipalId, delegation_signing_bytes,
     sha256_hex,
 };

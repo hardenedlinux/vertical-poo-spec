@@ -1,9 +1,9 @@
 //! Whole-catalog protocol qualification and a bounded MCP simulation entrypoint.
-use cedar_poo_runtime::gateway::{
+use vertical_poo_runtime::gateway::{
     EffectIo, Envelope, Fault, Outcome, ProviderJournal, Reconciliation, Simulator, Witness,
     reconcile,
 };
-use cedar_poo_runtime::{Case, ValidatedManifest};
+use vertical_poo_runtime::{Case, ValidatedManifest};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -13,7 +13,7 @@ use std::io::{BufRead, Read, Write};
 #[serde(deny_unknown_fields)]
 struct Oracle {
     format_version: u64,
-    protocol: cedar_poo_runtime::gateway::Version,
+    protocol: vertical_poo_runtime::gateway::Version,
     cases: Vec<OracleCase>,
     audit_cases: Vec<AuditCase>,
 }
@@ -124,7 +124,7 @@ pub(crate) fn replay(
 fn qualify(
     name: &str,
     cases: &[Case],
-    schema: Option<&cedar_poo_core::SchemaSourceJson>,
+    schema: Option<&vertical_poo_core::SchemaSourceJson>,
     oracle: &Oracle,
     rows: &mut usize,
     output: &mut impl Write,
@@ -147,7 +147,7 @@ fn qualify(
 fn qualify_effects(
     name: &str,
     case: &Case,
-    schema: Option<&cedar_poo_core::SchemaSourceJson>,
+    schema: Option<&vertical_poo_core::SchemaSourceJson>,
     oracle: &Oracle,
     rows: &mut usize,
     output: &mut impl Write,
@@ -414,7 +414,7 @@ impl McpSimulation {
         let result = match request.method.as_str() {
             "ping" => json!({"resultType":"complete"}),
             "server/discover" => {
-                json!({"resultType":"complete","supportedVersions":["2026-07-28"],"capabilities":{"tools":{}},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"cedar-poo-simulation","version":"1.0.0"}},"instructions":"Simulation only; explicit signed evidence required; no external forwarding."})
+                json!({"resultType":"complete","supportedVersions":["2026-07-28"],"capabilities":{"tools":{}},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"vertical-poo-simulation","version":"1.0.0"}},"instructions":"Simulation only; explicit signed evidence required; no external forwarding."})
             }
             "tools/list" => {
                 json!({"resultType":"complete","tools":self.profiles.iter().map(|(name,(case,_))|json!({"name":name,"inputSchema":{"type":"object","const":case.request.context},"description":"Exact schema-qualified simulation operation"})).collect::<Vec<_>>()})
@@ -439,7 +439,7 @@ impl McpSimulation {
                 let Some((case, simulator)) = self.profiles.get(&call.name) else {
                     return Some(error(id, -32602, "Unmapped tool"));
                 };
-                use cedar_poo_core::JsonSourceIdentity;
+                use vertical_poo_core::JsonSourceIdentity;
                 if !call.arguments.same_source(&case.request.context) {
                     return Some(error(id, -32602, "Projected arguments changed"));
                 }
@@ -530,41 +530,41 @@ struct AuditTrust {
     log_key: Vec<u8>,
     minimum_size: u64,
     #[serde(default)]
-    independent_checkpoint: Option<cedar_poo_runtime::gateway::Signed>,
-    facts: Vec<cedar_poo_runtime::gateway::FactBinding>,
+    independent_checkpoint: Option<vertical_poo_runtime::gateway::Signed>,
+    facts: Vec<vertical_poo_runtime::gateway::FactBinding>,
     source_keys: BTreeMap<String, Vec<u8>>,
     observed_at: u64,
     review_key: Option<Vec<u8>>,
     approval_key: Option<Vec<u8>>,
     provider_key: Option<Vec<u8>>,
-    intent: Option<cedar_poo_runtime::gateway::Signed>,
+    intent: Option<vertical_poo_runtime::gateway::Signed>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct AuditInput {
-    snapshot: cedar_poo_runtime::gateway::LogSnapshot,
+    snapshot: vertical_poo_runtime::gateway::LogSnapshot,
     journal: ProviderJournal,
-    receipts: Vec<cedar_poo_runtime::gateway::Signed>,
-    provider_outcomes: Option<Vec<cedar_poo_runtime::gateway::Signed>>,
+    receipts: Vec<vertical_poo_runtime::gateway::Signed>,
+    provider_outcomes: Option<Vec<vertical_poo_runtime::gateway::Signed>>,
 }
 pub(crate) fn audit(input: &str, trust_path: &str) -> Result<Value, String> {
     let trust: AuditTrust =
         serde_json::from_str(&std::fs::read_to_string(trust_path).map_err(|e| e.to_string())?)
             .map_err(|e| e.to_string())?;
     let input: AuditInput = serde_json::from_str(input).map_err(|e| e.to_string())?;
-    let gateway_key = cedar_poo_runtime::gateway::public_key(&trust.gateway_key)?;
-    let log_key = cedar_poo_runtime::gateway::public_key(&trust.log_key)?;
+    let gateway_key = vertical_poo_runtime::gateway::public_key(&trust.gateway_key)?;
+    let log_key = vertical_poo_runtime::gateway::public_key(&trust.log_key)?;
     let source_keys = trust
         .source_keys
         .into_iter()
-        .map(|(name, key)| Ok((name, cedar_poo_runtime::gateway::public_key(&key)?)))
+        .map(|(name, key)| Ok((name, vertical_poo_runtime::gateway::public_key(&key)?)))
         .collect::<Result<_, String>>()?;
-    let facts = cedar_poo_runtime::gateway::FactAuthority::new(
+    let facts = vertical_poo_runtime::gateway::FactAuthority::new(
         trust.facts,
         source_keys,
         trust.observed_at,
     )?;
-    let authority = cedar_poo_runtime::gateway::AuditAuthority {
+    let authority = vertical_poo_runtime::gateway::AuditAuthority {
         prepared_publications: None,
         gateway_key,
         log_key,
@@ -574,43 +574,43 @@ pub(crate) fn audit(input: &str, trust_path: &str) -> Result<Value, String> {
             .independent_checkpoint
             .as_ref()
             .map(|checkpoint| {
-                cedar_poo_runtime::gateway::WitnessFrontier::from_checkpoint(checkpoint, &log_key)
+                vertical_poo_runtime::gateway::WitnessFrontier::from_checkpoint(checkpoint, &log_key)
             })
             .transpose()?,
         review_trust: match (trust.review_key, trust.approval_key) {
             (None, None) => None,
-            (Some(review), Some(approval)) => Some(cedar_poo_runtime::gateway::ReviewTrust {
-                review_key: cedar_poo_runtime::gateway::public_key(&review)?,
-                approval_key: cedar_poo_runtime::gateway::public_key(&approval)?,
+            (Some(review), Some(approval)) => Some(vertical_poo_runtime::gateway::ReviewTrust {
+                review_key: vertical_poo_runtime::gateway::public_key(&review)?,
+                approval_key: vertical_poo_runtime::gateway::public_key(&approval)?,
             }),
             _ => return Err("both independent review and approval keys are required".into()),
         },
     };
     let selected_intent = trust.intent.as_ref();
-    let reconcile = |outcomes: &[cedar_poo_runtime::gateway::Signed], provider_key| {
+    let reconcile = |outcomes: &[vertical_poo_runtime::gateway::Signed], provider_key| {
         if let Some(intent) = selected_intent {
-            cedar_poo_runtime::gateway::reconcile_intent(
+            vertical_poo_runtime::gateway::reconcile_intent(
                 &input.journal,
                 outcomes,
                 &input.snapshot,
-                cedar_poo_runtime::gateway::IntentAuditTrust {
+                vertical_poo_runtime::gateway::IntentAuditTrust {
                     authority: &authority,
                     intent,
                     provider_key,
                 },
             )
         } else if let Some(provider_key) = provider_key {
-            cedar_poo_runtime::gateway::reconcile_provider_outcomes(
+            vertical_poo_runtime::gateway::reconcile_provider_outcomes(
                 &input.journal,
                 outcomes,
                 &input.snapshot,
-                cedar_poo_runtime::gateway::ProviderAuditTrust {
+                vertical_poo_runtime::gateway::ProviderAuditTrust {
                     authority: &authority,
                     provider_key,
                 },
             )
         } else {
-            cedar_poo_runtime::gateway::reconcile(
+            vertical_poo_runtime::gateway::reconcile(
                 &input.journal,
                 outcomes,
                 &input.snapshot,
@@ -621,7 +621,7 @@ pub(crate) fn audit(input: &str, trust_path: &str) -> Result<Value, String> {
     let report = match (trust.provider_key, input.provider_outcomes) {
         (None, None) => reconcile(&input.receipts, None),
         (Some(key), Some(outcomes)) if input.receipts.is_empty() => {
-            let provider_key = cedar_poo_runtime::gateway::public_key(&key)?;
+            let provider_key = vertical_poo_runtime::gateway::public_key(&key)?;
             reconcile(&outcomes, Some(&provider_key))
         }
         _ => {
@@ -632,7 +632,7 @@ pub(crate) fn audit(input: &str, trust_path: &str) -> Result<Value, String> {
     };
     let mut result = serde_json::to_value(report).map_err(|e| e.to_string())?;
     if let Some(intent) = selected_intent {
-        result["scope"] = json!({"kind":"retained-intent", "commit_sha256":cedar_poo_runtime::gateway_source_sha256(intent)?});
+        result["scope"] = json!({"kind":"retained-intent", "commit_sha256":vertical_poo_runtime::gateway_source_sha256(intent)?});
     }
     Ok(result)
 }

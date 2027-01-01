@@ -1,9 +1,9 @@
-import CedarPooSpec.Pseudonymization.TableBatchWire
+import VerticalPooSpec.Pseudonymization.TableBatchWire
 import Lean.Data.Json
 
-namespace CedarPooSpec.Pseudonymization.TableBatchFixture
+namespace VerticalPooSpec.Pseudonymization.TableBatchFixture
 
-open CedarPooSpec.Pseudonymization Lean
+open VerticalPooSpec.Pseudonymization Lean
 
 def profile : TokenProfile :=
   { mode := .aesSiv, scope := "study", lineage :=
@@ -129,4 +129,4 @@ def fixture : Json :=
     ("cases", toJson (cases.map caseJson)),
     ("wire_cases", toJson (wireCases.map wireCaseJson))]
 
-end CedarPooSpec.Pseudonymization.TableBatchFixture
+end VerticalPooSpec.Pseudonymization.TableBatchFixture

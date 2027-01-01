@@ -1,12 +1,12 @@
 import Examples.Enterprise.Personnel.SourceCustody
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 
-namespace CedarPooSpec.SourceCustodyValidatedExport
+namespace VerticalPooSpec.SourceCustodyValidatedExport
 
-open CedarPooSpec.SourceCustodyExample
+open VerticalPooSpec.SourceCustodyExample
 
 def scenarios : List (String × String × Cedar.Spec.Entities ×
-    CedarPooSpec.Governance.Personnel.AssetAccess.Operation) := [
+    VerticalPooSpec.Governance.Personnel.AssetAccess.Operation) := [
   ("core-read", "SmallTeam", entities, normalRead),
   ("stolen-device-read", "SmallTeam", entities, stolenRead),
   ("researcher-shared-read", "SmallTeam", entities, researcherRead),
@@ -49,11 +49,11 @@ def scenarios : List (String × String × Cedar.Spec.Entities ×
   ("recovered-release", "Recovered", entities, approvedRelease 1)]
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.SourceCustodyExample.model CedarPooSpec.SourceCustodyExample.schema :=
-      CedarPooSpec.SourceCustodyExample.program) : Except String CedarPooSpec.Transport.Manifest := do
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.SourceCustodyExample.model VerticalPooSpec.SourceCustodyExample.schema :=
+      VerticalPooSpec.SourceCustodyExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
   let rows ← LeanPoo.Functional.Validation.traverse (fun (name, root, store, operation) =>
     owner.case name root root
       operation.request store) scenarios
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.SourceCustodyValidatedExport
+end VerticalPooSpec.SourceCustodyValidatedExport

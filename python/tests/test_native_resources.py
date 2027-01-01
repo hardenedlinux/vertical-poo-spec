@@ -20,7 +20,7 @@ class NativeResourceTests(unittest.TestCase):
             interpreter = environment / "bin/python"
             output = Path(temporary) / "receipt.json"
             result = subprocess.run([
-                sys.executable, "-m", "cedar_poo_py_test.resources", "--output", str(output),
+                sys.executable, "-m", "vertical_poo_py_test.resources", "--output", str(output),
                 "--timeout-seconds", "120", str(interpreter), "-I", "-c",
                 "import sys; print(sys.prefix)",
             ], capture_output=True, text=True, check=False)
@@ -36,7 +36,7 @@ class NativeResourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "receipt.json"
             result = subprocess.run([
-                sys.executable, "-m", "cedar_poo_py_test.resources", "--output", str(output),
+                sys.executable, "-m", "vertical_poo_py_test.resources", "--output", str(output),
                 sys.executable, "-c", "print('CHILD-RAN'); raise SystemExit(7)",
             ], capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 7)
@@ -57,7 +57,7 @@ class NativeResourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "receipt.json"
             result = subprocess.run([
-                sys.executable, "-m", "cedar_poo_py_test.resources", "--output", str(output),
+                sys.executable, "-m", "vertical_poo_py_test.resources", "--output", str(output),
                 "--timeout-seconds", "120", "/usr/bin/true",
             ], capture_output=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -71,7 +71,7 @@ class NativeResourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "receipt.json"
             result = subprocess.run([
-                sys.executable, "-m", "cedar_poo_py_test.resources", "--output", str(output),
+                sys.executable, "-m", "vertical_poo_py_test.resources", "--output", str(output),
                 "--timeout-seconds", "0.1", "/bin/sleep", "30",
             ], capture_output=True, check=False, timeout=15)
             self.assertEqual(result.returncode, 124, result.stderr)
@@ -96,7 +96,7 @@ subprocess.run([sys.executable, '-c', sys.argv[1], sys.argv[2]], check=False)
             output = Path(temporary) / "receipt.json"
             marker = Path(temporary) / "heartbeat"
             observer = subprocess.Popen([
-                sys.executable, "-m", "cedar_poo_py_test.resources", "--output", str(output),
+                sys.executable, "-m", "vertical_poo_py_test.resources", "--output", str(output),
                 "--timeout-seconds", "120", sys.executable, "-c", parent, worker, str(marker),
             ], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             try:
@@ -137,7 +137,7 @@ while not Path(sys.argv[2]).exists(): time.sleep(.01)
             output = Path(temporary) / "receipt.json"
             marker = Path(temporary) / "heartbeat"
             result = subprocess.run([
-                sys.executable, "-m", "cedar_poo_py_test.resources", "--output", str(output),
+                sys.executable, "-m", "vertical_poo_py_test.resources", "--output", str(output),
                 "--timeout-seconds", "120", sys.executable, "-c", parent, worker, str(marker),
             ], capture_output=True, check=False, timeout=20)
             self.assertEqual(result.returncode, 125, result.stderr)
@@ -156,7 +156,7 @@ while not Path(sys.argv[2]).exists(): time.sleep(.01)
             for value in ("nan", "inf", "0", "-1"):
                 with self.subTest(value=value):
                     result = subprocess.run([
-                        sys.executable, "-m", "cedar_poo_py_test.resources", "--output", str(output),
+                        sys.executable, "-m", "vertical_poo_py_test.resources", "--output", str(output),
                         "--timeout-seconds", value, "/usr/bin/true",
                     ], capture_output=True, check=False)
                     self.assertEqual(result.returncode, 2)
@@ -165,26 +165,26 @@ while not Path(sys.argv[2]).exists(): time.sleep(.01)
 
 class NativeStatsParsingTests(unittest.TestCase):
     def test_darwin_time_units_and_rounding(self):
-        from cedar_poo_py_test.process_stats import parse_stats
+        from vertical_poo_py_test.process_stats import parse_stats
         row = parse_stats("  0.42 real 0.31 user 0.10 sys\n  8192 maximum resident set size\n", "Darwin")
         self.assertEqual((row["os_elapsed_ns"], row["user_cpu_ns"], row["system_cpu_ns"]), (420_000_000, 310_000_000, 100_000_000))
         self.assertEqual(row["peak_rss_bytes"], 8192)
         self.assertEqual(row["os_elapsed_resolution_ns"], 10_000_000)
 
     def test_linux_time_units_and_minutes(self):
-        from cedar_poo_py_test.process_stats import parse_stats
+        from vertical_poo_py_test.process_stats import parse_stats
         row = parse_stats("User time (seconds): 0.31\nSystem time (seconds): 0.10\nElapsed (wall clock) time (h:mm:ss or m:ss): 1:02.53\nMaximum resident set size (kbytes): 8192\n", "Linux")
         self.assertEqual(row["os_elapsed_ns"], 62_530_000_000)
         self.assertEqual(row["peak_rss_bytes"], 8_388_608)
         self.assertEqual(row["os_elapsed_resolution_ns"], 10_000_000)
 
     def test_missing_os_evidence_does_not_become_zero(self):
-        from cedar_poo_py_test.process_stats import parse_stats
+        from vertical_poo_py_test.process_stats import parse_stats
         with self.assertRaises(ValueError):
             parse_stats("8192 maximum resident set size\n", "Darwin")
 
     def test_optional_counters_preserve_unknown_and_actual_zero(self):
-        from cedar_poo_py_test.process_stats import parse_stats
+        from vertical_poo_py_test.process_stats import parse_stats
         base = "0.42 real 0.31 user 0.10 sys\n8192 maximum resident set size\n"
         row = parse_stats(base + "12 page reclaims\n0 page faults\n3 involuntary context switches\n", "Darwin")
         self.assertEqual(row["minor_page_faults"], 12)
@@ -193,6 +193,6 @@ class NativeStatsParsingTests(unittest.TestCase):
         self.assertIsNone(row["voluntary_context_switches"])
 
     def test_linux_fault_and_scheduling_counters(self):
-        from cedar_poo_py_test.process_stats import parse_stats
+        from vertical_poo_py_test.process_stats import parse_stats
         row = parse_stats("User time (seconds): 0.31\nSystem time (seconds): 0.10\nElapsed (wall clock) time (h:mm:ss or m:ss): 0:00.42\nMaximum resident set size (kbytes): 8192\nMinor (reclaiming a frame) page faults: 123\nMajor (requiring I/O) page faults: 0\nVoluntary context switches: 4\nInvoluntary context switches: 5\nFile system inputs: 6\nFile system outputs: 7\n", "Linux")
         self.assertEqual([row[key] for key in ("minor_page_faults", "major_page_faults", "voluntary_context_switches", "involuntary_context_switches", "block_inputs", "block_outputs")], [123, 0, 4, 5, 6, 7])

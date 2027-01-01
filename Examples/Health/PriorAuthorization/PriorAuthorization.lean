@@ -1,6 +1,6 @@
 import Cedar.Validation.RequestEntityValidator
-import CedarPooSpec.SchemaJson
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.SchemaJson
+import VerticalPooSpec.Functional.Capabilities
 
 /-!
 A finite provider-to-payer prior-authorization workflow. A clinical agent
@@ -10,9 +10,9 @@ administrative completeness, disclosure, payer requirements, and delegation.
 All identifiers and facts here are synthetic host projections.
 -/
 
-namespace CedarPooSpec.PriorAuthorizationExample
+namespace VerticalPooSpec.PriorAuthorizationExample
 
-open Cedar.Spec Cedar.Data Cedar.Validation CedarPooSpec.PolicyModules
+open Cedar.Spec Cedar.Data Cedar.Validation VerticalPooSpec.PolicyModules
 
 def agentType : EntityType := ⟨"PriorAuthAgent", []⟩
 def recordType : EntityType := ⟨"PriorAuthRecord", []⟩
@@ -172,8 +172,8 @@ def roots : List String :=
   ["Base", "Identity", "Administration", "Privacy", "PayerRules", "Temporal",
     "Combined", "Governed", "Incident", "Recovered"]
 
-def program : CedarPooSpec.Functional.Program model schema :=
-  CedarPooSpec.Functional.deferProgram CedarPooSpec.Functional.standard model schema roots
+def program : VerticalPooSpec.Functional.Program model schema :=
+  VerticalPooSpec.Functional.deferProgram VerticalPooSpec.Functional.standard model schema roots
     (by native_decide)
 
 structure State where
@@ -211,8 +211,8 @@ def request (state : State) (attempt : Attempt) : Request :=
 
 def authorized
      (root : String) (state : State) (attempt : Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationExample.model CedarPooSpec.PriorAuthorizationExample.schema :=
-      CedarPooSpec.PriorAuthorizationExample.program) : Bool :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationExample.model VerticalPooSpec.PriorAuthorizationExample.schema :=
+      VerticalPooSpec.PriorAuthorizationExample.program) : Bool :=
   match programContext.authorize root [request state attempt] entities with
   | .error _ => false
   | .ok receipt => receipt.allowed
@@ -226,8 +226,8 @@ def advance (state : State) (attempt : Attempt) : State :=
 
 def replayFactory
      (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationExample.model CedarPooSpec.PriorAuthorizationExample.schema :=
-      CedarPooSpec.PriorAuthorizationExample.program) : LeanPoo.Functional.Factory (String × State)
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationExample.model VerticalPooSpec.PriorAuthorizationExample.schema :=
+      VerticalPooSpec.PriorAuthorizationExample.program) : LeanPoo.Functional.Factory (String × State)
     (fun _ => State × List (Request × Bool)) :=
   LeanPoo.Functional.Factory.fold
     (fun (root, _) (state, rows) attempt =>
@@ -239,27 +239,27 @@ def replayFactory
 
 def replay
      (root : String) (initial : State) (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationExample.model CedarPooSpec.PriorAuthorizationExample.schema :=
-      CedarPooSpec.PriorAuthorizationExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationExample.model VerticalPooSpec.PriorAuthorizationExample.schema :=
+      VerticalPooSpec.PriorAuthorizationExample.program) :
     List (Request × Bool) × State :=
   let (state, rows) := (replayFactory (programContext := programContext)) attempts (root, initial)
   (rows, state)
 
 def decisions
      (root : String) (initial : State) (attempts : List Attempt)
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationExample.model CedarPooSpec.PriorAuthorizationExample.schema :=
-      CedarPooSpec.PriorAuthorizationExample.program) :
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationExample.model VerticalPooSpec.PriorAuthorizationExample.schema :=
+      VerticalPooSpec.PriorAuthorizationExample.program) :
     List Bool := ((replay (programContext := programContext)) root initial attempts).1.map Prod.snd
 
 def afterEvidenceRevoked
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationExample.model CedarPooSpec.PriorAuthorizationExample.schema :=
-      CedarPooSpec.PriorAuthorizationExample.program) : State :=
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationExample.model VerticalPooSpec.PriorAuthorizationExample.schema :=
+      VerticalPooSpec.PriorAuthorizationExample.program) : State :=
   { ((replay (programContext := programContext)) "Governed" {} [clinicalRead, billingRead]).2 with
     delegationActive := false }
 
 def cases
-    (programContext : CedarPooSpec.Functional.Program CedarPooSpec.PriorAuthorizationExample.model CedarPooSpec.PriorAuthorizationExample.schema :=
-      CedarPooSpec.PriorAuthorizationExample.program) : List (String × String × State × List Attempt × List Bool) := [
+    (programContext : VerticalPooSpec.Functional.Program VerticalPooSpec.PriorAuthorizationExample.model VerticalPooSpec.PriorAuthorizationExample.schema :=
+      VerticalPooSpec.PriorAuthorizationExample.program) : List (String × String × State × List Attempt × List Bool) := [
   ("baseline-submits-without-evidence", "Base", {}, [payerSubmit], [true]),
   ("identity-owner-misses-admin", "Identity", {},
     [clinicalRead, billingRead, payerSubmit], [true, true, true]),
@@ -332,4 +332,4 @@ theorem allRootsValidate :
     roots.all (fun root => (program.publish root).isOk) =
         true := by native_decide
 
-end CedarPooSpec.PriorAuthorizationExample
+end VerticalPooSpec.PriorAuthorizationExample

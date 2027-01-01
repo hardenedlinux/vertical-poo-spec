@@ -1,15 +1,15 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.AWS.FinancialServices.Reconciliation.Reconciliation
-import CedarPooSpec.SchemaJson
+import VerticalPooSpec.SchemaJson
 
-namespace CedarPooSpec.AWS.Reconciliation.ValidatedExport
+namespace VerticalPooSpec.AWS.Reconciliation.ValidatedExport
 
-open CedarPooSpec.AWS.Reconciliation
+open VerticalPooSpec.AWS.Reconciliation
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.AWS.Reconciliation.model CedarPooSpec.AWS.Reconciliation.schema :=
-      CedarPooSpec.AWS.Reconciliation.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.AWS.Reconciliation.model VerticalPooSpec.AWS.Reconciliation.schema :=
+      VerticalPooSpec.AWS.Reconciliation.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (label, tool) in [
     ("ledger", searchLedger), ("notices", searchNotices),
     ("knowledge", retrieve), ("correspondence", searchCorrespondence),
@@ -39,6 +39,6 @@ def manifest
     ("joint-worker-90", "JointIncident", writeRequest worker (some "90.0000"))] do
     let row ← owner.case name root root req entities
     rows := rows ++ [row]
-  CedarPooSpec.SchemaJson.manifest schema rows
+  VerticalPooSpec.SchemaJson.manifest schema rows
 
-end CedarPooSpec.AWS.Reconciliation.ValidatedExport
+end VerticalPooSpec.AWS.Reconciliation.ValidatedExport

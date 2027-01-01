@@ -1,5 +1,5 @@
-import CedarPooSpec.Authorization.Delta.Reasons
-import CedarPooSpec.PolicyJson
+import VerticalPooSpec.Authorization.Delta.Reasons
+import VerticalPooSpec.PolicyJson
 import Tests.Governance.AuthorizationDeltaReasonModels
 
 /-!
@@ -8,11 +8,11 @@ Cedar reason set but not the Allow/Deny decision. A shared incident veto can
 mask the reason change, which must remain unresolved rather than certified.
 -/
 
-namespace CedarPooSpec.AuthorizationDeltaReasonTest
+namespace VerticalPooSpec.AuthorizationDeltaReasonTest
 
-open Cedar.Spec CedarPooSpec.PolicyModules CedarPooSpec.TicketSharingExample
-open CedarPooSpec.Authorization.Delta
-open CedarPooSpec.AuthorizationDeltaReasonModels
+open Cedar.Spec VerticalPooSpec.PolicyModules VerticalPooSpec.TicketSharingExample
+open VerticalPooSpec.Authorization.Delta
+open VerticalPooSpec.AuthorizationDeltaReasonModels
 
 def run : IO Lean.Json := do
   let .ok changed ← analyzeModelReasons sharedModel "Shared" "OneGrantRemoved" schema
@@ -64,11 +64,11 @@ def run : IO Lean.Json := do
       masked.report.dominanceQueries == 0 ||
       !masked.report.reasonWitnesses.isEmpty then
     throw (IO.userError "dominated permit was not certified")
-  let .ok beforeCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok beforeCase := VerticalPooSpec.PolicyJson.authorizationCase
       "reason-before" "Shared" sharedModel "Shared"
       witness.witness.request witness.witness.entities
     | throw (IO.userError "could not export before reason witness")
-  let .ok afterCase := CedarPooSpec.PolicyJson.authorizationCase
+  let .ok afterCase := VerticalPooSpec.PolicyJson.authorizationCase
       "reason-after" "OneGrantRemoved" sharedModel "OneGrantRemoved"
       witness.witness.request witness.witness.entities
     | throw (IO.userError "could not export after reason witness")
@@ -91,7 +91,7 @@ def run : IO Lean.Json := do
     ("owner_shift_after_owner", Lean.toJson (transfer.afterOwner.map (·.lastEditedBy))),
     ("manifest", Lean.Json.mkObj [("cases", Lean.toJson [beforeCase, afterCase])])]
 
-end CedarPooSpec.AuthorizationDeltaReasonTest
+end VerticalPooSpec.AuthorizationDeltaReasonTest
 
 def main : IO Unit := do
-  IO.println (← CedarPooSpec.AuthorizationDeltaReasonTest.run).compress
+  IO.println (← VerticalPooSpec.AuthorizationDeltaReasonTest.run).compress

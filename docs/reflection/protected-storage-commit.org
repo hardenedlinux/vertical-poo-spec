@@ -5,7 +5,7 @@
 
 This iteration added a post-root commit disposition and a composed protection
 profile. We checked whether LeanPoo could own either concern. It owns the
-profile construction: [[file:../../CedarPooSpec/Data/ProtectionProfile.lean][ProtectionProfile]]
+profile construction: [[file:../../VerticalPooSpec/Data/ProtectionProfile.lean][ProtectionProfile]]
 uses typed =Object.define= slots, a computed intent slot, and =extendWith=
 for child overrides. [[file:../../Tests/Data/ProtectionProfile.lean][Lean tests]]
 show that a key-version override recomputes the intent while the parent and
@@ -24,7 +24,7 @@ composed cases for Rust.
 | Incremental cache and proof revision | Not added: each bounded fixture computes one intent, and no dependency reuse or proof invalidation is asserted. There is no repeated workload measurement to justify a cache. |
 | Mutable object or class lifecycle | Not added: current authority and the operation ledger are authenticated Host state; a Lean object would not provide an atomic transaction. |
 
-The [[file:../../CedarPooSpec/Data/ProtectedStorage.lean][pure commit disposition]]
+The [[file:../../VerticalPooSpec/Data/ProtectedStorage.lean][pure commit disposition]]
 therefore remains a value-level rule. A fresh result needs an exact physical
 acknowledgement and current authority; an exact authenticated prior receipt
 can replay after expiry without creating an effect. The Host still supplies

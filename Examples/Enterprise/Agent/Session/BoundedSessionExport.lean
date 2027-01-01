@@ -1,16 +1,16 @@
-import CedarPooSpec.Functional.Capabilities
+import VerticalPooSpec.Functional.Capabilities
 import Examples.Enterprise.Agent.Session.BoundedSession
 
 /-! Export every step with its pre-admission session facts and materialized POO root. -/
 
-namespace CedarPooSpec.BoundedSessionExport
+namespace VerticalPooSpec.BoundedSessionExport
 
-open CedarPooSpec.BoundedSessionExample
+open VerticalPooSpec.BoundedSessionExample
 
 def manifest
-    (owner : CedarPooSpec.Functional.Program CedarPooSpec.BoundedSessionExample.model CedarPooSpec.BoundedSessionExample.schema :=
-      CedarPooSpec.BoundedSessionExample.program) : Except String CedarPooSpec.Transport.Manifest := do
-  let mut rows : List CedarPooSpec.Transport.Case := []
+    (owner : VerticalPooSpec.Functional.Program VerticalPooSpec.BoundedSessionExample.model VerticalPooSpec.BoundedSessionExample.schema :=
+      VerticalPooSpec.BoundedSessionExample.program) : Except String VerticalPooSpec.Transport.Manifest := do
+  let mut rows : List VerticalPooSpec.Transport.Case := []
   for (name, root, initial, attempts, _) in cases do
     for ((req, _), index) in ((replay (programContext := owner)) root initial attempts).1.zipIdx do
       let receipt ← owner.case
@@ -18,4 +18,4 @@ def manifest
       rows := rows ++ [receipt]
   return { cases := rows }
 
-end CedarPooSpec.BoundedSessionExport
+end VerticalPooSpec.BoundedSessionExport

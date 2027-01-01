@@ -1,6 +1,6 @@
-import CedarPooSpec.Gateway
+import VerticalPooSpec.Gateway
 
-namespace CedarPooSpec.GatewayTest
+namespace VerticalPooSpec.GatewayTest
 open Cedar.Spec Cedar.Validation Cedar.Data
 
 def userType : EntityType := ⟨"User", []⟩
@@ -81,4 +81,4 @@ def consume (operations : Admission.OperationLedger) (authorities : Admission.Au
     (Gateway.authorizePublished entry.2 prepared model "invoke" true context checks entities).toOption.bind fun receipt =>
       (Gateway.consumeAdmission entry.2 receipt operations authorities id).toOption
 
-end CedarPooSpec.GatewayTest
+end VerticalPooSpec.GatewayTest
