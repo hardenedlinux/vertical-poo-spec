@@ -38,9 +38,9 @@ test('Project.sysml source bytes participate in the existing publication invalid
 test('the incident assurance model names real shared and financial Lean declarations',async()=>{
  const source='dev/sysml/attackers.sysml',host=await(connection??=connectWasm());
  const model=(await host.parseSources(Object.entries(await captureFiles(root.pathname,[projectEntry,source])))).raiseForErrors();
- const probed=Bun.spawnSync(['lake','env','sh','-c','printf "%s\\n%s" "$(which lean)" "$LEAN_PATH"'],{cwd:root.pathname});
+ const probed=Bun.spawnSync(['lake','--no-build','env','sh','-c','printf "%s\\n%s" "$(which lean)" "$LEAN_PATH"'],{cwd:root.pathname});
  const[bin,leanPath]=probed.exitCode===0?new TextDecoder().decode(probed.stdout).split('\n'):['',''];
- const leanCmd=bin&&leanPath?[bin,'-M','2048','-T','10000000','--stdin']:['lake','env','lean','-M','2048','-T','10000000','--stdin'];
+ const leanCmd=bin&&leanPath?[bin,'-M','2048','-T','10000000','--stdin']:['lake','--no-build','env','lean','-M','2048','-T','10000000','--stdin'];
  const leanEnv=bin&&leanPath?{...process.env,LEAN_PATH:leanPath}:process.env;
  try{
   const claims=await readProofMap(model,'FinancialAttackers');

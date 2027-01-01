@@ -59,7 +59,7 @@ prepare-mission-successor-manifest: build-examples
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test prepare prepare-mission-successor-manifest
 
 check-mission-comparison: prepare-mission-successor-manifest
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Examples/Enterprise/Vehicle/Mission/MaintenanceComparison.lean > .lake/build/mission-maintenance-manifest.json
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Enterprise/Vehicle/Mission/MaintenanceComparison.lean > .lake/build/mission-maintenance-manifest.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- check-direct Examples/Enterprise/Vehicle/Mission/DirectPolicies < .lake/build/mission-successor-manifest.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- check-direct Examples/Enterprise/Vehicle/Mission/DirectChangePolicies < .lake/build/mission-maintenance-manifest.json
 

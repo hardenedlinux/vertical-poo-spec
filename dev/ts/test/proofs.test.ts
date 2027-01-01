@@ -18,12 +18,12 @@ async function observe(raw:string){
  finally{await model.close();console.log('SDK-PROOF-STAGES',JSON.stringify({sourceSHA256:Bun.SHA256.hash(raw,'hex'),connect_ms:connected-started,parse_ms:parsed-connected,observe_ms:performance.now()-parsed}));}
 }
 const leanExec=(()=>{
- const probed=Bun.spawnSync(['lake','env','sh','-c','printf "%s\\n%s" "$(which lean)" "$LEAN_PATH"'],{cwd:root.pathname});
+ const probed=Bun.spawnSync(['lake','--no-build','env','sh','-c','printf "%s\\n%s" "$(which lean)" "$LEAN_PATH"'],{cwd:root.pathname});
  if(probed.exitCode===0){
   const[bin,leanPath]=new TextDecoder().decode(probed.stdout).split('\n');
   if(bin&&leanPath)return{cmd:[bin,'-M','2048','-T','10000000','--stdin'],env:{...process.env,LEAN_PATH:leanPath}};
  }
- return{cmd:['lake','env','lean','-M','2048','-T','10000000','--stdin'],env:process.env};
+ return{cmd:['lake','--no-build','env','lean','-M','2048','-T','10000000','--stdin'],env:process.env};
 })();
 function check(map:ProofMap){
  const checked=Bun.spawnSync(leanExec.cmd,{cwd:root.pathname,env:leanExec.env,stdin:Buffer.from(leanProofCheck(map))});

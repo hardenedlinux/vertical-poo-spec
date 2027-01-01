@@ -9,7 +9,7 @@ build:
 prepare:
     mkdir -p .generated
     ../.lake/build/bin/caseManifestsNative catalog > .generated/lean-catalog.json
-    {{producer-timeout}} --signal=TERM --kill-after=3s 120s lake -d .. env lean -M 2048 -T 10000000 --run ../Examples/Scenarios/FinancialServices/Wallet/Binance2026Export.lean visual > .generated/binance2026-metadata.json
+    {{producer-timeout}} --signal=TERM --kill-after=3s 120s lake --no-build -d .. env lean -M 2048 -T 10000000 --run ../Examples/Scenarios/FinancialServices/Wallet/Binance2026Export.lean visual > .generated/binance2026-metadata.json
 
 render: build prepare
     bun run render .generated/lean-catalog.json

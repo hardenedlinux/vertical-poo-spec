@@ -15,7 +15,7 @@ RUST = [
 ]
 LEAN = [
     "timeout", "--signal=TERM", "--kill-after=3s", "120s",
-    "lake", "env", "lean", "-M", "2048", "-T", "10000000", "--run",
+    "lake", "--no-build", "env", "lean", "-M", "2048", "-T", "10000000", "--run",
 ]
 
 # Source, output stem, jq assertion, and manifest fields replayed by Cedar.

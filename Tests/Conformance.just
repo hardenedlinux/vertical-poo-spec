@@ -11,7 +11,7 @@ check-agentic-ai-commerce-projection:
 
 check-personnel-governance:
     lake build Examples.Manifests Tests.Enterprise.Personnel.SourceCustody
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Examples/Manifests.lean source-custody-validated > .lake/build/source-custody-validated-manifest.json
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean source-custody-validated > .lake/build/source-custody-validated-manifest.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-validated-receipts < .lake/build/source-custody-validated-manifest.json > .lake/build/source-custody-validated-receipts.json
     jq -e -f Tests/Conformance/personnel-governance-receipts.jq .lake/build/source-custody-validated-receipts.json > /dev/null
 
@@ -19,23 +19,23 @@ check-tests: build-productions check-storage-effect-v1 check-protected-storage-v
     lake build Tests
 
 check-storage-effect-v1:
-    lake env lean --run Productions/Data/StorageEffectFixtureMain.lean | diff -u Tests/Conformance/storage-effect-v1.json -
+    lake --no-build env lean --run Productions/Data/StorageEffectFixtureMain.lean | diff -u Tests/Conformance/storage-effect-v1.json -
 
 check-protected-storage-v1:
-    lake env lean --run Productions/Data/ProtectedStorageFixtureMain.lean | diff -u Tests/Conformance/protected-storage-v1.json -
+    lake --no-build env lean --run Productions/Data/ProtectedStorageFixtureMain.lean | diff -u Tests/Conformance/protected-storage-v1.json -
 
 check-storage-profiles-v1:
-    lake env lean --run Productions/Data/StorageProfileMatrixMain.lean | diff -u Tests/Conformance/storage-profiles-v1.json -
+    lake --no-build env lean --run Productions/Data/StorageProfileMatrixMain.lean | diff -u Tests/Conformance/storage-profiles-v1.json -
 
 check-google-table-batch-v1:
-    lake env lean --run Productions/Pseudonymization/TableBatchFixtureMain.lean | diff -u Tests/Conformance/google-table-batch-v1.json -
+    lake --no-build env lean --run Productions/Pseudonymization/TableBatchFixtureMain.lean | diff -u Tests/Conformance/google-table-batch-v1.json -
 
 check-delta: check-gateway-delta check-authorization-delta check-authorization-delta-operational check-authorization-delta-reasons check-authorization-delta-effective-reasons check-payment-delta check-payment-interaction check-agent-trace-delta check-health-authorization-impact
 
 check-gateway:
     lake build VerticalPooSpec.Gateway Tests.Gateway.Contracts Tests.Gateway.OAuth Tests.Gateway.OAuthCode Tests.Gateway.OAuthPAR Tests.Gateway.OAuthRefresh Tests.Gateway.RecoveryTraceMain Tests.Gateway.Counterexamples Tests.Gateway.Objects Tests.Gateway.Publication Tests.Gateway.Delta Tests.Gateway.ZeroTrust Tests.Gateway.PublicationReview Tests.ZeroTrust.UsageControl Tests.ZeroTrust.ImportBoundary Tests.ZeroTrust.Functional
     cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Tests/Gateway/RecoveryTraceMain.lean > .lake/build/gateway-recovery-plan.json
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Tests/Gateway/RecoveryTraceMain.lean > .lake/build/gateway-recovery-plan.json
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib lean_current_commit_profiles -- --ignored --nocapture
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib lean_payment_crash_windows -- --ignored --nocapture
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib lean_concurrent_payment_recovery -- --ignored --nocapture
@@ -46,8 +46,8 @@ check-gateway:
 
 check-gateway-delta: check-gateway
     lake build Productions.Gateway.CurrentUseMain
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Productions/Gateway/CurrentUseMain.lean
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Tests/Gateway/Delta.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Productions/Gateway/CurrentUseMain.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Tests/Gateway/Delta.lean
     cargo run --locked -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-receipts < .lake/build/gateway-current-review-manifest.json > .lake/build/gateway-current-review-receipts.json
     jq -e 'length == 10' .lake/build/gateway-current-review-receipts.json > /dev/null
     cargo test --locked -p vertical-poo-runtime --lib publication_review -- --include-ignored
@@ -88,7 +88,7 @@ check-authorization-delta-operational:
 # The fixture's UNSAT theorem is separate and uses native computation certificates.
 probe-authorization-delta-proof:
     lake build VerticalPooSpec.Authorization.Delta.OperationalExactProof Examples.Governance.TicketSharing
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Tests/Governance/AuthorizationDeltaProofProbe.lean > .lake/build/authorization-delta-exact.smt2
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Tests/Governance/AuthorizationDeltaProofProbe.lean > .lake/build/authorization-delta-exact.smt2
     timeout --signal=TERM --kill-after=3s 120s "$CVC5" --lang=smt --produce-proofs --proof-check=lazy --dump-proofs --proof-format-mode=cpc .lake/build/authorization-delta-exact.smt2 > .lake/build/authorization-delta-exact.cpc
     rg -q '^\(check-sat\)$' .lake/build/authorization-delta-exact.smt2
     test "$(head -n 1 .lake/build/authorization-delta-exact.cpc)" = unsat
@@ -162,15 +162,15 @@ check-native-catalog: build-examples
     just example enterprise agent chain
     sha256sum -c .lake/build/native-artifact-owner.sha256
     lake build caseManifestsNative
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog > .lake/build/functional-catalog-lean.json
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog > .lake/build/functional-catalog-lean.json
     timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/caseManifestsNative catalog > .lake/build/functional-catalog-native.json
     cmp .lake/build/functional-catalog-lean.json .lake/build/functional-catalog-native.json
 
 # Complete catalog replay; preserve all pre-migration wire artifacts exactly.
 check-functional-catalog: check-native-catalog
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Examples/Manifests.lean all
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean all
     sha256sum -c Tests/Conformance/functional-manifests.sha256
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog > .lake/build/functional-catalog.json
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog > .lake/build/functional-catalog.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-catalog < .lake/build/functional-catalog.json > .lake/build/functional-catalog-receipts.json
     jq -e 'length == 51 and (."claim-settlement-handoff".scenarios | length) == 14 and ([."claim-settlement-handoff".scenarios[] | select(.admitted) | .name] == ["ready"])' .lake/build/functional-catalog-receipts.json > /dev/null
     cargo test --locked -p vertical-poo-bridge --lib emitted_catalog_rejects_cross_artifact_tampering -- --ignored
@@ -183,7 +183,7 @@ check-functional-consumers:
     status=0; rg -n 'PolicyJson\.authorizationCase\b|CompoundAuthorization\.authorize(All|Layers)\b' VerticalPooSpec --glob '*.lean' --glob '!Compilation.lean' --glob '!CompilationJson.lean' || status=$?; test "$status" -eq 1
 
 check-claim-settlement-replay: build-examples
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog claim-settlement-claims claim-settlement-banking claim-settlement-handoff > .lake/build/claim-settlement-catalog.json
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Examples/Manifests.lean catalog claim-settlement-claims claim-settlement-banking claim-settlement-handoff > .lake/build/claim-settlement-catalog.json
     cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-catalog < .lake/build/claim-settlement-catalog.json > .lake/build/claim-settlement-receipts.json
     jq -e 'length == 3 and (."claim-settlement-handoff".scenarios | length) == 14 and ([."claim-settlement-handoff".scenarios[] | select(.admitted) | .name] == ["ready"])' .lake/build/claim-settlement-receipts.json > /dev/null
 
@@ -218,8 +218,8 @@ check-python-bindings versions="3.11 3.14":
 # Shared model, native effects and independent public audit across every case domain.
 check-effect-protocol: check-functional-catalog
     lake build Tests.Gateway.EffectProtocol Productions.Gateway.EffectProtocolMain Productions.Gateway.CurrentUseMain
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Productions/Gateway/EffectProtocolMain.lean
-    timeout --signal=TERM --kill-after=3s 120s lake env lean -M 2048 -T 10000000 --run Productions/Gateway/CurrentUseMain.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Productions/Gateway/EffectProtocolMain.lean
+    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Productions/Gateway/CurrentUseMain.lean
     cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-bridge --features gateway --test gateway gateway:: -- --include-ignored
     cargo build --locked --release -p vertical-poo-bridge --features gateway

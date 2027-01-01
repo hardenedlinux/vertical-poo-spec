@@ -74,7 +74,7 @@ def prepare(name: str, repository: Path) -> None:
     for path, selector, output in PREPARE[name]:
         command = [
             "timeout", "--signal=TERM", "--kill-after=3s", "120s",
-            "lake", "env", "lean", "-M", "2048", "-T", "10000000",
+            "lake", "--no-build", "env", "lean", "-M", "2048", "-T", "10000000",
             "--run", str(path),
         ]
         if selector:
