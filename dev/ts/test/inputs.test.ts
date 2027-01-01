@@ -17,7 +17,7 @@ async function fixture(files:Record<string,string>,run:(root:string)=>Promise<vo
  try{for(const[path,bytes]of Object.entries(files)){await mkdir(join(root,path,'..'),{recursive:true});await writeFile(join(root,path),bytes);}await run(root);}
  finally{await rm(root,{recursive:true,force:true});}
 }
-test('native D2 closure excludes unrelated inputs and retains declared imports',async()=>{
+test.concurrent('native D2 closure excludes unrelated inputs and retains declared imports',async()=>{
  const files={[entry]:declaration({helper},'...@fragments/shared\na -> b'),[helper]:'a: A',[unrelated]:'unused: Before'};
  await fixture(files,async root=>{
   const first=await figureSource(root,files,entry);expect(Object.keys(first.author.sources).sort()).toEqual([entry,helper].sort());
@@ -27,11 +27,11 @@ test('native D2 closure excludes unrelated inputs and retains declared imports',
   await writeFile(join(root,helper),'a: Changed');await expect(assertCurrent(root,hashes)).rejects.toThrow('changed');
  });
 },30000);
-test('the official D2 compiler rejects imports omitted from existing references',async()=>{
+test.concurrent('the official D2 compiler rejects imports omitted from existing references',async()=>{
  const files={[entry]:declaration({},'...@fragments/shared\na -> b'),[helper]:'a: A'};
  await fixture(files,async root=>{await expect(figureSource(root,files,entry)).rejects.toThrow();});
 },30000);
-test('transitive imports must close through declared references as well',async()=>{
+test.concurrent('transitive imports must close through declared references as well',async()=>{
  const leaf='dev/d2/fragments/leaf.d2',files={[entry]:declaration({helper},'...@fragments/shared\na -> b'),[helper]:'...@leaf',[leaf]:'a: Leaf'};
  await fixture(files,async root=>{
   await expect(figureSource(root,files,entry)).rejects.toThrow();
@@ -39,7 +39,7 @@ test('transitive imports must close through declared references as well',async()
   expect(Object.keys((await figureSource(root,files,entry)).author.sources).sort()).toEqual([entry,helper,leaf].sort());
  });
 },30000);
-test('Bun observes imported host modules without invalidating for unused TS files',async()=>{
+test.concurrent('Bun observes imported host modules without invalidating for unused TS files',async()=>{
  await fixture({'dev/main.ts':'import {value} from "./used"; export const result=value;','dev/used.ts':'export const value=1;','dev/unused.ts':'export const ignored=1;'},async root=>{
   expect(await hostSources(root,'dev/main.ts')).toEqual(['dev/main.ts','dev/used.ts']);
   await writeFile(join(root,'dev/unused.ts'),'not even valid TypeScript!');

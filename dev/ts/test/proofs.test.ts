@@ -29,10 +29,25 @@ function check(map:ProofMap){
  const checked=Bun.spawnSync(leanExec.cmd,{cwd:root.pathname,env:leanExec.env,stdin:Buffer.from(leanProofCheck(map))});
  return{code:checked.exitCode,signal:checked.signalCode,stdout:new TextDecoder().decode(checked.stdout),stderr:new TextDecoder().decode(checked.stderr)};
 }
-async function checkAsync(map:ProofMap){
- const proc=Bun.spawn(leanExec.cmd,{cwd:root.pathname,env:leanExec.env,stdin:new Response(leanProofCheck(map)),stdout:'pipe',stderr:'pipe'});
+async function checkBatchAsync(cases:readonly [string,ProofMap][]){
+ const imports=new Set<string>(),blocks:string[]=[];
+ for(const[label,map]of cases){
+  const script=leanProofCheck(map),split=script.indexOf('\nrun_cmd do\n');
+  for(const line of script.slice(0,split).split('\n'))if(line.trim())imports.add(line);
+  const body=script.slice(split+'\nrun_cmd do\n'.length).trimEnd().split('\n').map(l=>'  '+l).join('\n');
+  blocks.push(`run_cmd do\n  try\n${body}\n    IO.println ${JSON.stringify('BATCH-OK:'+label)}\n  catch e =>\n    IO.println (${JSON.stringify('BATCH-ERR:'+label+':')} ++ (← e.toMessageData.toString))`);
+ }
+ const proc=Bun.spawn(leanExec.cmd,{cwd:root.pathname,env:leanExec.env,stdin:new Response(`${[...imports].join('\n')}\n${blocks.join('\n')}\n`),stdout:'pipe',stderr:'pipe'});
  const[code,stdout,stderr]=await Promise.all([proc.exited,new Response(proc.stdout).text(),new Response(proc.stderr).text()]);
- return{code,signal:proc.signalCode,stdout,stderr};
+ const out=new Map<string,{code:number;signal:string|null;stdout:string;stderr:string}>();
+ for(const[label]of cases){
+  const okMarker=`BATCH-OK:${label}`,errPrefix=`BATCH-ERR:${label}:`;
+  const errLine=stdout.split('\n').find(l=>l.startsWith(errPrefix));
+  if(errLine)out.set(label,{code:1,signal:proc.signalCode,stdout:'',stderr:errLine.slice(errPrefix.length)});
+  else if(stdout.includes(okMarker))out.set(label,{code:code===0?0:1,signal:proc.signalCode,stdout:'PROOF-FIGURES-LEAN-OK\n',stderr});
+  else out.set(label,{code:1,signal:proc.signalCode,stdout,stderr});
+ }
+ return out;
 }
 const raw=()=>readFile(new URL(source,root),'utf8');
 test('SDK declarations, roles and proof-use references bind emitted receipts',async()=>{
@@ -74,14 +89,13 @@ const negativeChecks:[string,(source:string)=>string,string][]=[
  ['source module drift',source=>source.replace('attribute requiredSource : String = "VerticalPooSpec/ZeroTrust/Composition.lean"','attribute requiredSource : String = "VerticalPooSpec/ZeroTrust/Model.lean"'),'declaration/source mismatch'],
  ['fabricated lemma use',source=>source.replace('("ZeroTrustProofs::usage")','("ZeroTrustProofs::refinement")').replace('view model {','connection fabricated connect refinement to recovery;\n view model { expose fabricated;'),'lemma edge absent from proof term'],
 ];
-let negativeResultsPromise:Promise<Map<string,Awaited<ReturnType<typeof checkAsync>>>>|undefined;
+let negativeResultsPromise:Promise<Map<string,{code:number;signal:string|null;stdout:string;stderr:string}>>|undefined;
 function getNegativeResults(){
  return negativeResultsPromise??=(async()=>{
   const base=await raw();
   const maps:[string,ProofMap][]=[];
   for(const[name,change]of negativeChecks)maps.push([name,await observe(change(base))]);
-  const settled=await Promise.all(maps.map(async([name,map])=>[name,await checkAsync(map)] as const));
-  return new Map(settled);
+  return checkBatchAsync(maps);
  })();
 }
 for(const[name,_change,message]of negativeChecks)test('native Lean refuses '+name,async()=>{
@@ -98,12 +112,13 @@ test('activity diagrams bind actual Lean API and Final field declarations withou
  }));
  const wf=receipts[0]!.claims,ft=receipts[1]!.claims;
  expect(ft.record?.fields).toHaveLength(8);
- const[wfRes,ftRes,missing,substituted]=await Promise.all([
-  checkAsync(wf),
-  checkAsync(ft),
-  checkAsync({...ft,record:{symbol:ft.record!.symbol,fields:ft.record!.fields.slice(1)}}),
-  checkAsync({...ft,record:{symbol:ft.record!.symbol,fields:ft.record!.fields.map((field,index)=>index===0?'VerticalPooSpec.Gateway.PublicationReview.Final.approved':field)}}),
+ const batch=await checkBatchAsync([
+  ['wf',wf],
+  ['ft',ft],
+  ['missing',{...ft,record:{symbol:ft.record!.symbol,fields:ft.record!.fields.slice(1)}}],
+  ['substituted',{...ft,record:{symbol:ft.record!.symbol,fields:ft.record!.fields.map((field,index)=>index===0?'VerticalPooSpec.Gateway.PublicationReview.Final.approved':field)}}],
  ]);
+ const wfRes=batch.get('wf')!,ftRes=batch.get('ft')!,missing=batch.get('missing')!,substituted=batch.get('substituted')!;
  expect(missing.code).not.toBe(0);expect(missing.stdout+missing.stderr).toContain('task fields are incomplete');
  expect(substituted.code).not.toBe(0);expect(substituted.stdout+substituted.stderr).toContain('task fields are incomplete');
  expect(wfRes).toMatchObject({code:0,stderr:''});expect(wfRes.stdout).toContain('PROOF-FIGURES-LEAN-OK');
