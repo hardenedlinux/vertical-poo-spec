@@ -1,4 +1,5 @@
 import CedarPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
+import LeanPoo.Challenge.Audit
 import Lean.Data.Json
 
 /-!
@@ -478,5 +479,54 @@ def commerceAuditReportJson : Lean.Json :=
           , ("hardened_contract_accepted", Lean.toJson c.hardenedContractAccepted)
           ]))
     ]
+
+/-! ## 8. Top-Level `LeanPoo.Challenge` Anti-Translator Audit Pipeline -/
+
+def commerceChallengeTarget : LeanPoo.Challenge.Target :=
+  { name := "production-agentic-ai-delegated-commerce"
+    positiveWitnesses :=
+      [ ("two-hop-grandchild-mop-checkout",
+          commerceDispatchedSome hardenedCommerceDispatcher legitimateGrandchildCall &&
+          commerceContractAccepted hardenedCommerceDispatcher legitimateGrandchildCall) ]
+    mutants := commerceVulnerabilityReport.map fun c =>
+      { name := c.vulnerabilityClass
+        mandatory := true
+        killed := c.buggyMopExploitable && c.contractCaughtBuggyMop && c.hardenedMopBlocked }
+    quintSpec? := some commerceQntSpec
+    hostGuards :=
+      [ { label := "scheme-commerce-reserve-guard"
+          spec := schemeCommerceReserveGuard
+          sourceText := hardenedSchemeCommerceSnippet
+          filePath := "scheme/commerce-reserve.ss" } ] }
+
+def commerceTranslatorTrapTarget : LeanPoo.Challenge.Target :=
+  { commerceChallengeTarget with mutants := [] }
+
+def commerceBuggyHostTarget : LeanPoo.Challenge.Target :=
+  { commerceChallengeTarget with
+    hostGuards :=
+      [ { label := "scheme-commerce-reserve-guard"
+          spec := schemeCommerceReserveGuard
+          sourceText := buggySchemeCommerceSnippet
+          filePath := "scheme/commerce-reserve.ss" } ] }
+
+def commerceBuggyOrphanTarget : LeanPoo.Challenge.Target :=
+  { commerceChallengeTarget with
+    backwardProbes :=
+      [ LeanPoo.Challenge.BackwardProbe.ofBusinessSpec
+          "orphaned-grandchild-delegation" buggyOrphanSpec orphanBackwardSys orphanAllStates
+          (fun tr => Lean.Json.mkObj [("steps", Lean.toJson tr.length)]) ] }
+
+def commerceChallengeReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.fullAuditPipeline.run commerceChallengeTarget
+
+def commerceTranslatorTrapReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.defaultPipeline.run commerceTranslatorTrapTarget
+
+def commerceBuggyHostReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.fullAuditPipeline.run commerceBuggyHostTarget
+
+def commerceBuggyOrphanReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.defaultPipeline.run commerceBuggyOrphanTarget
 
 end CedarPooSpec.Production.AgenticAI.CommerceAuditFixture

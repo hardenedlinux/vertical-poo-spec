@@ -1,4 +1,5 @@
 import CedarPooSpec.Vertical.Health.EmergencyDisclosureMop
+import LeanPoo.Challenge.Audit
 import Lean.Data.Json
 
 /-!
@@ -388,5 +389,70 @@ def healthAuditReportJson : Lean.Json :=
       ("schemeBuggyLandingCaught", .bool schemeBuggyLandingCaught),
       ("quintModule", .str clinicalQntSpec.moduleName),
       ("orchestrator", Lean.toJson clinicalTlcOrchestratorConfig) ]
+
+/-! ## 8. Top-Level `LeanPoo.Challenge` Anti-Translator Audit Pipeline -/
+
+def healthChallengeTarget : LeanPoo.Challenge.Target :=
+  { name := "production-health-emergency-disclosure"
+    positiveWitnesses :=
+      [ ("emergency-er-read-accepted", legitEmergencyReadAccepted),
+        ("deidentified-external-export-accepted", legitDeidentifiedExportAccepted) ]
+    mutants :=
+      [ { name := "unjustified-break-glass-grant"
+          mandatory := true
+          killed := isLogicFailure buggyUnjustifiedGrantDispatcher? unjustifiedBreakGlassCall &&
+                    isHardenedBlocked unjustifiedBreakGlassCall },
+        { name := "cross-patient-emergency-bola"
+          mandatory := true
+          killed := isLogicFailure buggyCrossPatientDispatcher? crossPatientReadCall &&
+                    isHardenedBlocked crossPatientReadCall },
+        { name := "post-revocation-stale-break-glass-read"
+          mandatory := true
+          killed := isLogicFailure buggyStaleRevokedReadDispatcher? revokedSessionReadCall &&
+                    isHardenedBlocked revokedSessionReadCall },
+        { name := "unredacted-external-phi-export"
+          mandatory := true
+          killed := isLogicFailure buggyRawExternalDispatcher? rawExternalDisclosureCall &&
+                    isHardenedBlocked rawExternalDisclosureCall },
+        { name := "unlogged-audit-disclosure"
+          mandatory := true
+          killed := isLogicFailure buggyUnloggedAuditDispatcher? unloggedAuditDisclosureCall &&
+                    isHardenedBlocked unloggedAuditDisclosureCall } ]
+    quintSpec? := some clinicalQntSpec
+    hostGuards :=
+      [ { label := "scheme-health-disclosure-guard"
+          spec := schemeHealthDisclosureGuard
+          sourceText := schemeHardenedHealthLanding
+          filePath := "scheme/health-disclosure.ss" } ] }
+
+def healthTranslatorTrapTarget : LeanPoo.Challenge.Target :=
+  { healthChallengeTarget with mutants := [] }
+
+def healthBuggyHostTarget : LeanPoo.Challenge.Target :=
+  { healthChallengeTarget with
+    hostGuards :=
+      [ { label := "scheme-health-disclosure-guard"
+          spec := schemeHealthDisclosureGuard
+          sourceText := schemeBuggyHealthLanding
+          filePath := "scheme/health-disclosure.ss" } ] }
+
+def healthBuggyBreakGlassTarget : LeanPoo.Challenge.Target :=
+  { healthChallengeTarget with
+    backwardProbes :=
+      [ LeanPoo.Challenge.BackwardProbe.ofBusinessSpec
+          "post-revocation-cached-phi-read" breakGlassBusinessSpec buggyBreakGlassSys allBreakGlassStates
+          (fun tr => Lean.Json.mkObj [("steps", Lean.toJson tr.length)]) ] }
+
+def healthChallengeReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.fullAuditPipeline.run healthChallengeTarget
+
+def healthTranslatorTrapReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.defaultPipeline.run healthTranslatorTrapTarget
+
+def healthBuggyHostReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.fullAuditPipeline.run healthBuggyHostTarget
+
+def healthBuggyBreakGlassReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.defaultPipeline.run healthBuggyBreakGlassTarget
 
 end CedarPooSpec.Production.Health.EmergencyDisclosureFixture

@@ -28,6 +28,13 @@ open CedarPooSpec.Production.AgenticAI.CommerceAuditFixture
 #guard (commerceAuditReportJson.getObjValAs? Bool "legitimate_two_hop_mop_accepted") == .ok true
 #guard (commerceAuditReportJson.getObjValAs? Bool "all_five_vulnerabilities_reproduced_caught_and_mitigated") == .ok true
 
+/-! ## Top-Level `LeanPoo.Challenge` Anti-Translator Pipeline Audits -/
+
+#guard commerceChallengeReport.overallPassed == true
+#guard commerceTranslatorTrapReport.overallPassed == false
+#guard commerceBuggyHostReport.overallPassed == false
+#guard commerceBuggyOrphanReport.overallPassed == false
+
 /-! ## Generic Kernel Safety, Contract & Quint Projection Axiom Audit -/
 
 #print axioms commerceProfile_requires_contract

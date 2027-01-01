@@ -1,4 +1,5 @@
 import CedarPooSpec.Vertical.FinancialServices.TreasuryGovernance
+import LeanPoo.Challenge.Audit
 import Lean.Data.Json
 
 /-!
@@ -517,5 +518,73 @@ def auditReportJson : Lean.Json :=
           , ("hardened_contract_accepted", Lean.toJson c.hardenedContractAccepted)
           ]))
     ]
+
+/-! ## 9. Top-Level `LeanPoo.Challenge` Anti-Translator Audit Pipeline -/
+
+open LeanPoo.Challenge in
+def treasuryChallengeTarget : LeanPoo.Challenge.Target :=
+  { name := "production-financial-treasury-governance"
+    positiveWitnesses :=
+      [ ("fedwire-mop-release-accepted",
+          dispatchPhase hardenedDispatcher legitimateReleaseCall == some .wireReleased &&
+          contractAccepted hardenedDispatcher legitimateReleaseCall),
+        ("legitimate-settlement-flow",
+          (run treasuryPolicy initialState legitimateProductionTrace).phase == .settled) ]
+    mutants := vulnerabilityReport.map fun c =>
+      { name := c.vulnerabilityClass
+        mandatory := true
+        killed := c.buggyMopExploitable && c.contractCaughtBuggyMop && c.hardenedMopBlocked }
+    quintSpec? := some treasuryQntSpec
+    hostGuards :=
+      [ { label := "scheme-treasury-release-guard"
+          spec := schemeTreasuryReleaseGuard
+          sourceText := hardenedSchemeLandingSnippet
+          filePath := "scheme/treasury-release.ss" } ] }
+
+/-- Mechanical-translator mutant with zero semantic mutants: must be caught
+fail-closed by `LeanPoo.Challenge.defaultPipeline` (`.translatorTrap`). -/
+def treasuryTranslatorTrapTarget : LeanPoo.Challenge.Target :=
+  { treasuryChallengeTarget with mutants := [] }
+
+/-- Unguarded Scheme host target: must be caught fail-closed by
+`LeanPoo.Challenge.fullAuditPipeline` (`boundary-frontier`). -/
+def treasuryBuggyHostTarget : LeanPoo.Challenge.Target :=
+  { treasuryChallengeTarget with
+    hostGuards :=
+      [ { label := "scheme-treasury-release-guard"
+          spec := schemeTreasuryReleaseGuard
+          sourceText := buggySchemeLandingSnippet
+          filePath := "scheme/treasury-release.ss" } ] }
+
+/-- Buggy failover backward-search target: must be refuted by `backward-refute`. -/
+def treasuryBuggyFailoverTarget : LeanPoo.Challenge.Target :=
+  { treasuryChallengeTarget with
+    backwardProbes :=
+      [ LeanPoo.Challenge.BackwardProbe.ofBusinessSpec
+          "failover-clears-freeze" buggyFailoverSpec failoverBackwardSys failoverAllStates
+          (fun tr => Lean.Json.mkObj [("steps", Lean.toJson tr.length)]) ] }
+
+def treasuryChallengeReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.fullAuditPipeline.run treasuryChallengeTarget
+
+def treasuryTranslatorTrapReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.defaultPipeline.run treasuryTranslatorTrapTarget
+
+def treasuryBuggyHostReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.fullAuditPipeline.run treasuryBuggyHostTarget
+
+def treasuryBuggyFailoverReport : LeanPoo.Challenge.Report :=
+  LeanPoo.Challenge.defaultPipeline.run treasuryBuggyFailoverTarget
+
+/-- Dynamic agent JSON overlay scheduling via C4-guarded `applyJsonConfig`. -/
+def treasuryDynamicPipeline? : Except String (LeanPoo.Challenge.Pipeline LeanPoo.Challenge.Target) :=
+  LeanPoo.Challenge.applyJsonConfig
+    LeanPoo.Challenge.defaultPipeline
+    (Lean.Json.mkObj
+      [ ("maxDepth", Lean.toJson (12 : Nat)),
+        ("maxExpanded", Lean.toJson (512 : Nat)),
+        ("prototypes", Lean.toJson (["quint-escalation", "boundary-frontier"] : List String)),
+        ("params", Lean.Json.mkObj [("enableTlcEscalation", .bool true)]) ])
+    LeanPoo.Challenge.builtinRegistry
 
 end CedarPooSpec.Production.FinancialServices.TreasuryAuditFixture

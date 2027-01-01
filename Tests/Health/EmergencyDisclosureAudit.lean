@@ -45,6 +45,13 @@ open CedarPooSpec.Production.Health.EmergencyDisclosureFixture
 #guard clinicalTlcOrchestratorConfig.enableTlcEscalation == true
 #guard clinicalTlcOrchestratorConfig.enableApalacheEscalation == false
 
+/-! ## 4. Top-Level `LeanPoo.Challenge` Anti-Translator Pipeline Audits -/
+
+#guard healthChallengeReport.overallPassed == true
+#guard healthTranslatorTrapReport.overallPassed == false
+#guard healthBuggyHostReport.overallPassed == false
+#guard healthBuggyBreakGlassReport.overallPassed == false
+
 /-! ## 4. Kernel Axiom Hygiene Audit -/
 
 #print axioms CedarPooSpec.Vertical.Health.EmergencyDisclosureMop.healthProfile_requires_contract
