@@ -1,5 +1,8 @@
 import VerticalPooSpec.AgenticAI.Commerce.DelegatedCommerceMop
+import LeanPoo.Business.Quantitative
 import LeanPoo.Challenge.Audit
+import LeanPoo.Challenge.Quantitative
+import LeanPoo.Challenge.JsonSchedule
 import Lean.Data.Json
 
 /-!
@@ -549,5 +552,115 @@ def commerceBuggyHostReport : LeanPoo.Challenge.Report :=
 
 def commerceBuggyOrphanReport : LeanPoo.Challenge.Report :=
   LeanPoo.Challenge.defaultPipeline.run commerceBuggyOrphanTarget
+
+/-! ## 9. Quantitative Anti-Hardcoding, Anti-Defensive & Portable Aggressive Profile -/
+
+/-- Unbounded `ParametricScaleLaw` for delegated commerce spending caps: proves
+that across ANY unbounded root budget cap `cap > 0`, admitted purchases never
+exceed `cap` while strictly distinguishing `cap = 500` from `cap = 5000`. -/
+def commerceCapScaleLaw : LeanPoo.Business.ParametricScaleLaw Nat (Nat × Nat) Bool where
+  name := "agentic-commerce-delegation-cap-scale"
+  admissible := fun cap => cap > 0
+  spec := fun cap (spent, req) => if spent > cap then false else decide (req ≤ cap - spent)
+  invariantAt := fun cap => ∀ spent req,
+    (if spent > cap then false else decide (req ≤ cap - spent)) = true → spent + req ≤ cap
+  cfgLow := 500
+  cfgHigh := 5000
+  witnessInput := (200, 1000)
+  cfgLow_admissible := by omega
+  cfgHigh_admissible := by omega
+  invariant_all_scales := by
+    intro cap _ spent req hAdmit
+    split at hAdmit
+    · cases hAdmit
+    · rename_i hNotGt
+      simp only [decide_eq_true_eq] at hAdmit
+      omega
+  spec_responsive := by decide
+
+/-- Unbounded `FailClosedFaultLaw` for delegated commerce authority checks:
+revoked, stale-revision, or over-depth delegation calls MUST return `.error`
+(ruling out any silent defensive fallback / default-permit wrapper), while
+active in-depth, current-revision calls MUST return `.ok`. -/
+def commerceDelegationFailClosedLaw :
+    LeanPoo.Business.FailClosedFaultLaw (Bool × Bool × Nat × Nat) String Nat where
+  name := "agentic-commerce-delegation-fail-closed"
+  eval := fun (revoked, staleRev, depth, maxDepth) =>
+    if revoked then .error "delegation-revoked"
+    else if staleRev then .error "stale-revision"
+    else if depth > maxDepth then .error "excess-delegation-depth"
+    else .ok depth
+  nominalDomain := fun (revoked, staleRev, depth, maxDepth) =>
+    revoked = false ∧ staleRev = false ∧ depth ≤ maxDepth
+  faultDomain := fun (revoked, staleRev, depth, maxDepth) =>
+    revoked = true ∨ staleRev = true ∨ depth > maxDepth
+  witnessNominal := (false, false, 2, 3)
+  witnessFault := (true, false, 1, 3)
+  witnessNominal_ok := by decide
+  witnessFault_ok := Or.inl rfl
+  nominal_succeeds := fun (revoked, staleRev, depth, maxDepth) ⟨hR, hS, hD⟩ => by
+    have hNotGt : ¬ (depth > maxDepth) := by omega
+    exact ⟨depth, by simp [hR, hS, hNotGt]⟩
+  fault_fails_closed := fun (revoked, staleRev, depth, maxDepth) hF => by
+    rcases hF with hR | hS | hD
+    · exact ⟨"delegation-revoked", by simp [hR]⟩
+    · by_cases hR : revoked = true
+      · exact ⟨"delegation-revoked", by simp [hR]⟩
+      · have hRf : revoked = false := by cases revoked <;> simp_all
+        exact ⟨"stale-revision", by simp [hRf, hS]⟩
+    · by_cases hR : revoked = true
+      · exact ⟨"delegation-revoked", by simp [hR]⟩
+      · have hRf : revoked = false := by cases revoked <;> simp_all
+        by_cases hS : staleRev = true
+        · exact ⟨"stale-revision", by simp [hRf, hS]⟩
+        · have hSf : staleRev = false := by cases staleRev <;> simp_all
+          exact ⟨"excess-delegation-depth", by simp [hRf, hSf, hD]⟩
+
+def commerceAggressiveOverlay : Lean.Json :=
+  Lean.Json.mkObj
+    [ ("pipelineName", .str "agentic-commerce-quantitative-audit"),
+      ("maxDepth", .num 12),
+      ("maxExpanded", .num 512),
+      ("prototypes+", .arr #[.str "aggressive-portable-profile"]),
+      ("aggressiveSchedule", Lean.Json.mkObj
+        [ ("profileName", .str "agentic-commerce-aggressive-portable"),
+          ("boundedFloor", Lean.Json.mkObj
+            [ ("minSimSamples", .num 1000),
+              ("minSimSteps", .num 16),
+              ("minScalePoints", .num 3),
+              ("requireItfKernelReplay", .bool true) ]),
+          ("unboundedFloor", Lean.Json.mkObj
+            [ ("requireZeroSorry", .bool true),
+              ("requireZeroNativeDecide", .bool true),
+              ("requireParametricScale", .bool true),
+              ("requireFailClosedFault", .bool true),
+              ("minCegisRounds", .num 2) ]),
+          ("actionBudgets", .arr #[
+            Lean.Json.mkObj
+              [ ("targetName", .str "hardened_commerce_reserve"),
+                ("riskTier", .str "critical"),
+                ("boundedScales", .arr #[.num 500, .num 2500, .num 5000, .num 50000]),
+                ("simSamples", .num 4000),
+                ("simSteps", .num 24),
+                ("tlcDepth", .num 16),
+                ("enableTlc", .bool true),
+                ("faultMutantPack", .arr #[.str "orphan-delegation", .str "stale-revision-bypass", .str "hardcoded-cap-500"]),
+                ("unboundedObligations", .arr #[.str "commerceCapScaleLaw", .str "commerceDelegationFailClosedLaw"]),
+                ("cegisMaxRounds", .num 2) ]
+          ]) ]) ]
+
+def commerceQuantitativePipelineOk : Bool :=
+  let reg := LeanPoo.Challenge.defaultScheduleRegistry
+  let accepted :=
+    match LeanPoo.Challenge.runJsonPrototypeChain LeanPoo.Challenge.fullAuditPipeline
+        commerceChallengeTarget [commerceAggressiveOverlay] reg with
+    | .ok rep => rep.overallPassed
+    | .error _ => false
+  let weakenedRejected :=
+    !(LeanPoo.Challenge.applyJsonPrototypeChain LeanPoo.Challenge.fullAuditPipeline
+        [commerceAggressiveOverlay, Lean.Json.mkObj [("requireMutantKill", .bool false)]] reg).isOk &&
+    !(LeanPoo.Challenge.applyJsonPrototypeChain LeanPoo.Challenge.fullAuditPipeline
+        [commerceAggressiveOverlay, Lean.Json.mkObj [("maxDepth", .num 1)]] reg).isOk
+  accepted && weakenedRejected
 
 end VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
