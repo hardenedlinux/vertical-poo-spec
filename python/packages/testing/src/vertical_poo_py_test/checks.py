@@ -8,13 +8,10 @@ from pathlib import Path
 import subprocess
 
 from .lean_env import lean_run_command
+from .process import RustBridge
 
 
 BUILD = Path(".lake/build")
-RUST = [
-    "cargo", "run", "--locked", "--quiet", "-p", "vertical-poo-bridge",
-    "--manifest-path", "Cargo.toml",
-]
 
 # Source, output stem, jq assertion, and manifest fields replayed by Cedar.
 CHECKS = {
@@ -138,9 +135,10 @@ def run(name: str, repository: Path) -> None:
             repository, env=env,
         )
         return
+    bridge = RustBridge(repository)
     for field in fields:
         if field == "lineage_changes":
             value = {"cases": [case for change in data[field] for case in change["manifest"]["cases"]]}
         else:
             value = data[field]
-        _run(RUST, repository, input_bytes=json.dumps(value).encode())
+        _run(bridge._effective_command(), repository, input_bytes=json.dumps(value).encode())

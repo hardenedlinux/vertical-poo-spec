@@ -1,20 +1,19 @@
 set working-directory := '../../..'
 
 supplier-transition:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Vehicle/Uptane/SupplierTransition.lean
+    lake build Examples.Enterprise.Vehicle.Uptane.SupplierTransition
 
 vla-command:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Vehicle/VLA/CommandBoundary.lean
+    lake build Examples.Enterprise.Vehicle.VLA.CommandBoundary
 
 mission-successor:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Vehicle/Mission/SuccessorBoundary.lean
+    lake build Examples.Enterprise.Vehicle.Mission.SuccessorBoundary
 
 mission-replay:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Vehicle/Mission/TrajectoryReplay.lean
+    lake build Examples.Enterprise.Vehicle.Mission.TrajectoryReplay
 
 mission-maintenance:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Vehicle/Mission/MaintenanceComparison.lean
+    lake build Examples.Enterprise.Vehicle.Mission.MaintenanceComparison
 
 tara:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Vehicle/TARA/TaraProjection.lean
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Enterprise/Vehicle/TARA/TaraHandoff.lean
+    lake build Examples.Enterprise.Vehicle.TARA.TaraProjection Examples.Enterprise.Vehicle.TARA.TaraHandoff

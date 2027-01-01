@@ -1,40 +1,65 @@
 # Generate Lean inputs, replay Cedar decisions, then run Tests/Conformance.
-check-conformance: check-replay-receipts check-schema-bound-receipts check-schema-bound-scenarios check-attested-schema-evolution check-authorization-delta check-authorization-delta-operational check-authorization-delta-reasons check-authorization-delta-effective-reasons check-payment-delta check-payment-interaction check-payment-audit check-agent-trace-delta check-health-authorization-impact check-personnel-governance check-agentic-ai-commerce-admission check-agentic-ai-commerce-acceptance check-agentic-ai-commerce-presentation check-agentic-ai-commerce-wire-corpus
+check-conformance: build-examples build-bridge
+    @export VERTICAL_POO_PREBUILT=1; \
+      just check-replay-receipts \
+           check-schema-bound-receipts \
+           check-schema-bound-scenarios \
+           check-attested-schema-evolution \
+           check-authorization-delta \
+           check-authorization-delta-operational \
+           check-authorization-delta-reasons \
+           check-authorization-delta-effective-reasons \
+           check-payment-delta \
+           check-payment-interaction \
+           check-payment-audit \
+           check-agent-trace-delta \
+           check-health-authorization-impact \
+           check-personnel-governance \
+           check-agentic-ai-commerce-admission \
+           check-agentic-ai-commerce-acceptance \
+           check-agentic-ai-commerce-presentation \
+           check-agentic-ai-commerce-wire-corpus
 
 check-agentic-ai-commerce-admission: check-agentic-ai-commerce-projection
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check agentic-ai-commerce-admission
 
 check-agentic-ai-commerce-projection:
     mkdir -p .lake/build
-    lake build Tests.AgenticAI.Commerce.Projection
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Tests.AgenticAI.Commerce.Projection; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check agentic-ai-commerce-projection
 
-check-personnel-governance:
-    lake build caseManifestsNative Tests.Enterprise.Personnel.SourceCustody
+check-personnel-governance: build-bridge
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build caseManifestsNative Tests.Enterprise.Personnel.SourceCustody; fi
     timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/caseManifestsNative source-custody-validated > .lake/build/source-custody-validated-manifest.json
-    cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-validated-receipts < .lake/build/source-custody-validated-manifest.json > .lake/build/source-custody-validated-receipts.json
+    {{bridge_bin}} replay-validated-receipts < .lake/build/source-custody-validated-manifest.json > .lake/build/source-custody-validated-receipts.json
     jq -e -f Tests/Conformance/personnel-governance-receipts.jq .lake/build/source-custody-validated-receipts.json > /dev/null
 
+[private]
+_check-conformance-fixtures:
+    @.lake/build/bin/conformanceFixturesNative storage-effect-v1 | diff -u Tests/Conformance/storage-effect-v1.json -
+    @.lake/build/bin/conformanceFixturesNative protected-storage-v1 | diff -u Tests/Conformance/protected-storage-v1.json -
+    @.lake/build/bin/conformanceFixturesNative storage-profiles-v1 | diff -u Tests/Conformance/storage-profiles-v1.json -
+    @.lake/build/bin/conformanceFixturesNative google-table-batch-v1 | diff -u Tests/Conformance/google-table-batch-v1.json -
+
 check-tests: build-productions
-    lake build Tests
-    @lake --no-build env sh -eu -c '\
-      (lean --run Productions/Data/StorageEffectFixtureMain.lean | diff -u Tests/Conformance/storage-effect-v1.json -) & p1=$!; \
-      (lean --run Productions/Data/ProtectedStorageFixtureMain.lean | diff -u Tests/Conformance/protected-storage-v1.json -) & p2=$!; \
-      (lean --run Productions/Data/StorageProfileMatrixMain.lean | diff -u Tests/Conformance/storage-profiles-v1.json -) & p3=$!; \
-      (lean --run Productions/Pseudonymization/TableBatchFixtureMain.lean | diff -u Tests/Conformance/google-table-batch-v1.json -) & p4=$!; \
-      rc=0; for p in $p1 $p2 $p3 $p4; do wait "$p" || rc=1; done; exit "$rc"'
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Tests; fi
+    just _check-conformance-fixtures
 
 check-storage-effect-v1:
-    lake --no-build env lean --run Productions/Data/StorageEffectFixtureMain.lean | diff -u Tests/Conformance/storage-effect-v1.json -
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build conformanceFixturesNative; fi
+    .lake/build/bin/conformanceFixturesNative storage-effect-v1 | diff -u Tests/Conformance/storage-effect-v1.json -
 
 check-protected-storage-v1:
-    lake --no-build env lean --run Productions/Data/ProtectedStorageFixtureMain.lean | diff -u Tests/Conformance/protected-storage-v1.json -
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build conformanceFixturesNative; fi
+    .lake/build/bin/conformanceFixturesNative protected-storage-v1 | diff -u Tests/Conformance/protected-storage-v1.json -
 
 check-storage-profiles-v1:
-    lake --no-build env lean --run Productions/Data/StorageProfileMatrixMain.lean | diff -u Tests/Conformance/storage-profiles-v1.json -
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build conformanceFixturesNative; fi
+    .lake/build/bin/conformanceFixturesNative storage-profiles-v1 | diff -u Tests/Conformance/storage-profiles-v1.json -
 
 check-google-table-batch-v1:
-    lake --no-build env lean --run Productions/Pseudonymization/TableBatchFixtureMain.lean | diff -u Tests/Conformance/google-table-batch-v1.json -
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build conformanceFixturesNative; fi
+    .lake/build/bin/conformanceFixturesNative google-table-batch-v1 | diff -u Tests/Conformance/google-table-batch-v1.json -
 
 check-delta: check-gateway-delta check-authorization-delta check-authorization-delta-operational check-authorization-delta-reasons check-authorization-delta-effective-reasons check-payment-delta check-payment-interaction check-agent-trace-delta check-health-authorization-impact
 
@@ -50,44 +75,44 @@ check-gateway:
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth_refresh::tests::settlement::late_batch::settled_mapping:: -- --ignored --nocapture
     timeout --signal=TERM --kill-after=3s 120s cargo test --locked -p vertical-poo-runtime --features gateway --lib gateway::oauth_refresh::tests::settlement::late_batch::settled_batch:: -- --ignored --nocapture
 
-check-gateway-delta: check-gateway
-    lake build Productions.Gateway.CurrentUseMain
+check-gateway-delta: check-gateway build-bridge
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Productions.Gateway.CurrentUseMain; fi
     timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Productions/Gateway/CurrentUseMain.lean
     timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 --run Tests/Gateway/Delta.lean
-    cargo run --locked -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-receipts < .lake/build/gateway-current-review-manifest.json > .lake/build/gateway-current-review-receipts.json
+    {{bridge_bin}} replay-receipts < .lake/build/gateway-current-review-manifest.json > .lake/build/gateway-current-review-receipts.json
     jq -e 'length == 10' .lake/build/gateway-current-review-receipts.json > /dev/null
     cargo test --locked -p vertical-poo-runtime --lib publication_review -- --include-ignored
 
-check-replay-receipts: prepare-agent-payment-manifest
-    cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-receipts < .lake/build/agent-payment-manifest.json > .lake/build/agent-payment-replay-receipts.json
+check-replay-receipts: prepare-agent-payment-manifest build-bridge
+    {{bridge_bin}} replay-receipts < .lake/build/agent-payment-manifest.json > .lake/build/agent-payment-replay-receipts.json
     jq -e --slurpfile manifest .lake/build/agent-payment-manifest.json -f Tests/Conformance/agent-payment-replay-receipts.jq .lake/build/agent-payment-replay-receipts.json > /dev/null
 
 prepare-agent-payment-validated-manifest: build-examples
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test prepare prepare-agent-payment-validated-manifest
 
-check-schema-bound-receipts: prepare-agent-payment-validated-manifest
-    cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-validated-receipts < .lake/build/agent-payment-validated-manifest.json > .lake/build/agent-payment-validated-receipts.json
+check-schema-bound-receipts: prepare-agent-payment-validated-manifest build-bridge
+    {{bridge_bin}} replay-validated-receipts < .lake/build/agent-payment-validated-manifest.json > .lake/build/agent-payment-validated-receipts.json
     jq -e --slurpfile manifest .lake/build/agent-payment-validated-manifest.json -f Tests/Conformance/agent-payment-validated-receipts.jq .lake/build/agent-payment-validated-receipts.json > /dev/null
 
 prepare-schema-bound-scenarios: build-examples
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test prepare prepare-schema-bound-scenarios
 
-check-schema-bound-scenarios: prepare-schema-bound-scenarios
+check-schema-bound-scenarios: prepare-schema-bound-scenarios build-bridge
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test schema-bound
 
 prepare-attested-schema-evolution: build-examples
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test prepare prepare-attested-schema-evolution
 
-check-attested-schema-evolution: prepare-attested-schema-evolution
+check-attested-schema-evolution: prepare-attested-schema-evolution build-bridge
     jq -e -f Tests/Conformance/attested-schema-evolution.jq .lake/build/attested-schema-evolution.json > /dev/null
-    cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-schema-only-revision < .lake/build/attested-schema-evolution.json > .lake/build/attested-schema-evolution-receipt.json
+    {{bridge_bin}} replay-schema-only-revision < .lake/build/attested-schema-evolution.json > .lake/build/attested-schema-evolution-receipt.json
     jq -e -f Tests/Conformance/attested-schema-evolution-receipt.jq .lake/build/attested-schema-evolution-receipt.json > /dev/null
 
 check-authorization-delta: build-examples
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check authorization-delta
 
 check-authorization-delta-operational:
-    lake build VerticalPooSpec.Authorization.Delta.OperationalExactProof Tests.Governance.AuthorizationDeltaOperational Tests.Governance.AuthorizationDeltaFormula
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec.Authorization.Delta.OperationalExactProof Tests.Governance.AuthorizationDeltaOperational Tests.Governance.AuthorizationDeltaFormula; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check authorization-delta-operational
 
 # Research artifact only: emits the exact query and cvc5's CPC output.
@@ -106,46 +131,46 @@ probe-authorization-delta-proof-ethos: probe-authorization-delta-proof
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check-cpc --input .lake/build/authorization-delta-exact.smt2 --output-dir .lake/build --cvc5 "$CVC5" --ethos "$ETHOS" --signature-root "$CPC_SIGNATURE_ROOT"
 
 check-authorization-delta-reasons:
-    lake build Tests.Governance.AuthorizationDeltaReasons
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Tests.Governance.AuthorizationDeltaReasons; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check authorization-delta-reasons
 
 check-authorization-delta-effective-reasons:
-    lake build VerticalPooSpec.Authorization.Delta.EffectiveReasonsProof Tests.Governance.AuthorizationDeltaEffectiveReasons
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec.Authorization.Delta.EffectiveReasonsProof Tests.Governance.AuthorizationDeltaEffectiveReasons; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check authorization-delta-effective-reasons
 
 check-payment-interaction:
-    lake build Examples.Enterprise.Agent.Payment.JointRelease
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Examples.Enterprise.Agent.Payment.JointRelease; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check payment-interaction
 
 # Public payment operation, selectable audit stages, and concrete Cedar adapter.
 check-payment-audit:
-    lake build VerticalPooSpec.Vertical.FinancialServices.PaymentLedger Tests.Enterprise.Agent.Payment.PaymentAudit
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec.Vertical.FinancialServices.PaymentLedger Tests.Enterprise.Agent.Payment.PaymentAudit; fi
 
 # Agent identity, delegated purchase scope, exact merchant offer, and cumulative budget.
 check-agentic-ai-commerce:
-    lake build VerticalPooSpec.Vertical.FinancialServices.AgenticCommercePayment Tests.AgenticAI.Commerce.Admission
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec.Vertical.FinancialServices.AgenticCommercePayment Tests.AgenticAI.Commerce.Admission; fi
 
 check-agent-trace-delta:
-    lake build Examples.Enterprise.Agent.Session.HostSafety
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Examples.Enterprise.Agent.Session.HostSafety; fi
     just example enterprise agent session-trace-delta
 
 check-health-authorization-impact:
-    lake build Examples.Health.Pseudonymization.AuthorizationImpact
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Examples.Health.Pseudonymization.AuthorizationImpact; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check health-authorization-impact
 
 check-authorization-delta-proof:
     just check-gateway
-    lake build VerticalPooSpec.Authorization.Delta.Proof VerticalPooSpec.Authorization.Delta.BooleanCore Tests.Governance.AuthorizationDeltaFormula Tests.Governance.AuthorizationDeltaDirect Tests.Governance.AuthorizationDeltaAxiomAudit
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build VerticalPooSpec.Authorization.Delta.Proof VerticalPooSpec.Authorization.Delta.BooleanCore Tests.Governance.AuthorizationDeltaFormula Tests.Governance.AuthorizationDeltaDirect Tests.Governance.AuthorizationDeltaAxiomAudit; fi
 
 check-payment-delta: build-examples
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check payment-delta
 
 check-agentic-ai-commerce-acceptance:
-    lake build Tests.AgenticAI.Commerce.Acceptance
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Tests.AgenticAI.Commerce.Acceptance; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check agentic-ai-commerce-acceptance
 
 check-agentic-ai-commerce-presentation:
-    lake build Tests.AgenticAI.Commerce.Presentation
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Tests.AgenticAI.Commerce.Presentation; fi
     uv run --project python --package vertical-poo-py-test --locked vertical-poo-py-test check agentic-ai-commerce-presentation
 
 # Regular CI checks frozen bytes; explicit SDK replay needs its pinned source checkout.
@@ -173,11 +198,11 @@ check-native-catalog: build-examples
     cmp .lake/build/functional-catalog-lean.json .lake/build/functional-catalog-native.json
 
 # Complete catalog replay; preserve all pre-migration wire artifacts exactly.
-check-functional-catalog: check-native-catalog
+check-functional-catalog: check-native-catalog build-bridge
     timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/caseManifestsNative all
     sha256sum -c Tests/Conformance/functional-manifests.sha256
     cp .lake/build/functional-catalog-native.json .lake/build/functional-catalog.json
-    cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-catalog < .lake/build/functional-catalog.json > .lake/build/functional-catalog-receipts.json
+    {{bridge_bin}} replay-catalog < .lake/build/functional-catalog.json > .lake/build/functional-catalog-receipts.json
     jq -e 'length == 51 and (."claim-settlement-handoff".scenarios | length) == 14 and ([."claim-settlement-handoff".scenarios[] | select(.admitted) | .name] == ["ready"])' .lake/build/functional-catalog-receipts.json > /dev/null
     cargo test --locked -p vertical-poo-bridge --lib emitted_catalog_rejects_cross_artifact_tampering -- --ignored
     cargo test --locked -p vertical-poo-runtime --lib prepared_catalog_matches_original_workflows -- --ignored
@@ -188,9 +213,9 @@ check-functional-consumers:
     status=0; rg -n 'PolicyJson\.(authorizationCase|publish|compiled)\b|CompoundAuthorization\.authorize(All|Layers)\b' Examples Productions --glob '*.lean' || status=$?; test "$status" -eq 1
     status=0; rg -n 'PolicyJson\.authorizationCase\b|CompoundAuthorization\.authorize(All|Layers)\b' VerticalPooSpec --glob '*.lean' --glob '!Compilation.lean' --glob '!CompilationJson.lean' || status=$?; test "$status" -eq 1
 
-check-claim-settlement-replay: build-examples
+check-claim-settlement-replay: build-examples build-bridge
     timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/caseManifestsNative catalog claim-settlement-claims claim-settlement-banking claim-settlement-handoff > .lake/build/claim-settlement-catalog.json
-    cargo run --locked --quiet -p vertical-poo-bridge --manifest-path Cargo.toml -- replay-catalog < .lake/build/claim-settlement-catalog.json > .lake/build/claim-settlement-receipts.json
+    {{bridge_bin}} replay-catalog < .lake/build/claim-settlement-catalog.json > .lake/build/claim-settlement-receipts.json
     jq -e 'length == 3 and (."claim-settlement-handoff".scenarios | length) == 14 and ([."claim-settlement-handoff".scenarios[] | select(.admitted) | .name] == ["ready"])' .lake/build/claim-settlement-receipts.json > /dev/null
 
 # Build one native wheel, install it in isolated interpreters, and compare actual

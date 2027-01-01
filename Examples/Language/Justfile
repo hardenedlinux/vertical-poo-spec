@@ -1,8 +1,7 @@
 set working-directory := '../..'
 
 scope-and-enum:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Language/ScopeAndPattern.lean
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Language/NamespacedEnum.lean
+    lake build Examples.Language.ScopeAndPattern Examples.Language.NamespacedEnum
 
 extension-coverage:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Language/ExtensionCoverage.lean
+    lake build Examples.Language.ExtensionCoverage

@@ -74,8 +74,18 @@ const negativeChecks:[string,(source:string)=>string,string][]=[
  ['source module drift',source=>source.replace('attribute requiredSource : String = "VerticalPooSpec/ZeroTrust/Composition.lean"','attribute requiredSource : String = "VerticalPooSpec/ZeroTrust/Model.lean"'),'declaration/source mismatch'],
  ['fabricated lemma use',source=>source.replace('("ZeroTrustProofs::usage")','("ZeroTrustProofs::refinement")').replace('view model {','connection fabricated connect refinement to recovery;\n view model { expose fabricated;'),'lemma edge absent from proof term'],
 ];
-for(const[name,change,message]of negativeChecks)test('native Lean refuses '+name,async()=>{
- const result=check(await observe(change(await raw())));
+let negativeResultsPromise:Promise<Map<string,Awaited<ReturnType<typeof checkAsync>>>>|undefined;
+function getNegativeResults(){
+ return negativeResultsPromise??=(async()=>{
+  const base=await raw();
+  const maps:[string,ProofMap][]=[];
+  for(const[name,change]of negativeChecks)maps.push([name,await observe(change(base))]);
+  const settled=await Promise.all(maps.map(async([name,map])=>[name,await checkAsync(map)] as const));
+  return new Map(settled);
+ })();
+}
+for(const[name,_change,message]of negativeChecks)test('native Lean refuses '+name,async()=>{
+ const result=(await getNegativeResults()).get(name)!;
  expect(result.code).not.toBe(0);expect(result.stdout+result.stderr).toContain(message);expect(result.stdout).not.toContain('PROOF-FIGURES-LEAN-OK');
 },30000);
 

@@ -1,6 +1,6 @@
 set working-directory := '../..'
 
 tenant-device:
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Scenarios/TenantDevicePolicyEvolution.lean
+    lake build Examples.Scenarios.TenantDevicePolicyEvolution
 
 mod financial-services 'FinancialServices/Justfile'

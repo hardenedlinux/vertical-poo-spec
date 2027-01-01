@@ -49,6 +49,10 @@ root = "Tests.Functional.ProfilesMain"
 name = "caseManifestsNative"
 root = "Examples.Manifests"
 
+[[lean_exe]]
+name = "conformanceFixturesNative"
+root = "Productions.ConformanceFixturesMain"
+
 # Only the diagnostic executable imports this initialization observer.
 [[lean_lib]]
 name = "Benchmarks"

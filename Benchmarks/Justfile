@@ -1,10 +1,7 @@
-check-policy-reuse: build
-    lake build Examples.Governance.AttestedManifest Examples.Governance.AttestedDataAccess
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Examples/Governance/AttestedDataAccess.lean
-    timeout --signal=TERM --kill-after=3s 120s lake --no-build env lean -M 2048 -T 10000000 Benchmarks/PolicyReuse.lean
+check-policy-reuse:
+    @if [ "${VERTICAL_POO_PREBUILT:-0}" != "1" ]; then lake build Examples.Governance.AttestedManifest Examples.Governance.AttestedDataAccess policyReuseNative; fi
 
 bench-policy-reuse: check-policy-reuse
-    lake build policyReuseNative
     timeout --signal=TERM --kill-after=3s 120s .lake/build/bin/policyReuseNative
 
 bench-rust-export: prepare-cedar-manifest prepare-mission-successor-manifest
