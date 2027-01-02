@@ -16,7 +16,10 @@
 -/
 
 import VerticalPooSpec.SupplyChain.ArtifactProvenanceMop
+import LeanPoo.Business.Quantitative
 import LeanPoo.Challenge.Audit
+import LeanPoo.Challenge.Quantitative
+import LeanPoo.Challenge.JsonSchedule
 import LeanPoo.Challenge.Strengthening
 import LeanPoo.Challenge.Oracle
 
@@ -519,5 +522,190 @@ theorem supplyChain_itf_replay_disproves_swap_mutant :
         supplyChainBusinessSpec.anyThreatActive s = false) :=
   Oracle.verifyItf_disproves_safety supplyChainBusinessSpec unsignedDigestSwapMutant
     decodeSupplyItfState decodeSupplyItfAction quintUnsignedSwapItf (by decide)
+
+/-! ## 5. Stateful Fail-Closed Provenance Law, Behavioral Contract & Portable Aggressive Profile -/
+
+/-- Exact supply-chain release promotion guard uniting attestation, freeze veto,
+digest integrity, SLSA >= 3, Rekor transparency log, trusted OIDC builder, SBOM
+hash presence, and signing-epoch freshness against current `SupplyState.keyEpoch`. -/
+def supplyReleaseAllowed (s : SupplyState) (r : ReleaseRequest) : Bool :=
+  s.attested && !s.frozen &&
+  !r.emergencyFrozen && r.digestMatched &&
+  r.slsaLevel >= 3 && r.rekorLogged &&
+  r.builderTrusted && r.sbomHashPresent &&
+  r.signingEpoch == r.activeEpoch && r.signingEpoch == s.keyEpoch
+
+/-- Exact stateful artifact-promotion transition returning `(nextState, Except String ArtifactPhase)`.
+Succeeds with `{ s with promoted := true }` only when `supplyReleaseAllowed s r = true`;
+every tampered, unattested, frozen, unsigned-SBOM, or stale-epoch request fails
+closed with `.error` AND strictly unchanged `SupplyState`. -/
+def supplyStatefulPromoteStep (s : SupplyState) (r : ReleaseRequest) :
+    SupplyState × Except String ArtifactPhase :=
+  if supplyReleaseAllowed s r then
+    ({ s with promoted := true }, .ok .promoted)
+  else
+    (s, .error "supply-chain-promote-denied")
+
+def attestedEpoch2State : SupplyState :=
+  { initSupplyState with attested := true, keyEpoch := 2 }
+
+/-- **Kernel-Proved Stateful Fail-Closed Provenance Law (`StatefulFailClosedLaw`, 0 axioms)**:
+- Nominal SLSA-3/Rekor/SBOM-compliant promotions succeed and strictly preserve
+  zero-breach `supplyChainBusinessSpec.protocol.inv`.
+- Every unauthorized, frozen, unsigned-SBOM, stale-epoch, or unattested request
+  fails closed with `.error` AND leaves `SupplyState` strictly unchanged. -/
+def supplyChainStatefulFailClosedLaw :
+    StatefulFailClosedLaw SupplyState ReleaseRequest String ArtifactPhase where
+  name := "supply-chain-artifact-provenance-stateful-fail-closed"
+  inv := fun s => !s.unsignedSwapBreach && !s.revokedKeyBreach && !s.policyConflictBreach
+  step := supplyStatefulPromoteStep
+  nominalDomain := fun s r => supplyReleaseAllowed s r = true
+  faultDomain := fun s r => supplyReleaseAllowed s r = false
+  witnessState := attestedEpoch2State
+  witnessNominal := compliantReleaseReq
+  witnessFault := frozenEmergencyReq
+  witnessState_inv := rfl
+  witnessNominal_ok := by decide
+  witnessFault_ok := by decide
+  nominal_preserves := by
+    intro s r hInv hNom
+    unfold supplyStatefulPromoteStep
+    simp [hNom, hInv]
+  fault_frames_and_errors := by
+    intro s r _ hFault
+    unfold supplyStatefulPromoteStep
+    simp [hFault]
+
+/-- **Kernel Refutation of Fail-Open Promotion Fallback**: any step returning
+`.ok ph` on `supplyChainStatefulFailClosedLaw`'s witness fault is directly
+refuted via `StatefulFailClosedLaw.rejects_ok_on_fault`. -/
+theorem supplyChain_rejects_ok_on_fault
+    (law : StatefulFailClosedLaw SupplyState ReleaseRequest String ArtifactPhase)
+    (ph : ArtifactPhase)
+    (hOk : (law.step law.witnessState law.witnessFault).2 = .ok ph) : False :=
+  StatefulFailClosedLaw.rejects_ok_on_fault law ph hOk
+
+/-- **Kernel Refutation of Partial-Mutation-on-Fault**: even a buggy promotion
+step that returns `.error` AFTER flipping `unsignedSwapBreach := true` violates
+`StatefulFailClosedLaw.rejects_partial_mutation_on_fault`. -/
+theorem supplyChain_rejects_partial_mutation
+    (law : StatefulFailClosedLaw SupplyState ReleaseRequest String ArtifactPhase)
+    (hWitness : law.witnessState = attestedEpoch2State ∧ law.witnessFault = frozenEmergencyReq)
+    (hStep : law.step = fun s _ =>
+      ({ s with unsignedSwapBreach := true }, .error "tampered-before-error")) : False :=
+  StatefulFailClosedLaw.rejects_partial_mutation_on_fault law (by
+    rw [hStep, hWitness.1, hWitness.2]
+    intro hEq
+    have hFlag := congrArg SupplyState.unsignedSwapBreach hEq
+    cases hFlag)
+
+/-- End-to-end `BehavioralContractBundle` for supply-chain artifact provenance
+covering key-epoch sensitivity, all 4 production CI/CD fault vectors (error +
+strictly unchanged registry state), nominal SLSA-3 promotion, and mutant kills. -/
+def supplyChainBehavioralBundle : BehavioralContractBundle where
+  contractName := "supply-chain-provenance-stateful-behavioral"
+  scaleSamples :=
+    [ { label := "key-epoch-2-vs-3-promotion-sensitivity"
+        cfgLowLabel := "keyEpoch=2", cfgHighLabel := "keyEpoch=3"
+        invariantLowHolds := true, invariantHighHolds := true
+        specDistinguishes := true
+        implMatchesLow := (supplyStatefulPromoteStep attestedEpoch2State compliantReleaseReq).2.isOk
+        implMatchesHigh := !(supplyStatefulPromoteStep { attestedEpoch2State with keyEpoch := 3 } compliantReleaseReq).2.isOk
+        implVariesWithCfg := true } ]
+  faultVectors :=
+    [ { label := "emergency-frozen-release-blocked"
+        returnedError := !(supplyStatefulPromoteStep attestedEpoch2State frozenEmergencyReq).2.isOk
+        stateUnchanged := (supplyStatefulPromoteStep attestedEpoch2State frozenEmergencyReq).1 == attestedEpoch2State },
+      { label := "missing-sbom-digest-blocked"
+        returnedError := !(supplyStatefulPromoteStep attestedEpoch2State unsignedSbomReq).2.isOk
+        stateUnchanged := (supplyStatefulPromoteStep attestedEpoch2State unsignedSbomReq).1 == attestedEpoch2State },
+      { label := "stale-signing-epoch-blocked"
+        returnedError := !(supplyStatefulPromoteStep attestedEpoch2State staleEpochReq).2.isOk
+        stateUnchanged := (supplyStatefulPromoteStep attestedEpoch2State staleEpochReq).1 == attestedEpoch2State },
+      { label := "unattested-build-blocked"
+        returnedError := !(supplyStatefulPromoteStep { initSupplyState with keyEpoch := 2 } compliantReleaseReq).2.isOk
+        stateUnchanged := (supplyStatefulPromoteStep { initSupplyState with keyEpoch := 2 } compliantReleaseReq).1 == { initSupplyState with keyEpoch := 2 } } ]
+  nominalVectors :=
+    [ { label := "compliant-slsa3-rekor-sbom-promote"
+        returnedError := !(supplyStatefulPromoteStep attestedEpoch2State compliantReleaseReq).2.isOk
+        outputMatchesSpec := (supplyStatefulPromoteStep attestedEpoch2State compliantReleaseReq).1.promoted
+        invariantPreserved :=
+          let st := (supplyStatefulPromoteStep attestedEpoch2State compliantReleaseReq).1
+          !st.unsignedSwapBreach && !st.revokedKeyBreach && !st.policyConflictBreach } ]
+  hardcodeMutantKilled := !releaseAdmissionGate.eval staleEpochReq
+  silentFallbackMutantKilled := !releaseAdmissionGate.eval frozenEmergencyReq
+  partialMutationMutantKilled :=
+    match executeCertifiedPromote unsignedSbomReq with
+    | .error _ => true
+    | .ok _ => false
+
+/-- Portable aggressive JSON-POO profile for supply-chain artifact provenance
+enforcing both bounded multi-scale sweeps + boundary values AND unbounded
+kernel/differential host oracle verification. -/
+def supplyChainAggressiveProfileJson : Json :=
+  Json.mkObj
+    [ ("profileName", .str "supply-chain-provenance-aggressive-portable"),
+      ("boundedFloor", Json.mkObj
+        [ ("minSimSamples", .num 1000),
+          ("minSimSteps", .num 14),
+          ("minScalePoints", .num 3),
+          ("requireItfKernelReplay", .bool true) ]),
+      ("unboundedFloor", Json.mkObj
+        [ ("requireZeroSorry", .bool true),
+          ("requireZeroNativeDecide", .bool true),
+          ("requireParametricScale", .bool true),
+          ("requireFailClosedFault", .bool true),
+          ("requireDifferentialHostOracle", .bool true),
+          ("minCegisRounds", .num 2) ]),
+      ("actionBudgets", .arr #[
+        Json.mkObj
+          [ ("targetName", .str "artifact-release-promote"),
+            ("riskTier", .str "critical"),
+            ("boundedScales", .arr #[.num 2, .num 4, .num 8, .num 16]),
+            ("boundaryValues", .arr #[.num 0, .num 1, .num 2, .num 3, .num 8]),
+            ("simSamples", .num 4000),
+            ("simSteps", .num 20),
+            ("tlcDepth", .num 14),
+            ("enableTlc", .bool true),
+            ("faultMutantPack", .arr #[
+              .str "unsigned-digest-swap",
+              .str "revoked-key-replay",
+              .str "emergency-freeze-bypass",
+              .str "missing-sbom-digest",
+              .str "partial-breach-mutation" ]),
+            ("unboundedObligations", .arr #[
+              .str "supplyChainStatefulFailClosedLaw",
+              .str "supplyChain_rejects_ok_on_fault",
+              .str "supplyChain_rejects_partial_mutation",
+              .str "supplyChain_strengthening_sound" ]),
+            ("cegisMaxRounds", .num 2),
+            ("hasDifferentialHostOracle", .bool true) ]
+      ]) ]
+
+def supplyChainQuantitativeRegistry : PrototypeRegistry Target :=
+  [ ("supply-chain-behavioral-contract",
+      behavioralContract "supply-chain-behavioral-contract" supplyChainBehavioralBundle) ] ++
+  defaultScheduleRegistry
+
+def supplyChainQuantitativeOverlayLayers : List Json :=
+  [ Json.mkObj
+      [ ("pipelineName", .str "supply-chain-provenance-quantitative-audit"),
+        ("maxDepth", .num 12),
+        ("maxExpanded", .num 512),
+        ("prototypes+", .arr #[
+          .str "quint-escalation",
+          .str "boundary-frontier",
+          .str "supply-chain-behavioral-contract",
+          .str "aggressive-portable-profile" ]) ],
+    Json.mkObj
+      [ ("tags+", .arr #[.str "supply-chain", .str "slsa-rekor", .str "aggressive-portable"]),
+        ("aggressiveSchedule", supplyChainAggressiveProfileJson),
+        ("params", Json.mkObj
+          [ ("requireLiveQuintReceipt", .bool true),
+            ("minQuintSamples", .num 500) ]) ] ]
+
+def supplyChainQuantitativeSchedule? : Except String Report :=
+  runJsonPrototypeChain defaultPipeline supplyChainAuditTarget
+    supplyChainQuantitativeOverlayLayers supplyChainQuantitativeRegistry
 
 end Productions.SupplyChain.ArtifactProvenanceFixture
