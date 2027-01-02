@@ -283,8 +283,8 @@ def verifyFinancialEvolution
                               regAtk.toJson.compress == regRp.toJson.compress &&
                               (ffiRpResp.splitOn "\"admitted\":true").length > 1 &&
                               (ffiRpResp.splitOn "\"code\":\"accepted\"").length > 1
-                        let txProto := s!"{tag}-va-zz-tx-proto"
-                        let txTemp := s!"{tag}-va-zz-tx-temp"
+                        let txProto := s!"{tag}-tx-proto"
+                        let txTemp := s!"{tag}-tx-temp"
                         let txP1 : ReasoningProposal :=
                           { schema := reasoningProposalSchema,
                             reasoningTraceId := s!"{tag}-tx-1",
@@ -383,7 +383,7 @@ def verifyFinancialEvolution
                                 [ ("action", .str "verify"),
                                   ("checkpoint", cp0.toJson) ]
                               let ffiCpResp := exportEvolutionCheckpoint ffiCpReq.compress
-                              let recSiblingProto := s!"{tag}-va-zz-rec-sibling"
+                              let recSiblingProto := s!"{tag}-rec-sibling"
                               let recSibP : ReasoningProposal :=
                                 { schema := reasoningProposalSchema,
                                   reasoningTraceId := s!"{tag}-rec-sib",
@@ -424,9 +424,41 @@ def verifyFinancialEvolution
                                           ("right", cpB.toJson),
                                           ("mergedCheckpointId", .str s!"{tag}-ffi-m"),
                                           ("mergedSessionId", .str s!"{tag}-ffi-sm") ]).compress
-                                    dOk && mOk && cRej &&
+                                    let relPol : ReleasePolicy :=
+                                      { expectedKernelDigest? := some cp0.kernelDigest
+                                        minNodeCount := 1
+                                        requiredSealedPrototypes := [baseName, txProto, recSiblingProto]
+                                        requireNonRegression := true }
+                                    let rgOk :=
+                                      match reconcileAndGateE relPol cpA cpB s!"{tag}-cp-rg" s!"{tag}-sess-rg" (some cp0) s!"{tag}.rg" with
+                                      | .ok (cpG, vG) =>
+                                          vG.admitted && vG.violations.isEmpty &&
+                                          cpG.kernelDigest == cp0.kernelDigest
+                                      | .error _ => false
+                                    let rgDenyOk :=
+                                      match evaluateReleaseGateE
+                                          { relPol with requiredSealedPrototypes := [baseName, s!"{tag}-missing-proto"] }
+                                          cpA (some cp0) s!"{tag}.rg.deny" with
+                                      | .ok vD => !vD.admitted && !vD.violations.isEmpty
+                                      | .error _ => false
+                                    let ffiGateResp := exportEvolutionEvaluateReleaseGate
+                                      (Json.mkObj
+                                        [ ("policy", relPol.toJson),
+                                          ("checkpoint", cpA.toJson),
+                                          ("baseline", cp0.toJson) ]).compress
+                                    let ffiRgResp := exportEvolutionReconcileAndGate
+                                      (Json.mkObj
+                                        [ ("policy", relPol.toJson),
+                                          ("left", cpA.toJson),
+                                          ("right", cpB.toJson),
+                                          ("mergedCheckpointId", .str s!"{tag}-ffi-rg"),
+                                          ("mergedSessionId", .str s!"{tag}-ffi-srg"),
+                                          ("baseline", cp0.toJson) ]).compress
+                                    dOk && mOk && cRej && rgOk && rgDenyOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
-                                      (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1
+                                      (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
+                                      (ffiGateResp.splitOn "\"leanpoo.release-verdict.v1\"").length > 1 &&
+                                      (ffiRgResp.splitOn "\"admitted\":true").length > 1
                                 | _, _, _ => false
                               verOk && tamperReject && repOk && recOk &&
                                 (ffiTrajResp.splitOn "\"committed\":true").length > 1 &&
