@@ -334,7 +334,42 @@ def hardenedLendingMigrationProbe : StateMigrationProbe :=
     lendingSolvencyInv hardenedLendingV1ToV2Migrate lendingSolvencyInv [lendingMigrationSeed]
     encodeLendingState encodeLendingState
 
-/-! ## 5. Dynamic JSON-POO Full 7-Prototype Challenge Pipeline -/
+/-! ## 4c. `isomorphic-perturbation` Decimal-Scale Equivariance Refutation -/
+
+private def lendingScaleValid (p : Nat × Nat) : Bool := decide (p.1 > 0 && p.2 > 0)
+private def lendingScaleIso (p : Nat × Nat) : Nat × Nat := (p.1 * 10, p.2 * 10)
+private def buggyLendingHardcodedDebtCap (p : Nat × Nat) : Bool :=
+  decide (p.1 * 100 ≥ p.2 * 150 && p.2 ≤ 100)
+private def hardenedLendingScaleInvariant (p : Nat × Nat) : Bool :=
+  decide (p.1 * 100 ≥ p.2 * 150)
+private def lendingScaleSeeds : List (Nat × Nat) := [(150, 100), (200, 100), (100, 100)]
+private def encodeLendingScalePair (p : Nat × Nat) : Json :=
+  Json.mkObj [("collateral", Lean.toJson p.1), ("debt", Lean.toJson p.2)]
+
+/-- **Kernel Isomorphic-Perturbation Disproof (`0 sorryAx`)**: hardcoding a
+literal debt ceiling (`debt ≤ 100`) breaks decimal unit-scale equivariance of
+the 150% collateralization predicate. -/
+theorem buggy_lending_isomorphic_scale_disproved :
+    ¬ (∀ x, lendingScaleValid x = true →
+        (buggyLendingHardcodedDebtCap (lendingScaleIso x) == buggyLendingHardcodedDebtCap x) = true) := by
+  cases h : searchIsomorphicBreakage lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds with
+  | some w =>
+      exact verifyIsomorphicBreakage_disproves_equivariance
+        lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) w
+        (searchIsomorphicBreakage_sound lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds w h)
+  | none =>
+      have hSome : (searchIsomorphicBreakage lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds).isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyLendingIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "lending-hardcoded-debt-cap-scale-breakage"
+    lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds encodeLendingScalePair Json.bool
+
+def hardenedLendingIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "lending-hardened-decimal-scale-equivariance"
+    lendingScaleValid hardenedLendingScaleInvariant lendingScaleIso id (· == ·) lendingScaleSeeds encodeLendingScalePair Json.bool
+
+/-! ## 5. Dynamic JSON-POO Full 8-Prototype Challenge Pipeline -/
 
 def lendingChallengeOverlay : Json :=
   Json.mkObj
@@ -348,7 +383,8 @@ def lendingChallengeOverlay : Json :=
         .str "griefing-liveness",
         .str "assumption-stress",
         .str "interleaving-schedule",
-        .str "state-migration" ]),
+        .str "state-migration",
+        .str "isomorphic-perturbation" ]),
       ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
@@ -365,7 +401,8 @@ private def mkLendingTarget (name : String)
     (griefPs : List GriefingProbe)
     (asmPs : List AssumptionStressProbe)
     (intPs : List InterleavingProbe)
-    (migPs : List StateMigrationProbe) : Target :=
+    (migPs : List StateMigrationProbe)
+    (isoPs : List IsomorphicProbe) : Target :=
   { name := name
     positiveWitnesses := [("auto-seeds-nonempty", !hardenedLendingAutoSeeds.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-lending-backward" (fun _ _ => none)]
@@ -378,7 +415,8 @@ private def mkLendingTarget (name : String)
     griefingProbes := griefPs
     assumptionStressProbes := asmPs
     interleavingProbes := intPs
-    migrationProbes := migPs }
+    migrationProbes := migPs
+    isomorphicProbes := isoPs }
 
 def lendingPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -387,11 +425,11 @@ def lendingPipelineAuditOk : Bool :=
           [buggyLendingRoundingProbe, buggyLendingLiskovProbe]
           [buggyLendingOverlayBackwardProbe]
           [buggyLendingCtiProbe] [buggyLendingGriefProbe] [buggyLendingAssumptionProbe]
-          [buggyLendingInterleavingProbe] [buggyLendingMigrationProbe])
+          [buggyLendingInterleavingProbe] [buggyLendingMigrationProbe] [buggyLendingIsomorphicProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 7
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 8
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -399,7 +437,7 @@ def lendingPipelineAuditOk : Bool :=
           [hardenedLendingRoundingProbe, hardenedLendingLiskovProbe, hardenedLendingLivenessProbe]
           [hardenedLendingOverlayBackwardProbe]
           [hardenedLendingCtiProbe] [hardenedLendingGriefProbe] [hardenedLendingAssumptionProbe]
-          [hardenedLendingInterleavingProbe] [hardenedLendingMigrationProbe])
+          [hardenedLendingInterleavingProbe] [hardenedLendingMigrationProbe] [hardenedLendingIsomorphicProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -409,7 +447,8 @@ def lendingPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "griefing-liveness") &&
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
-        rep.results.any (fun s => s.name == "state-migration")
+        rep.results.any (fun s => s.name == "state-migration") &&
+        rep.results.any (fun s => s.name == "isomorphic-perturbation")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

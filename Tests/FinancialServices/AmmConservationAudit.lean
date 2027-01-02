@@ -30,5 +30,6 @@ open VerticalPooSpec.Production.FinancialServices.AmmConservationFixture
 #print axioms buggy_amm_assumption_collapse_disproved
 #print axioms buggy_amm_mev_interleaving_disproved
 #print axioms buggy_amm_migration_breakage_disproved
+#print axioms buggy_amm_isomorphic_scale_disproved
 
 end VerticalPooSpec.Tests.FinancialServices.AmmConservationAudit

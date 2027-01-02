@@ -357,11 +357,45 @@ def hardenedAmmMigrationProbe : StateMigrationProbe :=
     ammConservationBoolInv hardenedAmmV2Migrate ammConservationBoolInv
     ammHardenedFiniteStates encodeAmmState encodeAmmState
 
-/-! ## 5. Dynamic JSON-POO Full 7-Prototype Challenge Pipeline -/
+/-! ## 4c. `isomorphic-perturbation` Unit-Scale Equivariance Refutation -/
+
+private def ammScaleValid (p : Nat × Nat) : Bool := decide (p.1 > 0 && p.2 > 0)
+private def ammScaleIso (p : Nat × Nat) : Nat × Nat := (p.1 * 10, p.2 * 10)
+private def buggyAmmHardcodedSwapCap (p : Nat × Nat) : Bool :=
+  decide (p.2 ≤ p.1 && p.2 ≤ 100)
+private def hardenedAmmScaleInvariant (p : Nat × Nat) : Bool :=
+  decide (p.2 ≤ p.1)
+private def ammScaleSeeds : List (Nat × Nat) := [(100, 50), (200, 100), (50, 80)]
+private def encodeAmmScalePair (p : Nat × Nat) : Json :=
+  Json.mkObj [("reserveY", Lean.toJson p.1), ("swapIn", Lean.toJson p.2)]
+
+/-- **Kernel Isomorphic-Perturbation Disproof (`0 sorryAx`)**: hardcoding a
+literal swap-size ceiling (`dy ≤ 100`) breaks decimal unit-scale equivariance. -/
+theorem buggy_amm_isomorphic_scale_disproved :
+    ¬ (∀ x, ammScaleValid x = true →
+        (buggyAmmHardcodedSwapCap (ammScaleIso x) == buggyAmmHardcodedSwapCap x) = true) := by
+  cases h : searchIsomorphicBreakage ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds with
+  | some w =>
+      exact verifyIsomorphicBreakage_disproves_equivariance
+        ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) w
+        (searchIsomorphicBreakage_sound ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds w h)
+  | none =>
+      have hSome : (searchIsomorphicBreakage ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds).isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyAmmIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "amm-hardcoded-swap-cap-scale-breakage"
+    ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds encodeAmmScalePair Json.bool
+
+def hardenedAmmIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "amm-hardened-unit-scale-equivariance"
+    ammScaleValid hardenedAmmScaleInvariant ammScaleIso id (· == ·) ammScaleSeeds encodeAmmScalePair Json.bool
+
+/-! ## 5. Dynamic JSON-POO Full 8-Prototype Challenge Pipeline -/
 
 def ammDesignChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-amm-full-7d-higher-dim-challenge"),
+    [ ("pipelineName", .str "financial-amm-full-8d-higher-dim-challenge"),
       ("maxDepth", .num 6),
       ("maxExpanded", .num 256),
       ("prototypes+", .arr #[
@@ -371,7 +405,8 @@ def ammDesignChallengeOverlay : Json :=
         .str "griefing-liveness",
         .str "assumption-stress",
         .str "interleaving-schedule",
-        .str "state-migration" ]),
+        .str "state-migration",
+        .str "isomorphic-perturbation" ]),
       ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
@@ -387,7 +422,8 @@ private def mkAmmTarget (name : String)
     (griefPs : List GriefingProbe)
     (asmPs : List AssumptionStressProbe)
     (interPs : List InterleavingProbe)
-    (migPs : List StateMigrationProbe) : Target :=
+    (migPs : List StateMigrationProbe)
+    (isoPs : List IsomorphicProbe) : Target :=
   { name := name
     positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
@@ -400,7 +436,8 @@ private def mkAmmTarget (name : String)
     griefingProbes := griefPs
     assumptionStressProbes := asmPs
     interleavingProbes := interPs
-    migrationProbes := migPs }
+    migrationProbes := migPs
+    isomorphicProbes := isoPs }
 
 def ammPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -408,11 +445,11 @@ def ammPipelineAuditOk : Bool :=
         (mkAmmTarget "buggy-amm"
           [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe]
           [buggyAmmCtiProbe] [hardenedAmmGriefProbe] [buggyAmmAssumptionProbe]
-          [buggyAmmInterleavingProbe] [buggyAmmMigrationProbe])
+          [buggyAmmInterleavingProbe] [buggyAmmMigrationProbe] [buggyAmmIsomorphicProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 6
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 7
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -420,7 +457,7 @@ def ammPipelineAuditOk : Bool :=
           [hardenedAmmRoundingProbe, hardenedAmmAliasingProbe, hardenedAmmLivenessProbe]
           [hardenedAmmOverlayBackwardProbe]
           [hardenedAmmCtiProbe] [hardenedAmmGriefProbe] [hardenedAmmAssumptionProbe]
-          [hardenedAmmInterleavingProbe] [hardenedAmmMigrationProbe])
+          [hardenedAmmInterleavingProbe] [hardenedAmmMigrationProbe] [hardenedAmmIsomorphicProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -430,7 +467,8 @@ def ammPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "griefing-liveness") &&
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
-        rep.results.any (fun s => s.name == "state-migration")
+        rep.results.any (fun s => s.name == "state-migration") &&
+        rep.results.any (fun s => s.name == "isomorphic-perturbation")
     | .error _ => false
   buggyRejected && hardenedAccepted
 
