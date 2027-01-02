@@ -26,5 +26,7 @@ open VerticalPooSpec.Production.FinancialServices.AmmConservationFixture
 #print axioms buggy_amm_rounding_arbitrage_disproved
 #print axioms buggy_amm_self_transfer_inflation_disproved
 #print axioms hardened_amm_liveness_certified
+#print axioms buggy_amm_cti_disproved
+#print axioms buggy_amm_assumption_collapse_disproved
 
 end VerticalPooSpec.Tests.FinancialServices.AmmConservationAudit

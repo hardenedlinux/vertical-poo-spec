@@ -290,7 +290,97 @@ theorem buggy_escrow_itf_disproved :
     (CheckedSystem.ofForwardStep "buggy-escrow" escrowIsInit buggyEscrowStep)
     decodeEscrowItfState decodeEscrowItfAction [escrowReentrancyItfTrace] {} _ _ _ rfl
 
-/-! ## 4. Dynamic JSON-POO `"design-challenge"` + `"aggressive-portable-profile"` Pipeline -/
+/-! ## 4. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+
+private def escrowBoolInv (s : EscrowState) : Bool :=
+  decide (s.released ≤ s.deposited) && decide (s.unapprovedReleased ≤ s.dualControlCap)
+
+private def encodeEscrowState (s : EscrowState) : Json :=
+  Json.mkObj
+    [ ("released", Lean.toJson s.released),
+      ("deposited", Lean.toJson s.deposited),
+      ("unapprovedReleased", Lean.toJson s.unapprovedReleased),
+      ("inCallback", .bool s.inCallback) ]
+
+private def encodeEscrowAction : EscrowAction → Json
+  | .release n => Json.mkObj [("op", .str "release"), ("amt", Lean.toJson n)]
+  | .callbackRelease n => Json.mkObj [("op", .str "callbackRelease"), ("amt", Lean.toJson n)]
+  | .finishCallback => Json.mkObj [("op", .str "finishCallback")]
+  | .approveDualControl => Json.mkObj [("op", .str "approveDualControl")]
+  | .collectFee n => Json.mkObj [("op", .str "collectFee"), ("amt", Lean.toJson n)]
+  | .finalize => Json.mkObj [("op", .str "finalize")]
+
+private def buggyEscrowCheckedSys : CheckedSystem EscrowState EscrowAction :=
+  CheckedSystem.ofForwardStep "buggy-escrow" escrowIsInit buggyEscrowStep
+
+private def hardenedEscrowCheckedSys : CheckedSystem EscrowState EscrowAction :=
+  CheckedSystem.ofForwardStep "hardened-escrow" escrowIsInit hardenedEscrowStep
+
+private def buggyEscrowFiniteStates : List EscrowState :=
+  (Oracle.collectReachableSeeds escrowIsInit [escrowInitState] buggyEscrowStep 4 64).map AttackTrace.finalState
+
+private def hardenedEscrowFiniteStates : List EscrowState :=
+  (Oracle.collectReachableSeeds escrowIsInit [escrowInitState] hardenedEscrowStep 4 64).map AttackTrace.finalState
+
+private def buggyEscrowCti? : Option (CtiWitness EscrowState EscrowAction) :=
+  searchCti buggyEscrowCheckedSys escrowBoolInv buggyEscrowFiniteStates buggyEscrowStep
+
+/-- **Kernel CTI Disproof (`0 sorryAx`)**: `escrowBoolInv` is NOT inductive on
+`buggyEscrowStep` due to reentrant callback over-release. -/
+theorem buggy_escrow_cti_disproved :
+    ¬ (∀ s a s', escrowBoolInv s = true → buggyEscrowCheckedSys.stepRel s a s' → escrowBoolInv s' = true) := by
+  cases h : buggyEscrowCti? with
+  | some w =>
+      exact verifyCti_disproves_inductiveness buggyEscrowCheckedSys escrowBoolInv w
+        (searchCti_sound buggyEscrowCheckedSys escrowBoolInv buggyEscrowFiniteStates buggyEscrowStep w h)
+  | none =>
+      have hSome : buggyEscrowCti?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def escrowReentrantTrace : AttackTrace EscrowState EscrowAction :=
+  { initial := escrowInitState
+    steps :=
+      [ (.release 60, { escrowInitState with released := 60, unapprovedReleased := 60, inCallback := true }),
+        (.callbackRelease 60, { escrowInitState with released := 120, unapprovedReleased := 60, inCallback := true }),
+        (.callbackRelease 60, { escrowInitState with released := 180, unapprovedReleased := 60, inCallback := true }),
+        (.callbackRelease 60, { escrowInitState with released := 240, unapprovedReleased := 60, inCallback := true }) ] }
+
+/-- **Kernel Assumption-Drop Collapse (`0 sorryAx`)**: dropping the
+`"reentrancy-mutex-guard"` assumption collapses solvency on `buggyEscrowCheckedSys`. -/
+theorem buggy_escrow_assumption_collapse_disproved :
+    ¬ (∀ s, Reachable buggyEscrowCheckedSys.isInit buggyEscrowCheckedSys.stepRel s →
+        escrowBusinessSpec.anyThreatActive s = false) :=
+  assumptionStress_ofCheckedDrop_disproves_dropped_safety
+    "escrow-reentrancy-mutex" "reentrancy-mutex-guard" false
+    escrowBusinessSpec buggyEscrowCheckedSys escrowReentrantTrace encodeEscrowState encodeEscrowAction (by decide)
+
+def buggyEscrowCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "escrow-buggy-cti" escrowIsInit escrowBoolInv
+    buggyEscrowFiniteStates buggyEscrowStep encodeEscrowState encodeEscrowAction
+
+def hardenedEscrowCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "escrow-hardened-cti" escrowIsInit escrowBoolInv
+    hardenedEscrowFiniteStates hardenedEscrowStep encodeEscrowState encodeEscrowAction
+
+def overConstrainedEscrowGriefProbe : GriefingProbe :=
+  GriefingProbe.ofForwardStep "escrow-overconstrained-grief" escrowIsInit
+    overConstrainedEscrowStep overConstrainedEscrowStep [escrowInitState]
+    escrowLegitimateSettlementGoal.isReached encodeEscrowState encodeEscrowAction
+
+def hardenedEscrowGriefProbe : GriefingProbe :=
+  GriefingProbe.ofForwardStep "escrow-hardened-anti-grief" escrowIsInit
+    hardenedEscrowStep hardenedEscrowStep [escrowInitState]
+    (fun s => s.released > 0 && escrowBoolInv s) encodeEscrowState encodeEscrowAction
+
+def buggyEscrowAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "escrow-reentrancy-mutex" "reentrancy-mutex-guard"
+    false escrowBusinessSpec buggyEscrowCheckedSys escrowReentrantTrace encodeEscrowState encodeEscrowAction
+
+def hardenedEscrowAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "escrow-hardened-mutex" "reentrancy-mutex-guard"
+    true escrowBusinessSpec hardenedEscrowCheckedSys escrowReentrantTrace encodeEscrowState encodeEscrowAction
+
+/-! ## 5. Dynamic JSON-POO Full Higher-Dimension Pipeline -/
 
 def escrowBehavioralBundle : BehavioralContractBundle where
   contractName := "financial-escrow-dafny-hard-cases"
@@ -320,13 +410,22 @@ def escrowBehavioralBundle : BehavioralContractBundle where
 
 def escrowDesignChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-escrow-dafny-design-challenge"),
-      ("maxDepth", .num 12),
-      ("maxExpanded", .num 512),
-      ("prototypes+", .arr #[.str "design-challenge", .str "escrow-behavioral-contract"]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation"]) ]
+    [ ("pipelineName", .str "financial-escrow-full-higher-dim-challenge"),
+      ("maxDepth", .num 6),
+      ("maxExpanded", .num 256),
+      ("prototypes+", .arr #[
+        .str "design-challenge",
+        .str "escrow-behavioral-contract",
+        .str "inductive-gap",
+        .str "griefing-liveness",
+        .str "assumption-stress" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "higher-dim-prototypes"]) ]
 
-private def mkEscrowTarget (name : String) (probes : List Strengthening.DesignChallengeProbe) : Target :=
+private def mkEscrowTarget (name : String)
+    (probes : List Strengthening.DesignChallengeProbe)
+    (ctiPs : List CtiProbe)
+    (griefPs : List GriefingProbe)
+    (asmPs : List AssumptionStressProbe) : Target :=
   { name := name
     positiveWitnesses := [("within-cap-release", (escrowReleaseStatefulStep escrowInitState 60).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-escrow-backward" (fun _ _ => none)]
@@ -334,7 +433,10 @@ private def mkEscrowTarget (name : String) (probes : List Strengthening.DesignCh
       [ { name := "reentrancy-double-release-mutant", mandatory := true, killed := true },
         { name := "split-smurfing-mutant", mandatory := true, killed := true },
         { name := "floor-fee-dust-mutant", mandatory := true, killed := true } ]
-    designChallenges := probes }
+    designChallenges := probes
+    ctiProbes := ctiPs
+    griefingProbes := griefPs
+    assumptionStressProbes := asmPs }
 
 def escrowRegistry : PrototypeRegistry Target :=
   [ ("escrow-behavioral-contract", behavioralContract "escrow-behavioral-contract" escrowBehavioralBundle) ] ++
@@ -343,24 +445,38 @@ def escrowRegistry : PrototypeRegistry Target :=
 def escrowPipelineAuditOk : Bool :=
   let buggyRejected :=
     match runJsonPrototypeChain defaultPipeline
-        (mkEscrowTarget "buggy-escrow" [buggyEscrowSplitProbe, buggyEscrowReentrancyProbe, buggyEscrowFeeDustProbe])
+        (mkEscrowTarget "buggy-escrow"
+          [buggyEscrowSplitProbe, buggyEscrowReentrancyProbe, buggyEscrowFeeDustProbe]
+          [buggyEscrowCtiProbe] [hardenedEscrowGriefProbe] [buggyEscrowAssumptionProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
-    | .ok rep => !rep.overallPassed
+    | .ok rep =>
+        !rep.overallPassed &&
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 3
     | .error _ => false
   let overConstrainedRejected :=
     match runJsonPrototypeChain defaultPipeline
-        (mkEscrowTarget "overconstrained-escrow" [overConstrainedEscrowLivenessProbe])
+        (mkEscrowTarget "overconstrained-escrow"
+          [overConstrainedEscrowLivenessProbe]
+          [hardenedEscrowCtiProbe] [overConstrainedEscrowGriefProbe] [hardenedEscrowAssumptionProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
-    | .ok rep => !rep.overallPassed
+    | .ok rep =>
+        !rep.overallPassed &&
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 2
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkEscrowTarget "hardened-escrow"
           [hardenedEscrowSplitProbe, hardenedEscrowReentrancyProbe, hardenedEscrowFeeDustProbe,
            hardenedEscrowRoundingProbe, hardenedEscrowReentrancyBypassProbe, hardenedEscrowItfProbe,
-           hardenedEscrowLivenessProbe])
+           hardenedEscrowLivenessProbe]
+          [hardenedEscrowCtiProbe] [hardenedEscrowGriefProbe] [hardenedEscrowAssumptionProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
-    | .ok rep => rep.overallPassed && rep.results.any fun s => s.name == "design-challenge"
+    | .ok rep =>
+        rep.overallPassed &&
+        rep.results.any (fun s => s.name == "design-challenge") &&
+        rep.results.any (fun s => s.name == "inductive-gap") &&
+        rep.results.any (fun s => s.name == "griefing-liveness") &&
+        rep.results.any (fun s => s.name == "assumption-stress")
     | .error _ => false
   let weakeningRejected :=
     !(applyJsonPrototypeChain defaultPipeline

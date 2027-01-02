@@ -200,15 +200,92 @@ theorem hardened_amm_liveness_certified :
     "amm-legitimate-trade" ammBusinessSpec "hardened-amm"
     ammIsInit hardenedAmmStep [ammInitState] ammLegitimateTradeGoal {} _ _ rfl
 
-/-! ## 4. Dynamic JSON-POO `"design-challenge"` Audit Pipeline -/
+/-! ## 4. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+
+private def ammConservationBoolInv (s : AmmState) : Bool :=
+  decide (s.minK ≤ s.reserveX * s.reserveY) && (s.balA + s.balB == s.totalSupply)
+
+private def encodeAmmState (s : AmmState) : Json :=
+  Json.mkObj
+    [ ("reserveX", Lean.toJson s.reserveX),
+      ("reserveY", Lean.toJson s.reserveY),
+      ("balA", Lean.toJson s.balA),
+      ("balB", Lean.toJson s.balB),
+      ("totalSupply", Lean.toJson s.totalSupply) ]
+
+private def encodeAmmAction : AmmAction → Json
+  | .swapYForX dy => Json.mkObj [("op", .str "swapYForX"), ("dy", Lean.toJson dy)]
+  | .transfer f t a => Json.mkObj [("op", .str "transfer"), ("fromA", .bool f), ("toA", .bool t), ("amt", Lean.toJson a)]
+
+private def buggyAmmCheckedSys : CheckedSystem AmmState AmmAction :=
+  CheckedSystem.ofForwardStep "buggy-amm" ammIsInit buggyAmmStep
+
+private def hardenedAmmCheckedSys : CheckedSystem AmmState AmmAction :=
+  CheckedSystem.ofForwardStep "hardened-amm" ammIsInit hardenedAmmStep
+
+private def buggyAmmCti? : Option (CtiWitness AmmState AmmAction) :=
+  searchCti buggyAmmCheckedSys ammConservationBoolInv ammBuggyFiniteStates buggyAmmStep
+
+/-- **Kernel CTI Disproof (`0 sorryAx`)**: `ammConservationBoolInv` is NOT
+inductive on `buggyAmmStep` (self-transfer aliasing / ceil-swap breaks `k`). -/
+theorem buggy_amm_cti_disproved :
+    ¬ (∀ s a s', ammConservationBoolInv s = true → buggyAmmCheckedSys.stepRel s a s' → ammConservationBoolInv s' = true) := by
+  cases h : buggyAmmCti? with
+  | some w =>
+      exact verifyCti_disproves_inductiveness buggyAmmCheckedSys ammConservationBoolInv w
+        (searchCti_sound buggyAmmCheckedSys ammConservationBoolInv ammBuggyFiniteStates buggyAmmStep w h)
+  | none =>
+      have hSome : buggyAmmCti?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def ammAliasTrace : AttackTrace AmmState AmmAction :=
+  { initial := ammInitState
+    steps := [(.transfer true true 40, { ammInitState with balA := 140 })] }
+
+/-- **Kernel Assumption-Drop Collapse (`0 sorryAx`)**: dropping the
+`"distinct-transfer-accounts"` assumption collapses supply conservation on `buggyAmmCheckedSys`. -/
+theorem buggy_amm_assumption_collapse_disproved :
+    ¬ (∀ s, Reachable buggyAmmCheckedSys.isInit buggyAmmCheckedSys.stepRel s →
+        ammBusinessSpec.anyThreatActive s = false) :=
+  assumptionStress_ofCheckedDrop_disproves_dropped_safety
+    "amm-self-transfer-aliasing" "distinct-transfer-accounts" false
+    ammBusinessSpec buggyAmmCheckedSys ammAliasTrace encodeAmmState encodeAmmAction (by decide)
+
+def buggyAmmCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "amm-buggy-cti" ammIsInit ammConservationBoolInv
+    ammBuggyFiniteStates buggyAmmStep encodeAmmState encodeAmmAction
+
+def hardenedAmmCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "amm-hardened-cti" ammIsInit ammConservationBoolInv
+    ammHardenedFiniteStates hardenedAmmStep encodeAmmState encodeAmmAction
+
+def hardenedAmmGriefProbe : GriefingProbe :=
+  GriefingProbe.ofForwardStep "amm-hardened-anti-grief" ammIsInit
+    hardenedAmmStep hardenedAmmStep [ammInitState]
+    (fun s => s.userOutX > 0 && ammConservationBoolInv s) encodeAmmState encodeAmmAction
+
+def buggyAmmAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "amm-self-transfer-aliasing" "distinct-transfer-accounts"
+    false ammBusinessSpec buggyAmmCheckedSys ammAliasTrace encodeAmmState encodeAmmAction
+
+def hardenedAmmAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "amm-hardened-aliasing-guard" "distinct-transfer-accounts"
+    true ammBusinessSpec hardenedAmmCheckedSys ammAliasTrace encodeAmmState encodeAmmAction
+
+/-! ## 5. Dynamic JSON-POO Full 5-Prototype Challenge Pipeline -/
 
 def ammDesignChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-amm-dafny-design-challenge"),
-      ("maxDepth", .num 12),
-      ("maxExpanded", .num 512),
-      ("prototypes+", .arr #[.str "design-challenge", .str "overlay-backward"]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "overlay-backward"]),
+    [ ("pipelineName", .str "financial-amm-full-higher-dim-challenge"),
+      ("maxDepth", .num 6),
+      ("maxExpanded", .num 256),
+      ("prototypes+", .arr #[
+        .str "design-challenge",
+        .str "overlay-backward",
+        .str "inductive-gap",
+        .str "griefing-liveness",
+        .str "assumption-stress" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 14),
@@ -218,7 +295,10 @@ def ammDesignChallengeOverlay : Json :=
 
 private def mkAmmTarget (name : String)
     (probes : List Strengthening.DesignChallengeProbe)
-    (oProbes : List OverlayBackwardProbe) : Target :=
+    (oProbes : List OverlayBackwardProbe)
+    (ctiPs : List CtiProbe)
+    (griefPs : List GriefingProbe)
+    (asmPs : List AssumptionStressProbe) : Target :=
   { name := name
     positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
@@ -226,25 +306,36 @@ private def mkAmmTarget (name : String)
     mutants :=
       [ { name := "amm-ceil-rounding-mutant", mandatory := true, killed := true },
         { name := "amm-self-transfer-aliasing-mutant", mandatory := true, killed := true } ]
-    designChallenges := probes }
+    designChallenges := probes
+    ctiProbes := ctiPs
+    griefingProbes := griefPs
+    assumptionStressProbes := asmPs }
 
 def ammPipelineAuditOk : Bool :=
   let buggyRejected :=
     match runJsonPrototypeChain defaultPipeline
-        (mkAmmTarget "buggy-amm" [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe])
+        (mkAmmTarget "buggy-amm"
+          [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe]
+          [buggyAmmCtiProbe] [hardenedAmmGriefProbe] [buggyAmmAssumptionProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
-    | .ok rep => !rep.overallPassed
+    | .ok rep =>
+        !rep.overallPassed &&
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 4
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkAmmTarget "hardened-amm"
           [hardenedAmmRoundingProbe, hardenedAmmAliasingProbe, hardenedAmmLivenessProbe]
-          [hardenedAmmOverlayBackwardProbe])
+          [hardenedAmmOverlayBackwardProbe]
+          [hardenedAmmCtiProbe] [hardenedAmmGriefProbe] [hardenedAmmAssumptionProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
         rep.results.any (fun s => s.name == "design-challenge") &&
-        rep.results.any (fun s => s.name == "overlay-backward")
+        rep.results.any (fun s => s.name == "overlay-backward") &&
+        rep.results.any (fun s => s.name == "inductive-gap") &&
+        rep.results.any (fun s => s.name == "griefing-liveness") &&
+        rep.results.any (fun s => s.name == "assumption-stress")
     | .error _ => false
   buggyRejected && hardenedAccepted
 
