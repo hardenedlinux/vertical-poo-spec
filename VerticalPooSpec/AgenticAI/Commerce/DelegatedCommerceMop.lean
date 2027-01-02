@@ -5,6 +5,7 @@ import LeanPoo.Object.MOP
 import LeanPoo.Functional.DeclarativeMetadata
 import LeanPoo.Functional.ObjectContract
 import LeanPoo.Business.Modular
+import LeanPoo.Business.Projection
 import LeanPoo.Business.Syntax
 import LeanPoo.Quint.Spec
 import LeanPoo.Quint.Emit

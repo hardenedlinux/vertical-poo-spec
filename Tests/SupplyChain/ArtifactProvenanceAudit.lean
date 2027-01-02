@@ -53,6 +53,14 @@ open Productions.SupplyChain.ArtifactProvenanceFixture
   | .strengthened cert => cert.roundsUsed == 2 && cert.addedThreats.length == 1
   | .exhausted _ => false
 
+#guard (evalBehavioralContract supplyChainBehavioralBundle).isPassed == true
+
+#guard (parsePortableAggressiveProfileE supplyChainAggressiveProfileJson "supply-chain").isOk == true
+
+#guard match supplyChainQuantitativeSchedule? with
+  | .ok rep => rep.overallPassed == true && rep.results.length >= 6
+  | .error _ => false
+
 /-- Kernel receipt enforcement: omitting `quintReceipt?` when
 `requireLiveQuintReceipt = true` fails closed in `quintEscalationStage`. -/
 theorem supplyChain_missing_receipt_rejected :
@@ -131,6 +139,9 @@ theorem supplyChain_monitor_preserves_zero_breach (trace : List SupplyAction) :
 #print axioms Productions.SupplyChain.ArtifactProvenanceFixture.supplyChain_itf_replay_disproves_swap_mutant
 #print axioms Tests.SupplyChain.ArtifactProvenanceAudit.supplyChain_missing_receipt_rejected
 #print axioms Tests.SupplyChain.ArtifactProvenanceAudit.supplyChain_surviving_quint_mutant_rejected
+#print axioms Productions.SupplyChain.ArtifactProvenanceFixture.supplyChainStatefulFailClosedLaw
+#print axioms Productions.SupplyChain.ArtifactProvenanceFixture.supplyChain_rejects_ok_on_fault
+#print axioms Productions.SupplyChain.ArtifactProvenanceFixture.supplyChain_rejects_partial_mutation
 
 end Tests.SupplyChain.ArtifactProvenanceAudit
 

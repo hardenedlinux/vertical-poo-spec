@@ -34,9 +34,17 @@ open VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
 #guard commerceTranslatorTrapReport.overallPassed == false
 #guard commerceBuggyHostReport.overallPassed == false
 #guard commerceBuggyOrphanReport.overallPassed == false
+#guard commerceQuantitativePipelineOk == true
+#guard commerceDesignChallengeOk == true
+#guard (LeanPoo.Challenge.evalBehavioralContract commerceBehavioralBundle).isPassed == true
 
 /-! ## Generic Kernel Safety, Contract & Quint Projection Axiom Audit -/
 
+#print axioms commerceCapScaleLaw
+#print axioms commerceDelegationFailClosedLaw
+#print axioms commerceStatefulFailClosedLaw
+#print axioms commerce_rejects_ok_on_fault
+#print axioms commerce_rejects_partial_mutation
 #print axioms commerceProfile_requires_contract
 #print axioms invokeCommerceChecked_guarantees
 #print axioms commerceQntSpec_frames_untouched_slots
@@ -50,5 +58,8 @@ open VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
 #print axioms buggy_orphan_delegation_refuted_in_kernel
 #print axioms defense_stale_revision_blocked_in_kernel
 #print axioms legitimate_two_hop_purchase_succeeds
+#print axioms commerce_split_smurfing_refutes_per_tx_mutant
+#print axioms commerce_hardened_blocks_any_split_sequence
+#print axioms commerce_hardened_preserves_legitimate_split_liveness
 
 end VerticalPooSpec.Tests.AgenticAI.CommerceMopAudit

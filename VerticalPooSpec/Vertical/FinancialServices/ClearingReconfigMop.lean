@@ -1,6 +1,7 @@
 import LeanPoo.Object.MOP
 import LeanPoo.Functional.DeclarativeMetadata
 import LeanPoo.Business.Reconfiguration
+import LeanPoo.Business.Projection
 import LeanPoo.Business.Syntax
 import LeanPoo.Quint.Spec
 import LeanPoo.Quint.Emit

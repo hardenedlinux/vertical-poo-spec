@@ -52,7 +52,17 @@ open VerticalPooSpec.Production.Health.EmergencyDisclosureFixture
 #guard healthBuggyHostReport.overallPassed == false
 #guard healthBuggyBreakGlassReport.overallPassed == false
 
-/-! ## 4. Kernel Axiom Hygiene Audit -/
+/-! ## 5. Quantitative Pool Isolation, Dual-Sided Gate & Open JSON Prototype Chain -/
+
+#guard match clinicalQuantitativeSchedule? with
+  | .ok (rep, _) => rep.overallPassed && rep.results.length >= 10
+  | .error _ => false
+
+#guard clinicalPhaseBarrierMatrix.missingCells.isEmpty == true
+#guard (LeanPoo.Challenge.evalBehavioralContract clinicalBehavioralBundle).isPassed == true
+#guard (LeanPoo.Challenge.parsePortableAggressiveProfileE clinicalAggressiveProfileJson "clinical").isOk == true
+
+/-! ## 6. Kernel Axiom Hygiene Audit -/
 
 #print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.healthProfile_requires_contract
 #print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.invokeClinicalChecked_guarantees
@@ -61,5 +71,11 @@ open VerticalPooSpec.Production.Health.EmergencyDisclosureFixture
 #print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalStepOpt_advances_audit_on_emergency_read
 #print axioms VerticalPooSpec.Vertical.Health.EmergencyDisclosureMop.clinicalQntSpec_frames_untouched_slots
 #print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.buggy_cached_breakglass_refuted_in_kernel
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalPoolIsolation_zero_bloat
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalBreakGlassGate_rejects_storm
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalBreakGlassGate_rejects_leak
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalStatefulFailClosedLaw
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinical_rejects_ok_on_fault
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinical_rejects_partial_mutation
 
 end Tests.Health.EmergencyDisclosureAudit

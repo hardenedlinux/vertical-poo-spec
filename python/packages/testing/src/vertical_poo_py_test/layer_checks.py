@@ -2,47 +2,47 @@
 from pathlib import Path
 import re
 
+_COMMANDS = frozenset({
+    "namespace", "section", "open", "def", "theorem", "structure", "class",
+    "instance", "inductive", "abbrev", "opaque", "axiom", "attribute",
+    "set_option", "universe", "variable", "noncomputable", "export",
+})
+# Single C-level regex matching nested block comment delimiters, line comments,
+# identifiers, or non-whitespace symbols so we stop immediately at the first
+# non-import declaration instead of scanning the entire body of every Lean file.
+_HEADER_RE = re.compile(r"/-|-/|--[^\n]*|[A-Za-z_][A-Za-z0-9_'.]*|\S")
+_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'.]*")
+
 
 def imports(source: str) -> list[str]:
-    # Lean block comments nest. Preserve newlines so commands in comments cannot
-    # invent edges and a comment cannot join two otherwise separate lines.
-    cleaned = []
-    depth = 0
-    index = 0
-    while index < len(source):
-        if source.startswith('/-', index):
-            depth += 1
-            cleaned.extend('  ')
-            index += 2
-        elif depth and source.startswith('-/', index):
-            depth -= 1
-            cleaned.extend('  ')
-            index += 2
-        elif not depth and source.startswith('--', index):
-            end = source.find('\n', index)
-            if end < 0:
-                break
-            cleaned.extend(' ' * (end - index))
-            index = end
-        else:
-            cleaned.append(source[index] if not depth or source[index] == '\n' else ' ')
-            index += 1
-    if depth:
-        raise ValueError("Unclosed Lean block comment")
-    result = []
+    # Lean block comments nest. Only the import header needs scanning; stop as
+    # soon as the first non-import top-level token appears outside comments.
+    result: list[str] = []
     reading = False
-    commands = {"namespace", "section", "open", "def", "theorem", "structure", "class",
-                "instance", "inductive", "abbrev", "opaque", "axiom", "attribute",
-                "set_option", "universe", "variable", "noncomputable", "export"}
-    for token in re.findall(r"[A-Za-z_][A-Za-z0-9_'.]*|\S", ''.join(cleaned)):
+    depth = 0
+    for match in _HEADER_RE.finditer(source):
+        token = match.group(0)
+        if token == "/-":
+            depth += 1
+            continue
+        if token == "-/":
+            if depth:
+                depth -= 1
+                continue
+        if depth:
+            continue
+        if token.startswith("--"):
+            continue
         if token == "prelude" and not reading:
             continue
         if token == "import":
             reading = True
-        elif reading and token not in commands and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_'.]*", token):
+        elif reading and token not in _COMMANDS and _IDENT_RE.fullmatch(token):
             result.append(token)
         else:
             break
+    if depth:
+        raise ValueError("Unclosed Lean block comment")
     return result
 
 

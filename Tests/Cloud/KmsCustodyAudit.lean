@@ -56,6 +56,26 @@ private def dynamicJsonAuditPassed : Bool :=
 
 #guard dynamicJsonAuditPassed == true
 
+/-! ## 2b. Quantitative Pool Isolation, Dual-Sided Gate, Phase Matrix & C4 JSON-POO Chain -/
+
+#guard (evalPoolIsolationSamples "kms-pool" kmsPoolIsolationSamples).isPassed == true
+#guard (evalDualSidedGate kmsDualSidedGateBundle).isPassed == true
+#guard (evalPhaseBarrierMatrix kmsPhaseMatrixBundle).isPassed == true
+#guard (evalBehavioralContract kmsBehavioralBundle).isPassed == true
+#guard (parsePortableAggressiveProfileE kmsAggressiveProfileJson).isOk == true
+
+#guard match kmsQuantitativeSchedule? with
+  | .ok rep => rep.overallPassed && rep.results.length ≥ 8
+  | .error _ => false
+
+-- C4 `$sealed` and `$min` floors reject weakening attempts across the KMS prototype chain.
+#guard (applyJsonPrototypeChain defaultPipeline
+    (kmsQuantitativeOverlayLayers ++ [Lean.Json.mkObj [("requireMutantKill", .bool false)]])
+    kmsQuantitativeRegistry).isOk == false
+#guard (applyJsonPrototypeChain defaultPipeline
+    (kmsQuantitativeOverlayLayers ++ [Lean.Json.mkObj [("maxDepth", .num 1)]])
+    kmsQuantitativeRegistry).isOk == false
+
 /-! ## 3. Kernel-Proved Handover, Monitor & Refutation Theorems -/
 
 /-- Dual-quorum HSM custodian handover satisfies Track IX `JointQuorumLaw`
@@ -84,6 +104,11 @@ theorem kms_monitor_preserves_isolation_and_handover
 #print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsBusinessSpec_policyLattice
 #print axioms VerticalPooSpec.Cloud.KmsCustodyMop.buggy_cross_tenant_unwrap_refuted_in_kernel
 #print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsCustodyQntSpec_frames_untouched_slots
+#print axioms Productions.Cloud.KmsCustodyFixture.kmsTenantPoolIsolationLaw
+#print axioms Productions.Cloud.KmsCustodyFixture.kmsEscalationGateLaw
+#print axioms Productions.Cloud.KmsCustodyFixture.kmsStatefulFailClosedLaw
+#print axioms Productions.Cloud.KmsCustodyFixture.kms_rejects_silent_fallback
+#print axioms Productions.Cloud.KmsCustodyFixture.kms_rejects_partial_mutation
 #print axioms Tests.Cloud.KmsCustodyAudit.kms_handover_prevents_split_brain
 #print axioms Tests.Cloud.KmsCustodyAudit.kms_monitor_preserves_isolation_and_handover
 
