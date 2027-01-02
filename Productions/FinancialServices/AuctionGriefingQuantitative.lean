@@ -3,7 +3,7 @@
   SPDX-License-Identifier: LGPL-2.1-or-later
 
   Dafny Hard-Cases Production Suite #4 (Financial Services):
-  Live Wave 17 Multi-Round `runOverlayBackwardLadder` × `"leanpoo.reproducer.v1"`
+  Multi-Round `runOverlayBackwardLadder` × `"leanpoo.reproducer.v1"`
   Export & Dynamic JSON-POO Scheduling on Push-vs-Pull Auction Griefing.
 -/
 
@@ -49,7 +49,7 @@ private def hardenedAuctionBackSys : BackwardSystem AuctionState AuctionAction :
     (hardenedAuctionFiniteStates ++ [{ auctionInitState with griefBlocked := true }])
     hardenedAuctionStep
 
-/-! ## 2. Live Wave 17 Multi-Round `runOverlayBackwardLadder` & Reproducer Export -/
+/-! ## 2. Multi-Round `runOverlayBackwardLadder` & Reproducer Export -/
 
 /-- Round 0 checks only base threats at depth 1 (misses 2-step push-refund griefing);
 round 1 escalates monotonically (`minDepth := 4`, `$appendOnly` catalog threat
@@ -119,7 +119,7 @@ theorem hardened_auction_liveness_certified :
     "auction-clean-finalization-liveness" auctionBusinessSpec "hardened-auction"
     auctionIsInit hardenedAuctionStep [auctionInitState] auctionFinalizedGoal {} _ _ rfl
 
-/-! ## 3. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+/-! ## 3. Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
 
 private def weakAuctionInv (s : AuctionState) : Bool := !s.griefBlocked
 
@@ -228,11 +228,103 @@ def hardenedAuctionAssumptionProbe : AssumptionStressProbe :=
     true auctionGriefSpec hardenedAuctionCheckedSys auctionGriefTrace
     encodeAuctionState encodeAuctionAction
 
-/-! ## 4. Dynamic JSON-POO Full 5-Prototype Challenge Pipeline -/
+/-! ## 3b. Order-Dependence (`interleaving-schedule`) & State-Migration (`state-migration`) Probes -/
+
+private def buggyAuctionOrderStep (s : AuctionState) : List (AuctionAction × AuctionState) :=
+  [ (.griefBid 10,
+      if s.highestBid < 10 then
+        { s with highestBid := 10, escrowBalance := s.escrowBalance + 10, maliciousLeader := true }
+      else s),
+    (.bid 20,
+      if s.maliciousLeader then { s with griefBlocked := true }
+      else if s.highestBid < 20 then { s with highestBid := 20, escrowBalance := s.escrowBalance + 20 }
+      else s) ]
+
+private def hardenedAuctionOrderStep (s : AuctionState) : List (AuctionAction × AuctionState) :=
+  [ (.griefBid 10, { s with highestBid := max s.highestBid 10, escrowBalance := s.escrowBalance + 10 }),
+    (.bid 20, { s with highestBid := max s.highestBid 20, escrowBalance := s.escrowBalance + 20 }) ]
+
+private def auctionOrderSafe (s1 s2 : AuctionState) : Bool :=
+  (s1.griefBlocked == s2.griefBlocked) && (s1.highestBid == s2.highestBid)
+
+private def buggyAuctionInterleaving? : Option (InterleavingWitness AuctionState AuctionAction) :=
+  searchInterleavingDivergence buggyAuctionOrderStep auctionOrderSafe
+    [auctionInitState] [(.griefBid 10, .bid 20)]
+
+/-- **Kernel Interleaving Disproof (`0 sorryAx`)**: front-running an honest bid
+with a griefing bid diverges auction outcome and triggers `griefBlocked = true`. -/
+theorem buggy_auction_interleaving_disproved :
+    ¬ (∀ s a1 a2 m1 e1 m2 e2,
+        (a1, m1) ∈ buggyAuctionOrderStep s → (a2, e1) ∈ buggyAuctionOrderStep m1 →
+        (a2, m2) ∈ buggyAuctionOrderStep s → (a1, e2) ∈ buggyAuctionOrderStep m2 →
+        auctionOrderSafe e1 e2 = true) := by
+  cases h : buggyAuctionInterleaving? with
+  | some w =>
+      refine verifyInterleavingDivergence_disproves_commutativity
+        (fun s a s' => (a, s') ∈ buggyAuctionOrderStep s)
+        (fun s a s' => (buggyAuctionOrderStep s).any fun p => p.1 == a && p.2 == s')
+        (fun s a s' hChk => by
+          obtain ⟨⟨a0, s0⟩, hMem, hEq⟩ := List.any_eq_true.mp hChk
+          simp only [Bool.and_eq_true, beq_iff_eq] at hEq
+          rcases hEq with ⟨rfl, rfl⟩; exact hMem)
+        auctionOrderSafe w
+        (searchInterleavingDivergence_sound buggyAuctionOrderStep auctionOrderSafe
+          [auctionInitState] [(.griefBid 10, .bid 20)] w h)
+  | none =>
+      have hSome : buggyAuctionInterleaving?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def auctionEscrowInv (s : AuctionState) : Bool :=
+  decide (s.highestBid ≤ s.escrowBalance) && !s.griefBlocked
+
+private def buggyAuctionPushToPullMigrate (s : AuctionState) : AuctionState :=
+  { s with escrowBalance := 0 }
+
+private def auctionV1ActiveState : AuctionState :=
+  { auctionInitState with highestBid := 20, escrowBalance := 20 }
+
+private def buggyAuctionMigration? : Option (StateMigrationWitness AuctionState AuctionState) :=
+  searchMigrationBreakage auctionEscrowInv buggyAuctionPushToPullMigrate auctionEscrowInv
+    [auctionV1ActiveState]
+
+/-- **Kernel State-Migration Disproof (`0 sorryAx`)**: zeroing `escrowBalance`
+during push→pull auction state migration breaks escrow coverage on active bids. -/
+theorem buggy_auction_migration_breakage_disproved :
+    ¬ (∀ s : AuctionState, auctionEscrowInv s = true →
+        auctionEscrowInv (buggyAuctionPushToPullMigrate s) = true) := by
+  cases h : buggyAuctionMigration? with
+  | some w =>
+      exact verifyMigrationBreakage_disproves_preservation
+        auctionEscrowInv buggyAuctionPushToPullMigrate auctionEscrowInv w
+        (searchMigrationBreakage_sound auctionEscrowInv buggyAuctionPushToPullMigrate auctionEscrowInv
+          [auctionV1ActiveState] w h)
+  | none =>
+      have hSome : buggyAuctionMigration?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyAuctionInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "auction-grief-bid-frontrun" buggyAuctionOrderStep auctionOrderSafe
+    [auctionInitState] [(.griefBid 10, .bid 20)] encodeAuctionState encodeAuctionAction
+
+def hardenedAuctionInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "auction-pull-bid-commute" hardenedAuctionOrderStep auctionOrderSafe
+    [auctionInitState] [(.griefBid 10, .bid 20)] encodeAuctionState encodeAuctionAction
+
+def buggyAuctionMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "auction-push-to-pull-escrow-drop"
+    auctionEscrowInv buggyAuctionPushToPullMigrate auctionEscrowInv
+    [auctionV1ActiveState] encodeAuctionState encodeAuctionState
+
+def hardenedAuctionMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "auction-push-to-pull-safe"
+    auctionEscrowInv id auctionEscrowInv
+    hardenedAuctionFiniteStates encodeAuctionState encodeAuctionState
+
+/-! ## 4. Dynamic JSON-POO Full 7-Prototype Challenge Pipeline -/
 
 def auctionChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-auction-full-higher-dim-challenge"),
+    [ ("pipelineName", .str "financial-auction-full-7d-higher-dim-challenge"),
       ("maxDepth", .num 6),
       ("maxExpanded", .num 256),
       ("prototypes+", .arr #[
@@ -240,7 +332,9 @@ def auctionChallengeOverlay : Json :=
         .str "overlay-backward",
         .str "inductive-gap",
         .str "griefing-liveness",
-        .str "assumption-stress" ]),
+        .str "assumption-stress",
+        .str "interleaving-schedule",
+        .str "state-migration" ]),
       ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
@@ -255,7 +349,9 @@ private def mkAuctionTarget (name : String)
     (oProbes : List OverlayBackwardProbe)
     (ctiPs : List CtiProbe)
     (griefPs : List GriefingProbe)
-    (asmPs : List AssumptionStressProbe) : Target :=
+    (asmPs : List AssumptionStressProbe)
+    (interPs : List InterleavingProbe)
+    (migPs : List StateMigrationProbe) : Target :=
   { name := name
     positiveWitnesses := [("reachable-states-nonempty", !hardenedAuctionFiniteStates.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "base-conservation-ok" (fun _ _ => none)]
@@ -264,31 +360,37 @@ private def mkAuctionTarget (name : String)
     designChallenges := dProbes
     ctiProbes := ctiPs
     griefingProbes := griefPs
-    assumptionStressProbes := asmPs }
+    assumptionStressProbes := asmPs
+    interleavingProbes := interPs
+    migrationProbes := migPs }
 
 def auctionPipelineAuditOk : Bool :=
   let buggyRejected :=
     match runJsonPrototypeChain defaultPipeline
         (mkAuctionTarget "buggy-push-auction"
           [hardenedAuctionLivenessProbe] [buggyAuctionLadderProbe]
-          [buggyAuctionCtiProbe] [buggyAuctionGriefProbe] [buggyAuctionAssumptionProbe])
+          [buggyAuctionCtiProbe] [buggyAuctionGriefProbe] [buggyAuctionAssumptionProbe]
+          [buggyAuctionInterleavingProbe] [buggyAuctionMigrationProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 4
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 6
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkAuctionTarget "hardened-pull-auction"
           [hardenedAuctionLivenessProbe] [hardenedAuctionLadderProbe]
-          [hardenedAuctionCtiProbe] [hardenedAuctionGriefProbe] [hardenedAuctionAssumptionProbe])
+          [hardenedAuctionCtiProbe] [hardenedAuctionGriefProbe] [hardenedAuctionAssumptionProbe]
+          [hardenedAuctionInterleavingProbe] [hardenedAuctionMigrationProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
         rep.results.any (fun s => s.name == "overlay-backward") &&
         rep.results.any (fun s => s.name == "inductive-gap") &&
         rep.results.any (fun s => s.name == "griefing-liveness") &&
-        rep.results.any (fun s => s.name == "assumption-stress")
+        rep.results.any (fun s => s.name == "assumption-stress") &&
+        rep.results.any (fun s => s.name == "interleaving-schedule") &&
+        rep.results.any (fun s => s.name == "state-migration")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

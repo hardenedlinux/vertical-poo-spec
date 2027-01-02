@@ -3,7 +3,7 @@
   SPDX-License-Identifier: LGPL-2.1-or-later
 
   Dafny Hard-Cases Production Suite #2 (Financial Services):
-  Live Wave 15 `rounding_law` / `reentrancy_law` Design-Challenge Probes,
+  Native `rounding_law` / `reentrancy_law` Design-Challenge Probes,
   Stateful Fail-Closed Laws & Dynamic JSON-POO Scheduling.
 -/
 
@@ -90,9 +90,9 @@ def ammTransferStatefulFailClosedLaw :
           dsimp only [ammInvariant]
           exact ⟨hPosY, hK, by omega⟩
 
-/-! ## 2. Live Wave 16 Multi-Step Auto-Seeding, `DesignChallengeProbe` & `OverlayBackwardProbe` -/
+/-! ## 2. Multi-Step Auto-Seeding, `DesignChallengeProbe` & `OverlayBackwardProbe` -/
 
-/-- Wave 16 multi-step auto-seeded reachable prefixes (`Oracle.collectReachableSeeds`). -/
+/-- Multi-step auto-seeded reachable prefixes (`Oracle.collectReachableSeeds`). -/
 def ammBuggyAutoSeeds : List (AttackTrace AmmState AmmAction) :=
   Oracle.collectReachableSeeds ammIsInit [ammInitState] buggyAmmStep 1 16
 
@@ -200,7 +200,7 @@ theorem hardened_amm_liveness_certified :
     "amm-legitimate-trade" ammBusinessSpec "hardened-amm"
     ammIsInit hardenedAmmStep [ammInitState] ammLegitimateTradeGoal {} _ _ rfl
 
-/-! ## 4. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+/-! ## 4. Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
 
 private def ammConservationBoolInv (s : AmmState) : Bool :=
   decide (s.minK ≤ s.reserveX * s.reserveY) && (s.balA + s.balB == s.totalSupply)
@@ -272,11 +272,96 @@ def hardenedAmmAssumptionProbe : AssumptionStressProbe :=
   AssumptionStressProbe.ofCheckedDrop "amm-hardened-aliasing-guard" "distinct-transfer-accounts"
     true ammBusinessSpec hardenedAmmCheckedSys ammAliasTrace encodeAmmState encodeAmmAction
 
-/-! ## 5. Dynamic JSON-POO Full 5-Prototype Challenge Pipeline -/
+/-! ## 4b. Order-Dependence (`interleaving-schedule`) & State-Migration (`state-migration`) Probes -/
+
+private def buggyAmmOrderStep (s : AmmState) : List (AmmAction × AmmState) :=
+  let out := if s.balA > 100 then 5 else 2
+  [ (.swapYForX 20, { s with reserveY := s.reserveY + 20, userOutX := s.userOutX + out }),
+    (.transfer true true 40, { s with balA := s.balA + 40 }) ]
+
+private def hardenedAmmOrderStep (s : AmmState) : List (AmmAction × AmmState) :=
+  [ (.swapYForX 20, { s with reserveY := s.reserveY + 20, userOutX := s.userOutX + 2 }),
+    (.transfer true false 40, { s with balA := s.balA - 40, balB := s.balB + 40 }) ]
+
+private def ammOrderSafe (s1 s2 : AmmState) : Bool :=
+  s1.userOutX == s2.userOutX && (s1.balA + s1.balB == s1.totalSupply) &&
+    (s2.balA + s2.balB == s2.totalSupply)
+
+private def buggyAmmInterleaving? : Option (InterleavingWitness AmmState AmmAction) :=
+  searchInterleavingDivergence buggyAmmOrderStep ammOrderSafe
+    [ammInitState] [(.swapYForX 20, .transfer true true 40)]
+
+/-- **Kernel Interleaving Disproof (`0 sorryAx`)**: reordering an unguarded
+self-transfer ahead of a swap diverges AMM swap execution & supply conservation. -/
+theorem buggy_amm_mev_interleaving_disproved :
+    ¬ (∀ s a1 a2 m1 e1 m2 e2,
+        (a1, m1) ∈ buggyAmmOrderStep s → (a2, e1) ∈ buggyAmmOrderStep m1 →
+        (a2, m2) ∈ buggyAmmOrderStep s → (a1, e2) ∈ buggyAmmOrderStep m2 →
+        ammOrderSafe e1 e2 = true) := by
+  cases h : buggyAmmInterleaving? with
+  | some w =>
+      refine verifyInterleavingDivergence_disproves_commutativity
+        (fun s a s' => (a, s') ∈ buggyAmmOrderStep s)
+        (fun s a s' => (buggyAmmOrderStep s).any fun p => p.1 == a && p.2 == s')
+        (fun s a s' hChk => by
+          obtain ⟨⟨a0, s0⟩, hMem, hEq⟩ := List.any_eq_true.mp hChk
+          simp only [Bool.and_eq_true, beq_iff_eq] at hEq
+          rcases hEq with ⟨rfl, rfl⟩; exact hMem)
+        ammOrderSafe w
+        (searchInterleavingDivergence_sound buggyAmmOrderStep ammOrderSafe
+          [ammInitState] [(.swapYForX 20, .transfer true true 40)] w h)
+  | none =>
+      have hSome : buggyAmmInterleaving?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def buggyAmmV2Migrate (s : AmmState) : AmmState :=
+  { s with minK := s.minK + 1000 }
+
+private def hardenedAmmV2Migrate (s : AmmState) : AmmState :=
+  { s with minK := min s.minK (s.reserveX * s.reserveY) }
+
+private def buggyAmmMigration? : Option (StateMigrationWitness AmmState AmmState) :=
+  searchMigrationBreakage ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
+    [ammInitState]
+
+/-- **Kernel State-Migration Disproof (`0 sorryAx`)**: raising `minK` blindly
+during v1→v2 pool migration breaks `k`-conservation on valid v1 states. -/
+theorem buggy_amm_migration_breakage_disproved :
+    ¬ (∀ s : AmmState, ammConservationBoolInv s = true →
+        ammConservationBoolInv (buggyAmmV2Migrate s) = true) := by
+  cases h : buggyAmmMigration? with
+  | some w =>
+      exact verifyMigrationBreakage_disproves_preservation
+        ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv w
+        (searchMigrationBreakage_sound ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
+          [ammInitState] w h)
+  | none =>
+      have hSome : buggyAmmMigration?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyAmmInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "amm-mev-swap-transfer-reorder" buggyAmmOrderStep ammOrderSafe
+    [ammInitState] [(.swapYForX 20, .transfer true true 40)] encodeAmmState encodeAmmAction
+
+def hardenedAmmInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "amm-hardened-swap-transfer-commute" hardenedAmmOrderStep ammOrderSafe
+    [ammInitState] [(.swapYForX 20, .transfer true false 40)] encodeAmmState encodeAmmAction
+
+def buggyAmmMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "amm-v1-to-v2-minK-breakage"
+    ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
+    [ammInitState] encodeAmmState encodeAmmState
+
+def hardenedAmmMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "amm-v1-to-v2-safe-migration"
+    ammConservationBoolInv hardenedAmmV2Migrate ammConservationBoolInv
+    ammHardenedFiniteStates encodeAmmState encodeAmmState
+
+/-! ## 5. Dynamic JSON-POO Full 7-Prototype Challenge Pipeline -/
 
 def ammDesignChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-amm-full-higher-dim-challenge"),
+    [ ("pipelineName", .str "financial-amm-full-7d-higher-dim-challenge"),
       ("maxDepth", .num 6),
       ("maxExpanded", .num 256),
       ("prototypes+", .arr #[
@@ -284,7 +369,9 @@ def ammDesignChallengeOverlay : Json :=
         .str "overlay-backward",
         .str "inductive-gap",
         .str "griefing-liveness",
-        .str "assumption-stress" ]),
+        .str "assumption-stress",
+        .str "interleaving-schedule",
+        .str "state-migration" ]),
       ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
@@ -298,7 +385,9 @@ private def mkAmmTarget (name : String)
     (oProbes : List OverlayBackwardProbe)
     (ctiPs : List CtiProbe)
     (griefPs : List GriefingProbe)
-    (asmPs : List AssumptionStressProbe) : Target :=
+    (asmPs : List AssumptionStressProbe)
+    (interPs : List InterleavingProbe)
+    (migPs : List StateMigrationProbe) : Target :=
   { name := name
     positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
@@ -309,25 +398,29 @@ private def mkAmmTarget (name : String)
     designChallenges := probes
     ctiProbes := ctiPs
     griefingProbes := griefPs
-    assumptionStressProbes := asmPs }
+    assumptionStressProbes := asmPs
+    interleavingProbes := interPs
+    migrationProbes := migPs }
 
 def ammPipelineAuditOk : Bool :=
   let buggyRejected :=
     match runJsonPrototypeChain defaultPipeline
         (mkAmmTarget "buggy-amm"
           [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe]
-          [buggyAmmCtiProbe] [hardenedAmmGriefProbe] [buggyAmmAssumptionProbe])
+          [buggyAmmCtiProbe] [hardenedAmmGriefProbe] [buggyAmmAssumptionProbe]
+          [buggyAmmInterleavingProbe] [buggyAmmMigrationProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 4
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 6
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkAmmTarget "hardened-amm"
           [hardenedAmmRoundingProbe, hardenedAmmAliasingProbe, hardenedAmmLivenessProbe]
           [hardenedAmmOverlayBackwardProbe]
-          [hardenedAmmCtiProbe] [hardenedAmmGriefProbe] [hardenedAmmAssumptionProbe])
+          [hardenedAmmCtiProbe] [hardenedAmmGriefProbe] [hardenedAmmAssumptionProbe]
+          [hardenedAmmInterleavingProbe] [hardenedAmmMigrationProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -335,7 +428,9 @@ def ammPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "overlay-backward") &&
         rep.results.any (fun s => s.name == "inductive-gap") &&
         rep.results.any (fun s => s.name == "griefing-liveness") &&
-        rep.results.any (fun s => s.name == "assumption-stress")
+        rep.results.any (fun s => s.name == "assumption-stress") &&
+        rep.results.any (fun s => s.name == "interleaving-schedule") &&
+        rep.results.any (fun s => s.name == "state-migration")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

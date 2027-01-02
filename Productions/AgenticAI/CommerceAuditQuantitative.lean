@@ -346,7 +346,7 @@ theorem commerce_hardened_preserves_legitimate_split_liveness :
       sFinal.spent = 9000 ∧ sFinal.spent ≤ sFinal.rootCap :=
   ⟨{ rootCap := 10000, spent := 9000, txCount := 2 }, rfl, rfl, by decide⟩
 
-/-! ## 11. Live Wave 14 `LeanPoo.Challenge` `"design-challenge"` Wiring -/
+/-! ## 11. `LeanPoo.Challenge` `"design-challenge"` Wiring -/
 
 private def commerceSpendInit : CommerceSpendState :=
   { rootCap := 10000, spent := 0, txCount := 0 }

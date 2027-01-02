@@ -3,7 +3,7 @@
   SPDX-License-Identifier: LGPL-2.1-or-later
 
   Dafny Hard-Cases Production Suite (Financial Services):
-  Live Wave 14 `LeanPoo.Challenge` `"design-challenge"` Probes, Stateful
+  `LeanPoo.Challenge` `"design-challenge"` Probes, Stateful
   Fail-Closed Laws & Dynamic JSON-POO Scheduling.
 -/
 
@@ -78,7 +78,7 @@ def escrowStatefulFailClosedLaw :
     · rw [hNoDual] at hD; cases hD
     · rw [hNoDual]; exact hCap
 
-/-! ## 2. Live Wave 14 `DesignChallengeProbe` Suite (Split, Reentrancy, Fee-Dust & Liveness) -/
+/-! ## 2. `DesignChallengeProbe` Suite (Split, Reentrancy, Fee-Dust & Liveness) -/
 
 def escrowSeedTraces : List (AttackTrace EscrowState EscrowAction) :=
   [{ initial := escrowInitState, steps := [] }]
@@ -139,11 +139,11 @@ def escrowReentrancyItfTrace : ItfTrace :=
 private def reentrancyPairs : List (List EscrowAction × List EscrowAction) :=
   [([.release 60], [.release 60, .callbackRelease 60, .callbackRelease 60, .callbackRelease 60])]
 
--- Native Wave 15 reentrancy callback sequences
+-- Reentrancy callback sequences
 private def reentrancyCallbackSeqs : List (List EscrowAction) :=
   [[.release 60, .callbackRelease 60, .callbackRelease 60, .callbackRelease 60]]
 
--- Native Wave 15 rounding-arbitrage candidates (atomic `collectFee 10` vs split `[collectFee 5, collectFee 5]`)
+-- Rounding-arbitrage candidates (atomic `collectFee 10` vs split `[collectFee 5, collectFee 5]`)
 private def feeRoundingCands : List (EscrowAction × List EscrowAction) :=
   [(.collectFee 10, [.collectFee 5, .collectFee 5])]
 
@@ -171,7 +171,7 @@ def buggyEscrowFeeDustProbe : Strengthening.DesignChallengeProbe :=
     "escrow-floor-fee-dust" escrowFeeDustArbitrageLaw "buggy-escrow"
     escrowIsInit buggyEscrowStep escrowSeedTraces feeDustPairs encodeArbWit
 
--- Native Wave 15 probes against BUGGY escrow (rounding arbitrage, reentrancy bypass, zero-trust ITF replay!)
+-- Native design-challenge probes against BUGGY escrow (rounding arbitrage, reentrancy bypass, zero-trust ITF replay)
 def buggyEscrowRoundingProbe : Strengthening.DesignChallengeProbe :=
   Strengthening.DesignChallengeProbe.ofRoundingArbitrage
     "escrow-floor-fee-rounding" escrowFloorFeeRoundingLaw "buggy-escrow"
@@ -290,7 +290,7 @@ theorem buggy_escrow_itf_disproved :
     (CheckedSystem.ofForwardStep "buggy-escrow" escrowIsInit buggyEscrowStep)
     decodeEscrowItfState decodeEscrowItfAction [escrowReentrancyItfTrace] {} _ _ _ rfl
 
-/-! ## 4. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+/-! ## 4. Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
 
 private def escrowBoolInv (s : EscrowState) : Bool :=
   decide (s.released ≤ s.deposited) && decide (s.unapprovedReleased ≤ s.dualControlCap)

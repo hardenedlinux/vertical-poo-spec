@@ -192,7 +192,7 @@ theorem hardenedAmm_reachable_preserves_invariant :
   | step _ hStep ih =>
       exact hardenedAmmStep_preserves_invariant _ _ _ ih hStep
 
-/-! ## 5. Declarative `LeanPoo.Business` Spec & Native Wave 15 Design Laws -/
+/-! ## 5. Declarative `LeanPoo.Business` Spec & Native Design Laws -/
 
 def ammBusinessSpec : BusinessSpec AmmState AmmAction where
   name := "financial-amm-conservation-spec"
@@ -212,7 +212,7 @@ def ammBusinessSpec : BusinessSpec AmmState AmmAction where
   assumptions := ["pool-reserves-initialized-positive"]
   guarantees := ["constant-product-unbounded", "self-transfer-aliasing-conservation"]
 
-/-- Native Wave 15 `rounding_law`: split swaps MUST NOT extract strictly higher
+/-- Native `rounding_law`: split swaps MUST NOT extract strictly higher
 `userOutX` than a single atomic swap (`direction: higher`). -/
 def ammSwapRoundingLaw : RoundingArbitrageLaw AmmState AmmAction :=
   rounding_law "amm-split-swap-rounding-drainage" (s : AmmState)
@@ -220,7 +220,7 @@ def ammSwapRoundingLaw : RoundingArbitrageLaw AmmState AmmAction :=
     direction: higher
     severity: "critical"
 
-/-- Native Wave 15 `reentrancy_law`: aliased self-transfer (`fromA == toA`)
+/-- Native `reentrancy_law`: aliased self-transfer (`fromA == toA`)
 MUST NOT inflate total ledger supply. -/
 def ammSelfTransferAliasingLaw : ReentrancyInteractionLaw AmmState AmmAction :=
   reentrancy_law "amm-self-transfer-aliasing-inflation" (a : AmmAction) (s0 : AmmState) (s1 : AmmState)

@@ -3,7 +3,7 @@
   SPDX-License-Identifier: LGPL-2.1-or-later
 
   Dafny Hard-Cases Production Suite #3 (Financial Services):
-  Live Wave 16 Multi-Step Auto-Seeding (`Oracle.collectReachableSeeds`) ×
+  Multi-Step Auto-Seeding (`Oracle.collectReachableSeeds`) ×
   `"overlay-backward"` Threat Catalog & Dynamic JSON-POO Scheduling.
 -/
 
@@ -19,7 +19,7 @@ open LeanPoo.Challenge
 /-! ## 1. Multi-Step Auto-Seeded Prefixes (`Oracle.collectReachableSeeds`) -/
 
 /-- Notice that at `lendingInitState` (`collateral = 0, debt = 0`), neither
-`borrow` nor `liquidate` is enabled! Wave 16 `Oracle.collectReachableSeeds`
+`borrow` nor `liquidate` is enabled! `Oracle.collectReachableSeeds`
 automatically discovers reachable multi-step prefixes (`deposit 300`,
 `deposit 300 → borrow ...`) in Lean's kernel without hand-crafted seeds. -/
 def buggyLendingAutoSeeds : List (AttackTrace LendingState LendingAction) :=
@@ -160,7 +160,7 @@ theorem buggy_lending_overlay_catalog_disproved :
     buggyLendingBackSys buggyLendingFiniteStates encodeLendingTrace
     lendingOverlayPolicy {} _ rfl
 
-/-! ## 4. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+/-! ## 4. Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
 
 private def weakLendingInv (s : LendingState) : Bool := !s.healthySeized
 
