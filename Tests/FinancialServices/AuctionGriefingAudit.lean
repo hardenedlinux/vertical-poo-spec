@@ -6,6 +6,7 @@
   (Auction Push-vs-Pull Griefing DoS & Unbounded Escrow Conservation).
 -/
 
+import LeanPoo.FFI.EvolutionExports
 import Productions.FinancialServices.AuctionGriefingFixture
 
 namespace VerticalPooSpec.Tests.FinancialServices.AuctionGriefingAudit
@@ -69,6 +70,60 @@ private def auctionC4Graph : LeanPoo.Evolution.EvolutionGraph :=
         ("overlayPatch", Lean.Json.mkObj [("prototypes", .arr #[])]) ]]) with
   | .ok [p] => p.verdict == .kernelTampered
   | _ => false
+
+/-! ## Live Diamond-DAG Crossover, Certified Pareto Frontier & Evolution FFI -/
+
+private def auctionBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
+  let kd := "sha256:vps-auction-kernel-v1"
+  let f0 : LeanPoo.Evolution.GenerationFloor :=
+    { minDepth := 12, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] }
+  let nA : LeanPoo.Evolution.LineageNode :=
+    { nodeId := "auction-depth", parentId? := some "gen-0", generation := 1, kernelDigest := kd
+      floor := { minDepth := 20, minExpanded := 512, minHeldOut := 2
+                 requiredPrototypes := ["witness-replay", "non-interference"] }
+      archive := [{ defectId := "auction-push-dos", kernelCertified := true, eliminatedAfter := true }] }
+  let nB : LeanPoo.Evolution.LineageNode :=
+    { nodeId := "auction-replay", parentId? := some "gen-0", generation := 1, kernelDigest := kd
+      floor := { minDepth := 12, minExpanded := 2048, minHeldOut := 4
+                 requiredPrototypes := ["witness-replay", "monotonic-evolution"] }
+      archive := [{ defectId := "auction-sealed-bid-leak", kernelCertified := true, eliminatedAfter := true }] }
+  let eA : LeanPoo.Evolution.LineageEdge :=
+    { fromId := "gen-0", toId := "auction-depth", rationale := "deepen auction griefing"
+      step := { generation := 1
+                boundary := { kernelDigestBefore := kd, kernelDigestAfter := kd, sealedConstraintsPreserved := true }
+                floorBefore := f0, floorAfter := nA.floor, priorArchive := [], newlyDiscovered := nA.archive } }
+  let eB : LeanPoo.Evolution.LineageEdge :=
+    { fromId := "gen-0", toId := "auction-replay", rationale := "broaden auction replay"
+      step := { generation := 1
+                boundary := { kernelDigestBefore := kd, kernelDigestAfter := kd, sealedConstraintsPreserved := true }
+                floorBefore := f0, floorAfter := nB.floor, priorArchive := [], newlyDiscovered := nB.archive } }
+  match auctionC4Graph.admitEdge nA eA with
+  | .admitted g1 =>
+      match g1.admitEdge nB eB with
+      | .admitted g2 => g2
+      | .rejected _ _ => g1
+  | .rejected _ _ => auctionC4Graph
+
+#guard match auctionBranchGraph.admitCrossoverEdge "auction-depth" "auction-replay" "auction-merge" "auction-xover"
+    "recombine auction depth + replay"
+    { minDepth := 22, minExpanded := 2048, minHeldOut := 4
+      requiredPrototypes := ["witness-replay", "non-interference", "monotonic-evolution"] }
+    (Lean.Json.mkObj []) [{ defectId := "auction-join-certified", kernelCertified := true, eliminatedAfter := true }] 1 with
+  | .admitted g' =>
+      g'.allEdgesCertified &&
+      (g'.certifiedParetoFrontier.map (·.nodeId)) == ["auction-merge"]
+  | .rejected _ _ => false
+
+#guard match Lean.Json.parse (LeanPoo.FFI.exportEvolutionVerifyGraph
+    (Lean.Json.mkObj
+      [ ("rootId", .str "gen-0"),
+        ("nodes", .arr #[
+          Lean.Json.mkObj [("nodeId", .str "gen-0"), ("kernelDigest", .str "sha256:vps-auction-kernel-v1"),
+            ("floor", Lean.Json.mkObj [("minDepth", .num 12), ("minExpanded", .num 512), ("minHeldOut", .num 2),
+              ("requiredPrototypes", .arr #[.str "witness-replay"])])]]),
+        ("edges", .arr #[]) ]).compress) with
+  | .ok j => (j.getObjValAs? (List String) "paretoFrontierIds").toOption == some ["gen-0"]
+  | .error _ => false
 
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_step_preserves_conservation
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_reachable_preserves_conservation

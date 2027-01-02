@@ -7,6 +7,7 @@
   Auto-Seeding & `"overlay-backward"` Threat Catalogs).
 -/
 
+import LeanPoo.FFI.EvolutionExports
 import Productions.FinancialServices.LendingLiquidationFixture
 
 namespace VerticalPooSpec.Tests.FinancialServices.LendingLiquidationAudit
@@ -72,6 +73,60 @@ private def lendingC4Graph : LeanPoo.Evolution.EvolutionGraph :=
         ("overlayPatch", Lean.Json.mkObj [("maxDepth", .num 4)]) ]]) with
   | .ok [p] => p.verdict == .kernelTampered
   | _ => false
+
+/-! ## Live Diamond-DAG Crossover, Certified Pareto Frontier & Evolution FFI -/
+
+private def lendingBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
+  let kd := "sha256:vps-lending-kernel-v1"
+  let f0 : LeanPoo.Evolution.GenerationFloor :=
+    { minDepth := 12, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] }
+  let nA : LeanPoo.Evolution.LineageNode :=
+    { nodeId := "lending-depth", parentId? := some "gen-0", generation := 1, kernelDigest := kd
+      floor := { minDepth := 20, minExpanded := 512, minHeldOut := 2
+                 requiredPrototypes := ["witness-replay", "non-interference"] }
+      archive := [{ defectId := "lending-dust-interest", kernelCertified := true, eliminatedAfter := true }] }
+  let nB : LeanPoo.Evolution.LineageNode :=
+    { nodeId := "lending-replay", parentId? := some "gen-0", generation := 1, kernelDigest := kd
+      floor := { minDepth := 12, minExpanded := 2048, minHeldOut := 4
+                 requiredPrototypes := ["witness-replay", "monotonic-evolution"] }
+      archive := [{ defectId := "lending-liskov-liq", kernelCertified := true, eliminatedAfter := true }] }
+  let eA : LeanPoo.Evolution.LineageEdge :=
+    { fromId := "gen-0", toId := "lending-depth", rationale := "deepen lending liquidation"
+      step := { generation := 1
+                boundary := { kernelDigestBefore := kd, kernelDigestAfter := kd, sealedConstraintsPreserved := true }
+                floorBefore := f0, floorAfter := nA.floor, priorArchive := [], newlyDiscovered := nA.archive } }
+  let eB : LeanPoo.Evolution.LineageEdge :=
+    { fromId := "gen-0", toId := "lending-replay", rationale := "broaden lending replay"
+      step := { generation := 1
+                boundary := { kernelDigestBefore := kd, kernelDigestAfter := kd, sealedConstraintsPreserved := true }
+                floorBefore := f0, floorAfter := nB.floor, priorArchive := [], newlyDiscovered := nB.archive } }
+  match lendingC4Graph.admitEdge nA eA with
+  | .admitted g1 =>
+      match g1.admitEdge nB eB with
+      | .admitted g2 => g2
+      | .rejected _ _ => g1
+  | .rejected _ _ => lendingC4Graph
+
+#guard match lendingBranchGraph.admitCrossoverEdge "lending-depth" "lending-replay" "lending-merge" "lending-xover"
+    "recombine lending depth + replay"
+    { minDepth := 22, minExpanded := 2048, minHeldOut := 4
+      requiredPrototypes := ["witness-replay", "non-interference", "monotonic-evolution"] }
+    (Lean.Json.mkObj []) [{ defectId := "lending-join-certified", kernelCertified := true, eliminatedAfter := true }] 1 with
+  | .admitted g' =>
+      g'.allEdgesCertified &&
+      (g'.certifiedParetoFrontier.map (·.nodeId)) == ["lending-merge"]
+  | .rejected _ _ => false
+
+#guard match Lean.Json.parse (LeanPoo.FFI.exportEvolutionVerifyGraph
+    (Lean.Json.mkObj
+      [ ("rootId", .str "gen-0"),
+        ("nodes", .arr #[
+          Lean.Json.mkObj [("nodeId", .str "gen-0"), ("kernelDigest", .str "sha256:vps-lending-kernel-v1"),
+            ("floor", Lean.Json.mkObj [("minDepth", .num 12), ("minExpanded", .num 512), ("minHeldOut", .num 2),
+              ("requiredPrototypes", .arr #[.str "witness-replay"])])]]),
+        ("edges", .arr #[]) ]).compress) with
+  | .ok j => (j.getObjValAs? (List String) "paretoFrontierIds").toOption == some ["gen-0"]
+  | .error _ => false
 
 #print axioms buggy_lending_split_borrow_zero_interest
 #print axioms hardened_interest_subadditive_unbounded

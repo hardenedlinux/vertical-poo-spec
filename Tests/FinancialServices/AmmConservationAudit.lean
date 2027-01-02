@@ -1,3 +1,4 @@
+import LeanPoo.FFI.EvolutionExports
 import Productions.FinancialServices.AmmConservationFixture
 
 /-!
@@ -55,6 +56,60 @@ private def ammC4Graph : LeanPoo.Evolution.EvolutionGraph :=
         ("overlayPatch", Lean.Json.mkObj [("roundingMode", .str "floor")]) ]]) with
   | .ok [p] => p.verdict == .kernelTampered
   | _ => false
+
+/-! ## Live Diamond-DAG Crossover, Certified Pareto Frontier & Evolution FFI -/
+
+private def ammBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
+  let kd := "sha256:vps-amm-kernel-v1"
+  let f0 : LeanPoo.Evolution.GenerationFloor :=
+    { minDepth := 12, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] }
+  let nA : LeanPoo.Evolution.LineageNode :=
+    { nodeId := "amm-depth", parentId? := some "gen-0", generation := 1, kernelDigest := kd
+      floor := { minDepth := 20, minExpanded := 512, minHeldOut := 2
+                 requiredPrototypes := ["witness-replay", "non-interference"] }
+      archive := [{ defectId := "amm-dust-drain", kernelCertified := true, eliminatedAfter := true }] }
+  let nB : LeanPoo.Evolution.LineageNode :=
+    { nodeId := "amm-replay", parentId? := some "gen-0", generation := 1, kernelDigest := kd
+      floor := { minDepth := 12, minExpanded := 2048, minHeldOut := 4
+                 requiredPrototypes := ["witness-replay", "monotonic-evolution"] }
+      archive := [{ defectId := "amm-self-alias", kernelCertified := true, eliminatedAfter := true }] }
+  let eA : LeanPoo.Evolution.LineageEdge :=
+    { fromId := "gen-0", toId := "amm-depth", rationale := "deepen AMM invariant"
+      step := { generation := 1
+                boundary := { kernelDigestBefore := kd, kernelDigestAfter := kd, sealedConstraintsPreserved := true }
+                floorBefore := f0, floorAfter := nA.floor, priorArchive := [], newlyDiscovered := nA.archive } }
+  let eB : LeanPoo.Evolution.LineageEdge :=
+    { fromId := "gen-0", toId := "amm-replay", rationale := "broaden AMM replay"
+      step := { generation := 1
+                boundary := { kernelDigestBefore := kd, kernelDigestAfter := kd, sealedConstraintsPreserved := true }
+                floorBefore := f0, floorAfter := nB.floor, priorArchive := [], newlyDiscovered := nB.archive } }
+  match ammC4Graph.admitEdge nA eA with
+  | .admitted g1 =>
+      match g1.admitEdge nB eB with
+      | .admitted g2 => g2
+      | .rejected _ _ => g1
+  | .rejected _ _ => ammC4Graph
+
+#guard match ammBranchGraph.admitCrossoverEdge "amm-depth" "amm-replay" "amm-merge" "amm-xover"
+    "recombine AMM depth + replay"
+    { minDepth := 22, minExpanded := 2048, minHeldOut := 4
+      requiredPrototypes := ["witness-replay", "non-interference", "monotonic-evolution"] }
+    (Lean.Json.mkObj []) [{ defectId := "amm-join-certified", kernelCertified := true, eliminatedAfter := true }] 1 with
+  | .admitted g' =>
+      g'.allEdgesCertified &&
+      (g'.certifiedParetoFrontier.map (·.nodeId)) == ["amm-merge"]
+  | .rejected _ _ => false
+
+#guard match Lean.Json.parse (LeanPoo.FFI.exportEvolutionVerifyGraph
+    (Lean.Json.mkObj
+      [ ("rootId", .str "gen-0"),
+        ("nodes", .arr #[
+          Lean.Json.mkObj [("nodeId", .str "gen-0"), ("kernelDigest", .str "sha256:vps-amm-kernel-v1"),
+            ("floor", Lean.Json.mkObj [("minDepth", .num 12), ("minExpanded", .num 512), ("minHeldOut", .num 2),
+              ("requiredPrototypes", .arr #[.str "witness-replay"])])]]),
+        ("edges", .arr #[]) ]).compress) with
+  | .ok j => (j.getObjValAs? (List String) "paretoFrontierIds").toOption == some ["gen-0"]
+  | .error _ => false
 
 /-! ## Kernel Axiom Audit (`0 sorryAx`, `0 Lean.ofReduceBool`, `0 SMT`) -/
 
