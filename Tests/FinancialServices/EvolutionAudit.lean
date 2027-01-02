@@ -14,9 +14,13 @@
 
 import LeanPoo.Evolution
 import LeanPoo.Verification.CapabilityGate
+import LeanPoo.Verification.SpecSoundness
+import LeanPoo.Verification.PrototypeMixin
 import LeanPoo.FFI.EvolutionExports
 import LeanPoo.FFI.EvolutionCheckpointExports
 import LeanPoo.FFI.CapabilityGateExports
+import LeanPoo.FFI.SpecSoundnessExports
+import LeanPoo.FFI.PrototypeMixinExports
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
@@ -465,7 +469,11 @@ def verifyFinancialEvolution
                                                 ("mandatoryTriggers", .arr #[.str "adaptive-overlay"]),
                                                 ("requiredObligations", .arr #[.str "kernelDigest", .str "releaseGatePolicy"]),
                                                 ("entrypoints", .arr #[.str "LeanPoo.Evolution.ReleaseGate"]),
-                                                ("minimalTemplate", .str "{\"mode\":\"enabled\",\"rationale\":\"...\",\"targetHazards\":[\"...\"],\"providedObligations\":[\"kernelDigest\",\"releaseGatePolicy\"]}"),
+                                                ("minimalTemplate", Json.mkObj
+                                                  [ ("mode", .str "enabled"),
+                                                    ("rationale", .str "<why KONT reasoning evolution is needed>"),
+                                                    ("targetHazards", .arr #[.str "<hazard>"]),
+                                                    ("providedObligations", .arr #[.str "kernelDigest", .str "releaseGatePolicy"]) ]),
                                                 ("hardChecksEnforced", .arr #[.str "no-bare-boolean-escape"]) ]) ]) ]
                                     let finCapBareRej :=
                                       !(evaluateCapabilityGateE [finCapExt] ["adaptive-overlay"] []
@@ -482,9 +490,37 @@ def verifyFinancialEvolution
                                           ("observedTriggers", .arr #[.str "adaptive-overlay"]),
                                           ("verifiedTheorems", .arr #[]),
                                           ("decisions", finCapOkDec) ]).compress
+                                    let ffiSpecResp := exportSpecEvaluateSoundness
+                                      (Json.mkObj
+                                        [ ("extensions", .arr #[]),
+                                          ("claim", Json.mkObj
+                                            [ ("targetId", .str s!"{tag}-fin"),
+                                              ("premiseWitnessCount", .num 2),
+                                              ("uninhabitedPremises", .arr #[]),
+                                              ("mutantRefutationCount", .num 2),
+                                              ("hostDifferentialMismatches", .num 0),
+                                              ("providedWitnessClasses", .arr #[]) ]) ]).compress
+                                    let finBaseJson := Json.mkObj
+                                      [ ("baseId", .str "base-financial-conservation"),
+                                        ("description", .str "60-70% financial conservation & authorization backbone."),
+                                        ("prototype", Json.mkObj
+                                          [ ("$sealed", .arr #[.str "valueConservation"]),
+                                            ("valueConservation", .bool true),
+                                            ("activeInvariants+", .arr #[.str "conservation-law"]) ]) ]
+                                    let ffiMixinResp := exportMixinComposeAndEvaluate
+                                      (Json.mkObj
+                                        [ ("projectId", .str s!"{tag}-fin"),
+                                          ("baseCatalog", .arr #[finBaseJson]),
+                                          ("mixinCatalog", .arr #[]),
+                                          ("selectedBases", .arr #[.str "base-financial-conservation"]),
+                                          ("observedTriggers", .arr #[]),
+                                          ("mixinDecisions", Json.mkObj []),
+                                          ("specialization", Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]) ]).compress
                                     let capOk := finCapBareRej &&
                                       (ffiCapResp.splitOn "\"admitted\":true").length > 1 &&
-                                      (ffiCapResp.splitOn "\"leanpoo.capability-gate-verdict.v1\"").length > 1
+                                      (ffiCapResp.splitOn "\"leanpoo.capability-gate-verdict.v1\"").length > 1 &&
+                                      (ffiSpecResp.splitOn "\"admitted\":true").length > 1 &&
+                                      (ffiMixinResp.splitOn "\"admitted\":true").length > 1
                                     dOk && mOk && cRej && rgOk && rgDenyOk && capOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
                                       (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
