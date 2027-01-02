@@ -132,6 +132,53 @@ private def ammBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
     | .rejected _ _ => false
   chainOk.verdict == .improved && chainTamper.verdict == .kernelTampered && badXover && okXover
 
+#guard
+  let kd := "sha256:vps-amm-kernel-v1"
+  match LeanPoo.Evolution.registerPrototypeE LeanPoo.Evolution.PrototypeRegistry.empty
+      "amm-base" ammC4BaseCfg true with
+  | .error _ => false
+  | .ok reg0 =>
+      let sealedFail := !(LeanPoo.Evolution.registerPrototypeE reg0 "amm-base"
+        (Lean.Json.mkObj [("maxDepth", .num 99)]) false).isOk
+      let mixinA := Lean.Json.mkObj
+        [ ("extends", .str "amm-base"), ("maxDepth", .num 16), ("prototypes+", .arr #[.str "non-interference"]) ]
+      let mixinB := Lean.Json.mkObj
+        [ ("extends", .str "amm-base"), ("maxExpanded", .num 1024), ("minHeldOut", .num 4),
+          ("prototypes+", .arr #[.str "monotonic-evolution"]) ]
+      match LeanPoo.Evolution.registerPrototypeE reg0 "amm-mixin-a" mixinA false with
+      | .error _ => false
+      | .ok reg1 =>
+          match LeanPoo.Evolution.registerPrototypeE reg1 "amm-mixin-b" mixinB false with
+          | .error _ => false
+          | .ok reg2 =>
+              let rogueBypass :=
+                (LeanPoo.Evolution.evaluateRegistryOverlayTransition reg2 "amm-base" "amm-rogue"
+                  (Lean.Json.mkObj [("maxDepth", .num 32), ("maxExpanded", .num 2048), ("minHeldOut", .num 6),
+                    ("prototypes", .arr #[.str "witness-replay", .str "rogue"])])
+                  (Lean.Json.mkObj []) false kd 1 []
+                  [{ defectId := "amm-rogue", kernelCertified := true, eliminatedAfter := true }]).verdict == .kernelTampered
+              let diamondDef := Lean.Json.mkObj
+                [ ("extends", .arr #[.str "amm-mixin-a", .str "amm-mixin-b"]),
+                  ("maxDepth", .num 20), ("maxExpanded", .num 2048), ("minHeldOut", .num 5),
+                  ("prototypes+", .arr #[.str "amm-diamond-audit"]) ]
+              let admitOk := match ammC4Graph.admitRegistryExtensionEdge reg2 "gen-0" "amm-reg-diamond"
+                  "amm-reg-trace" "dynamic diamond AMM prototype" "amm-base" "amm-diamond"
+                  diamondDef (Lean.Json.mkObj [("maxDepth", .num 24)]) true
+                  [{ defectId := "amm-reg-certified", kernelCertified := true, eliminatedAfter := true }] 0 with
+                | (.admitted g', some reg') =>
+                    g'.allEdgesCertified && reg'.isSealed "amm-diamond" &&
+                    (let req := Lean.Json.mkObj
+                      [ ("graph", ammC4Graph.toJson), ("registry", reg2.toJson),
+                        ("parentId", .str "gen-0"), ("childId", .str "amm-ffi-diamond"),
+                        ("reasoningTraceId", .str "amm-ffi-trace"), ("rationale", .str "ffi registry admission"),
+                        ("basePrototype", .str "amm-base"), ("candidatePrototype", .str "amm-ffi-proto"),
+                        ("candidateDefinition", diamondDef), ("sealCandidate", .bool true),
+                        ("newlyDiscovered", .arr #[Lean.Json.mkObj [("defectId", .str "amm-ffi-w"),
+                          ("kernelCertified", .bool true), ("eliminatedAfter", .bool true)]]) ]
+                     ((LeanPoo.FFI.exportEvolutionAdmitRegistryEdge req.compress).splitOn "\"admitted\":true").length > 1)
+                | _ => false
+              sealedFail && rogueBypass && admitOk
+
 /-! ## Kernel Axiom Audit (`0 sorryAx`, `0 Lean.ofReduceBool`, `0 SMT`) -/
 
 #print axioms buggy_amm_ceil_rounding_breaks_k

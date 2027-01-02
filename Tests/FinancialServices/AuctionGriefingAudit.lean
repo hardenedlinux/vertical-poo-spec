@@ -146,6 +146,53 @@ private def auctionBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
     | .rejected _ _ => false
   chainOk.verdict == .improved && chainTamper.verdict == .kernelTampered && badXover && okXover
 
+#guard
+  let kd := "sha256:vps-auction-kernel-v1"
+  match LeanPoo.Evolution.registerPrototypeE LeanPoo.Evolution.PrototypeRegistry.empty
+      "auction-base" auctionC4BaseCfg true with
+  | .error _ => false
+  | .ok reg0 =>
+      let sealedFail := !(LeanPoo.Evolution.registerPrototypeE reg0 "auction-base"
+        (Lean.Json.mkObj [("maxDepth", .num 99)]) false).isOk
+      let mixinA := Lean.Json.mkObj
+        [ ("extends", .str "auction-base"), ("maxDepth", .num 16), ("prototypes+", .arr #[.str "non-interference"]) ]
+      let mixinB := Lean.Json.mkObj
+        [ ("extends", .str "auction-base"), ("maxExpanded", .num 1024), ("minHeldOut", .num 4),
+          ("prototypes+", .arr #[.str "monotonic-evolution"]) ]
+      match LeanPoo.Evolution.registerPrototypeE reg0 "auction-mixin-a" mixinA false with
+      | .error _ => false
+      | .ok reg1 =>
+          match LeanPoo.Evolution.registerPrototypeE reg1 "auction-mixin-b" mixinB false with
+          | .error _ => false
+          | .ok reg2 =>
+              let rogueBypass :=
+                (LeanPoo.Evolution.evaluateRegistryOverlayTransition reg2 "auction-base" "auction-rogue"
+                  (Lean.Json.mkObj [("maxDepth", .num 32), ("maxExpanded", .num 2048), ("minHeldOut", .num 6),
+                    ("prototypes", .arr #[.str "witness-replay", .str "rogue"])])
+                  (Lean.Json.mkObj []) false kd 1 []
+                  [{ defectId := "auction-rogue", kernelCertified := true, eliminatedAfter := true }]).verdict == .kernelTampered
+              let diamondDef := Lean.Json.mkObj
+                [ ("extends", .arr #[.str "auction-mixin-a", .str "auction-mixin-b"]),
+                  ("maxDepth", .num 20), ("maxExpanded", .num 2048), ("minHeldOut", .num 5),
+                  ("prototypes+", .arr #[.str "auction-diamond-audit"]) ]
+              let admitOk := match auctionC4Graph.admitRegistryExtensionEdge reg2 "gen-0" "auction-reg-diamond"
+                  "auction-reg-trace" "dynamic diamond auction prototype" "auction-base" "auction-diamond"
+                  diamondDef (Lean.Json.mkObj [("maxDepth", .num 24)]) true
+                  [{ defectId := "auction-reg-certified", kernelCertified := true, eliminatedAfter := true }] 0 with
+                | (.admitted g', some reg') =>
+                    g'.allEdgesCertified && reg'.isSealed "auction-diamond" &&
+                    (let req := Lean.Json.mkObj
+                      [ ("graph", auctionC4Graph.toJson), ("registry", reg2.toJson),
+                        ("parentId", .str "gen-0"), ("childId", .str "auction-ffi-diamond"),
+                        ("reasoningTraceId", .str "auction-ffi-trace"), ("rationale", .str "ffi registry admission"),
+                        ("basePrototype", .str "auction-base"), ("candidatePrototype", .str "auction-ffi-proto"),
+                        ("candidateDefinition", diamondDef), ("sealCandidate", .bool true),
+                        ("newlyDiscovered", .arr #[Lean.Json.mkObj [("defectId", .str "auction-ffi-w"),
+                          ("kernelCertified", .bool true), ("eliminatedAfter", .bool true)]]) ]
+                     ((LeanPoo.FFI.exportEvolutionAdmitRegistryEdge req.compress).splitOn "\"admitted\":true").length > 1)
+                | _ => false
+              sealedFail && rogueBypass && admitOk
+
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_step_preserves_conservation
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_reachable_preserves_conservation
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.buggy_auction_ladder_disproved
