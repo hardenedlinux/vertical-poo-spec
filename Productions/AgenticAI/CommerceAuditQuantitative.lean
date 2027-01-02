@@ -346,4 +346,77 @@ theorem commerce_hardened_preserves_legitimate_split_liveness :
       sFinal.spent = 9000 ∧ sFinal.spent ≤ sFinal.rootCap :=
   ⟨{ rootCap := 10000, spent := 9000, txCount := 2 }, rfl, rfl, by decide⟩
 
+/-! ## 11. Live Wave 14 `LeanPoo.Challenge` `"design-challenge"` Wiring -/
+
+private def commerceSpendInit : CommerceSpendState :=
+  { rootCap := 10000, spent := 0, txCount := 0 }
+
+private def commerceSpendIsInit (s : CommerceSpendState) : Bool := s == commerceSpendInit
+
+private def commerceStepFromOpt (f : CommerceSpendState → Nat → Option CommerceSpendState)
+    (s : CommerceSpendState) : List (Nat × CommerceSpendState) :=
+  [12000, 7000, 5000, 4000].filterMap fun amt =>
+    (f s amt).map fun s' => (amt, s')
+
+def commerceSplitBypassLaw : LeanPoo.Business.SplitBypassLaw CommerceSpendState Nat :=
+  { name := "agentic-commerce-split-smurfing"
+    isBypass := fun s0 s1 _ => s1.spent > s0.rootCap
+    severity := "critical" }
+
+def commerceSpendSpec : LeanPoo.Business.BusinessSpec CommerceSpendState Nat where
+  name := "agentic-commerce-cumulative-spend"
+  protocol :=
+    { inv := fun s => s.spent ≤ s.rootCap
+      authorized := fun s amt => s.spent + amt ≤ s.rootCap
+      transition := fun s amt s' => s' = { s with spent := s.spent + amt, txCount := s.txCount + 1 }
+      step_sound := fun _ _ _ _ hAuth hEq => by subst hEq; exact hAuth }
+  threats := [{ name := "commerce-cap-exceeded", isAttack := fun s => s.spent > s.rootCap }]
+
+def commerceLegitimateGoal : LeanPoo.Business.WorkflowGoal CommerceSpendState :=
+  { name := "legitimate-split-commerce-checkout"
+    isReached := fun s => s.spent == 9000 && s.spent ≤ s.rootCap
+    description := "Two legitimate split orders (4000 + 5000) settle under 10000 root cap" }
+
+private def commerceSplitSeeds : List (LeanPoo.Verification.AttackTrace CommerceSpendState Nat) :=
+  [{ initial := commerceSpendInit, steps := [] }]
+
+private def encodeCommerceSplitWit (w : LeanPoo.Challenge.Oracle.SplitBypassWitness CommerceSpendState Nat) :
+    Lean.Json :=
+  Lean.Json.mkObj [("splitSteps", Lean.toJson w.splitSteps.length)]
+
+def commerceBuggySplitDesignProbe : LeanPoo.Challenge.Strengthening.DesignChallengeProbe :=
+  LeanPoo.Challenge.Strengthening.DesignChallengeProbe.ofSplitBypass
+    "commerce-split-smurfing" commerceSplitBypassLaw "buggy-per-tx-commerce"
+    commerceSpendIsInit (commerceStepFromOpt buggyPerTxCommerceStep)
+    commerceSplitSeeds [(12000, [7000, 5000])] encodeCommerceSplitWit
+
+def commerceHardenedSplitDesignProbe : LeanPoo.Challenge.Strengthening.DesignChallengeProbe :=
+  LeanPoo.Challenge.Strengthening.DesignChallengeProbe.ofSplitBypass
+    "commerce-split-smurfing" commerceSplitBypassLaw "hardened-cumulative-commerce"
+    commerceSpendIsInit (commerceStepFromOpt hardenedCumulativeCommerceStep)
+    commerceSplitSeeds [(12000, [7000, 5000])] encodeCommerceSplitWit
+
+def commerceHardenedLivenessDesignProbe : LeanPoo.Challenge.Strengthening.DesignChallengeProbe :=
+  LeanPoo.Challenge.Strengthening.DesignChallengeProbe.ofWorkflowLiveness
+    "commerce-legitimate-split-liveness" commerceSpendSpec "hardened-cumulative-commerce"
+    commerceSpendIsInit (commerceStepFromOpt hardenedCumulativeCommerceStep)
+    [commerceSpendInit] commerceLegitimateGoal
+
+def commerceDesignChallengeOk : Bool :=
+  let overlay := Lean.Json.mkObj [("prototypes+", .arr #[.str "design-challenge"])]
+  let buggyCaught :=
+    match LeanPoo.Challenge.runJsonPrototypeChain LeanPoo.Challenge.defaultPipeline
+        { commerceChallengeTarget with designChallenges := [commerceBuggySplitDesignProbe] }
+        [overlay] with
+    | .ok rep => !rep.overallPassed
+    | .error _ => false
+  let hardenedPasses :=
+    match LeanPoo.Challenge.runJsonPrototypeChain LeanPoo.Challenge.defaultPipeline
+        { commerceChallengeTarget with
+          designChallenges := [commerceHardenedSplitDesignProbe, commerceHardenedLivenessDesignProbe] }
+        [overlay] with
+    | .ok rep => rep.overallPassed && rep.results.any fun s => s.name == "design-challenge"
+    | .error _ => false
+  buggyCaught && hardenedPasses
+
 end VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
