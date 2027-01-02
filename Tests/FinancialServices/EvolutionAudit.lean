@@ -13,13 +13,16 @@
 -/
 
 import LeanPoo.Evolution
+import LeanPoo.Verification.CapabilityGate
 import LeanPoo.FFI.EvolutionExports
 import LeanPoo.FFI.EvolutionCheckpointExports
+import LeanPoo.FFI.CapabilityGateExports
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
 open Lean (Json)
 open LeanPoo.Evolution
+open LeanPoo.Verification
 open LeanPoo.FFI
 
 /-- Execute the full `VariantAlgebra` + `SweepAdmission` + `LineageAudit` + FFI
@@ -454,7 +457,35 @@ def verifyFinancialEvolution
                                           ("mergedCheckpointId", .str s!"{tag}-ffi-rg"),
                                           ("mergedSessionId", .str s!"{tag}-ffi-srg"),
                                           ("baseline", cp0.toJson) ]).compress
-                                    dOk && mOk && cRej && rgOk && rgDenyOk &&
+                                    let finCapExt := Json.mkObj
+                                      [ ("requiredSlots+", .arr #[.str "kont"]),
+                                        ("slotSpecs", Json.mkObj
+                                          [ ("kont", Json.mkObj
+                                              [ ("whenToUse", .str "Enable KONT reasoning evolution for financial C4 policy hardening."),
+                                                ("mandatoryTriggers", .arr #[.str "adaptive-overlay"]),
+                                                ("requiredObligations", .arr #[.str "kernelDigest", .str "releaseGatePolicy"]),
+                                                ("entrypoints", .arr #[.str "LeanPoo.Evolution.ReleaseGate"]),
+                                                ("minimalTemplate", .str "{\"mode\":\"enabled\",\"rationale\":\"...\",\"targetHazards\":[\"...\"],\"providedObligations\":[\"kernelDigest\",\"releaseGatePolicy\"]}"),
+                                                ("hardChecksEnforced", .arr #[.str "no-bare-boolean-escape"]) ]) ]) ]
+                                    let finCapBareRej :=
+                                      !(evaluateCapabilityGateE [finCapExt] ["adaptive-overlay"] []
+                                          (Json.mkObj [("kont", .bool false)]) s!"{tag}.cg.bare").isOk
+                                    let finCapOkDec := Json.mkObj
+                                      [ ("kont", Json.mkObj
+                                          [ ("mode", .str "enabled"),
+                                            ("rationale", .str "Enable KONT for financial policy evolution and release gating."),
+                                            ("targetHazards", .arr #[.str "floor-weakening"]),
+                                            ("providedObligations", .arr #[.str "kernelDigest", .str "releaseGatePolicy"]) ]) ]
+                                    let ffiCapResp := exportCapabilityEvaluateGate
+                                      (Json.mkObj
+                                        [ ("extensions", .arr #[finCapExt]),
+                                          ("observedTriggers", .arr #[.str "adaptive-overlay"]),
+                                          ("verifiedTheorems", .arr #[]),
+                                          ("decisions", finCapOkDec) ]).compress
+                                    let capOk := finCapBareRej &&
+                                      (ffiCapResp.splitOn "\"admitted\":true").length > 1 &&
+                                      (ffiCapResp.splitOn "\"leanpoo.capability-gate-verdict.v1\"").length > 1
+                                    dOk && mOk && cRej && rgOk && rgDenyOk && capOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
                                       (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
                                       (ffiGateResp.splitOn "\"leanpoo.release-verdict.v1\"").length > 1 &&
