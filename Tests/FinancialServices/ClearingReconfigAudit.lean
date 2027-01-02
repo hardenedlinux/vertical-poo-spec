@@ -57,6 +57,28 @@ def mixedProductionEvents : List ClearingEvent :=
   | .ok pipe => (pipe.run clearingChallengeTarget).overallPassed
   | .error _ => false
 
+/-! ## 3b. Quantitative Pool Isolation, Dual-Sided Gate, Behavioral Contract & C4 JSON-POO Chain -/
+
+#guard (LeanPoo.Challenge.evalPoolIsolationSamples "clearing-pool" clearingPoolSamples).isPassed == true
+#guard (LeanPoo.Challenge.evalDualSidedGate clearingDualSidedGateBundle).isPassed == true
+#guard (LeanPoo.Challenge.evalDualSidedGate { clearingDualSidedGateBundle with stormMutantKilled := false }).statusTag == "translator-trap"
+#guard (LeanPoo.Challenge.evalPhaseBarrierMatrix clearingPhaseMatrixBundle).isPassed == true
+#guard (LeanPoo.Challenge.evalBehavioralContract clearingBehavioralBundle).isPassed == true
+#guard (LeanPoo.Challenge.evalBehavioralContract { clearingBehavioralBundle with partialMutationMutantKilled := false }).statusTag == "translator-trap"
+#guard (LeanPoo.Challenge.parsePortableAggressiveProfileE clearingAggressiveProfileJson).isOk == true
+
+#guard match clearingQuantitativeSchedule? with
+  | .ok rep => rep.overallPassed && rep.results.length ≥ 10
+  | .error _ => false
+
+-- C4 `$sealed` and `$min` floors reject weakening attempts across the clearing prototype chain.
+#guard (LeanPoo.Challenge.applyJsonPrototypeChain LeanPoo.Challenge.defaultPipeline
+    (clearingQuantitativeOverlayLayers ++ [Lean.Json.mkObj [("requireMutantKill", .bool false)]])
+    clearingQuantitativeRegistry).isOk == false
+#guard (LeanPoo.Challenge.applyJsonPrototypeChain LeanPoo.Challenge.defaultPipeline
+    (clearingQuantitativeOverlayLayers ++ [Lean.Json.mkObj [("maxDepth", .num 1)]])
+    clearingQuantitativeRegistry).isOk == false
+
 /-! ## 4. Quint/TLC Projection & Scheme Callsite Guard Checks -/
 
 #guard !clearingQntSource.isEmpty
@@ -119,6 +141,12 @@ theorem clearing_monitor_preserves_conservation_and_rounding
 #print axioms clearing_monitor_preserves_conservation_and_rounding
 #print axioms buggy_split_brain_refuted_in_kernel
 #print axioms clearingQntSpec_frames_untouched_slots
+#print axioms clearingPoolIsolationLaw
+#print axioms clearingPoolIsolation_zero_bloat
+#print axioms clearingEscalationGateLaw
+#print axioms clearingStatefulFailClosedLaw
+#print axioms clearing_rejects_silent_fallback
+#print axioms clearing_rejects_partial_mutation
 
 #eval IO.println "CLEARING-RECONFIG-AUDIT-OK"
 

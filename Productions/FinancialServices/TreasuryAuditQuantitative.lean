@@ -261,11 +261,12 @@ def treasuryQuantitativeRegistry : LeanPoo.Challenge.PrototypeRegistry LeanPoo.C
                 spec := schemeTreasuryReleaseGuard
                 sourceText := hardenedSchemeLandingSnippet
                 filePath := "scheme/treasury-release.ss" } ] }) ] ++
-  LeanPoo.Challenge.builtinRegistry
+  LeanPoo.Challenge.defaultScheduleRegistry
 
 /-- Multi-layer C4-guarded JSON prototype chain (`applyJsonPrototypeChain`) +
 open hydrator pipeline (`hydrateTargetWithE`) scheduling custom domain
-quantitative stages alongside core sealed anti-translator stages. -/
+quantitative stages alongside core sealed anti-translator stages and the
+portable aggressive verification profile. -/
 def treasuryQuantitativeSchedule? :
     Except String (LeanPoo.Challenge.Report × Lean.Json) := do
   let baseOverlay := Lean.Json.mkObj
@@ -275,7 +276,8 @@ def treasuryQuantitativeSchedule? :
       ("prototypes+", Lean.toJson (["quint-escalation", "boundary-frontier"] : List String)),
       ("tags+", Lean.toJson (["financial-services", "fedwire"] : List String)) ]
   let quantOverlay := Lean.Json.mkObj
-    [ ("prototypes+", Lean.toJson (["treasury-pool-isolation", "treasury-dual-freeze-gate", "treasury-behavioral-contract", "treasury-phase-matrix"] : List String)),
+    [ ("prototypes+", Lean.toJson (["treasury-pool-isolation", "treasury-dual-freeze-gate", "treasury-behavioral-contract", "treasury-phase-matrix", "aggressive-portable-profile"] : List String)),
+      ("aggressiveSchedule", treasuryAggressiveProfileJson),
       ("params", Lean.Json.mkObj [("enableTlcEscalation", .bool true)]) ]
   let (pipe, resolvedJson) ← LeanPoo.Challenge.applyJsonPrototypeChain
     LeanPoo.Challenge.defaultPipeline
