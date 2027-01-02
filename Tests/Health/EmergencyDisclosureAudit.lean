@@ -55,10 +55,12 @@ open VerticalPooSpec.Production.Health.EmergencyDisclosureFixture
 /-! ## 5. Quantitative Pool Isolation, Dual-Sided Gate & Open JSON Prototype Chain -/
 
 #guard match clinicalQuantitativeSchedule? with
-  | .ok (rep, _) => rep.overallPassed && rep.results.length >= 8
+  | .ok (rep, _) => rep.overallPassed && rep.results.length >= 10
   | .error _ => false
 
 #guard clinicalPhaseBarrierMatrix.missingCells.isEmpty == true
+#guard (LeanPoo.Challenge.evalBehavioralContract clinicalBehavioralBundle).isPassed == true
+#guard (LeanPoo.Challenge.parsePortableAggressiveProfileE clinicalAggressiveProfileJson "clinical").isOk == true
 
 /-! ## 6. Kernel Axiom Hygiene Audit -/
 
@@ -72,5 +74,8 @@ open VerticalPooSpec.Production.Health.EmergencyDisclosureFixture
 #print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalPoolIsolation_zero_bloat
 #print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalBreakGlassGate_rejects_storm
 #print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalBreakGlassGate_rejects_leak
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinicalStatefulFailClosedLaw
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinical_rejects_ok_on_fault
+#print axioms VerticalPooSpec.Production.Health.EmergencyDisclosureFixture.clinical_rejects_partial_mutation
 
 end Tests.Health.EmergencyDisclosureAudit

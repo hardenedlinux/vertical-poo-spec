@@ -35,11 +35,15 @@ open VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
 #guard commerceBuggyHostReport.overallPassed == false
 #guard commerceBuggyOrphanReport.overallPassed == false
 #guard commerceQuantitativePipelineOk == true
+#guard (LeanPoo.Challenge.evalBehavioralContract commerceBehavioralBundle).isPassed == true
 
 /-! ## Generic Kernel Safety, Contract & Quint Projection Axiom Audit -/
 
 #print axioms commerceCapScaleLaw
 #print axioms commerceDelegationFailClosedLaw
+#print axioms commerceStatefulFailClosedLaw
+#print axioms commerce_rejects_ok_on_fault
+#print axioms commerce_rejects_partial_mutation
 #print axioms commerceProfile_requires_contract
 #print axioms invokeCommerceChecked_guarantees
 #print axioms commerceQntSpec_frames_untouched_slots
