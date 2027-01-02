@@ -8,6 +8,7 @@
 
 import LeanPoo.FFI.EvolutionExports
 import Productions.FinancialServices.AuctionGriefingFixture
+import Tests.FinancialServices.EvolutionVariantKit
 
 namespace VerticalPooSpec.Tests.FinancialServices.AuctionGriefingAudit
 
@@ -192,6 +193,9 @@ private def auctionBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
                      ((LeanPoo.FFI.exportEvolutionAdmitRegistryEdge req.compress).splitOn "\"admitted\":true").length > 1)
                 | _ => false
               sealedFail && rogueBypass && admitOk
+
+#guard VerticalPooSpec.Tests.FinancialServices.EvolutionVariantKit.verifyFinancialVariantAlgebra
+    "auction" auctionC4BaseCfg auctionBranchGraph "auction-depth" "auction-replay"
 
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_step_preserves_conservation
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_reachable_preserves_conservation
