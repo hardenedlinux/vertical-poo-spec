@@ -14,6 +14,8 @@
 
 import LeanPoo.Evolution
 import LeanPoo.Evolution.MixinEvolution
+import LeanPoo.Evolution.MixinReconciliation
+import LeanPoo.Verification.BaseContract
 import LeanPoo.Verification.CapabilityGate
 import LeanPoo.Verification.SpecSoundness
 import LeanPoo.Verification.PrototypeMixin
@@ -23,6 +25,7 @@ import LeanPoo.FFI.CapabilityGateExports
 import LeanPoo.FFI.SpecSoundnessExports
 import LeanPoo.FFI.PrototypeMixinExports
 import LeanPoo.FFI.MixinEvolutionExports
+import LeanPoo.FFI.MixinReconciliationExports
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
@@ -504,11 +507,36 @@ def verifyFinancialEvolution
                                               ("providedWitnessClasses", .arr #[]) ]) ]).compress
                                     let finBaseJson := Json.mkObj
                                       [ ("baseId", .str "base-financial-conservation"),
-                                        ("description", .str "60-70% financial conservation & authorization backbone."),
+                                        ("description", .str "Reusable financial conservation & authorization backbone (project-adaptive)."),
                                         ("prototype", Json.mkObj
                                           [ ("$sealed", .arr #[.str "valueConservation"]),
                                             ("valueConservation", .bool true),
                                             ("activeInvariants+", .arr #[.str "conservation-law"]) ]) ]
+                                    let finBaseContractOk :=
+                                      match decodeBasePrototypeSpecE finBaseJson "fin-base" with
+                                      | .error _ => false
+                                      | .ok finBaseSpec =>
+                                          let finValidClaim := Json.mkObj
+                                            [ ("targetId", .str s!"{tag}-fin"),
+                                              ("premiseWitnessCount", .num 2),
+                                              ("uninhabitedPremises", .arr #[]),
+                                              ("mutantRefutationCount", .num 2),
+                                              ("hostDifferentialMismatches", .num 0),
+                                              ("providedWitnessClasses", .arr #[]) ]
+                                          match evaluateBaseContractE [finBaseSpec] []
+                                            { projectId := s!"{tag}-fin"
+                                              capabilityExtensions := [finCapExt]
+                                              capabilityDecisions := finCapOkDec
+                                              selectedBases := ["base-financial-conservation"]
+                                              observedTriggers := ["adaptive-overlay"]
+                                              verifiedTheorems := []
+                                              mixinDecisions := Json.mkObj []
+                                              specialization := Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]
+                                              soundnessExtensions := []
+                                              soundnessClaim := finValidClaim }
+                                            s!"{tag}.bc" with
+                                          | .ok v => v.isAdmitted
+                                          | .error _ => false
                                     let ffiMixinResp := exportMixinComposeAndEvaluate
                                       (Json.mkObj
                                         [ ("projectId", .str s!"{tag}-fin"),
@@ -529,8 +557,10 @@ def verifyFinancialEvolution
                                           ("mixinCatalog", .arr #[]),
                                           ("proposal", Json.mkObj
                                             [ ("projectId", .str s!"{tag}-fin"),
+                                              ("capabilityExtensions", .arr #[finCapExt]),
+                                              ("capabilityDecisions", finCapOkDec),
                                               ("selectedBases", .arr #[.str "base-financial-conservation"]),
-                                              ("observedTriggers", .arr #[]),
+                                              ("observedTriggers", .arr #[.str "adaptive-overlay"]),
                                               ("verifiedTheorems", .arr #[]),
                                               ("mixinDecisions", Json.mkObj []),
                                               ("specialization", Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]),
@@ -542,12 +572,52 @@ def verifyFinancialEvolution
                                                   ("mutantRefutationCount", .num 2),
                                                   ("hostDifferentialMismatches", .num 0),
                                                   ("providedWitnessClasses", .arr #[]) ]) ]) ]).compress
-                                    let capOk := finCapBareRej &&
+                                    let ffiAgendaResp := exportEvolutionReflectAgenda
+                                      (Json.mkObj
+                                        [ ("capabilityExtensions", .arr #[finCapExt]),
+                                          ("baseCatalog", .arr #[finBaseJson]),
+                                          ("mixinCatalog", .arr #[]),
+                                          ("observedTriggers", .arr #[.str "adaptive-overlay"]) ]).compress
+                                    let ffiReconcileResp := exportEvolutionReconcileMixins
+                                      (Json.mkObj
+                                        [ ("left", Json.mkObj
+                                            [ ("generation", .num 1),
+                                              ("inheritedBases", .arr #[.str "base-financial-conservation"]),
+                                              ("adoptedMixins", .arr #[]),
+                                              ("mergedPrototype", Json.mkObj [("activeInvariants", .arr #[.str "conservation-law"])]) ]),
+                                          ("right", Json.mkObj
+                                            [ ("generation", .num 1),
+                                              ("inheritedBases", .arr #[.str "base-financial-conservation"]),
+                                              ("adoptedMixins", .arr #[]),
+                                              ("mergedPrototype", Json.mkObj [("activeInvariants", .arr #[.str "conservation-law"])]) ]),
+                                          ("baseCatalog", .arr #[finBaseJson]),
+                                          ("mixinCatalog", .arr #[]),
+                                          ("proposal", Json.mkObj
+                                            [ ("projectId", .str s!"{tag}-fin"),
+                                              ("capabilityExtensions", .arr #[finCapExt]),
+                                              ("leftCapabilityDecisions", finCapOkDec),
+                                              ("rightCapabilityDecisions", Json.mkObj []),
+                                              ("observedTriggers", .arr #[.str "adaptive-overlay"]),
+                                              ("verifiedTheorems", .arr #[]),
+                                              ("leftMixinDecisions", Json.mkObj []),
+                                              ("rightMixinDecisions", Json.mkObj []),
+                                              ("mergedSpecialization", Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]),
+                                              ("soundnessExtensions", .arr #[]),
+                                              ("soundnessClaim", Json.mkObj
+                                                [ ("targetId", .str s!"{tag}-fin"),
+                                                  ("premiseWitnessCount", .num 2),
+                                                  ("uninhabitedPremises", .arr #[]),
+                                                  ("mutantRefutationCount", .num 2),
+                                                  ("hostDifferentialMismatches", .num 0),
+                                                  ("providedWitnessClasses", .arr #[]) ]) ]) ]).compress
+                                    let capOk := finCapBareRej && finBaseContractOk &&
                                       (ffiCapResp.splitOn "\"admitted\":true").length > 1 &&
                                       (ffiCapResp.splitOn "\"leanpoo.capability-gate-verdict.v1\"").length > 1 &&
                                       (ffiSpecResp.splitOn "\"admitted\":true").length > 1 &&
                                       (ffiMixinResp.splitOn "\"admitted\":true").length > 1 &&
-                                      (ffiGuidedEvoResp.splitOn "\"committed\":true").length > 1
+                                      (ffiGuidedEvoResp.splitOn "\"committed\":true").length > 1 &&
+                                      (ffiAgendaResp.splitOn "\"ok\":true").length > 1 &&
+                                      (ffiReconcileResp.splitOn "\"committed\":true").length > 1
                                     dOk && mOk && cRej && rgOk && rgDenyOk && capOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
                                       (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
