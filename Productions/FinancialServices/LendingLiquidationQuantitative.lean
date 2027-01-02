@@ -7,6 +7,7 @@
   `"overlay-backward"` Threat Catalog & Dynamic JSON-POO Scheduling.
 -/
 
+import LeanPoo.Evolution
 import Productions.FinancialServices.LendingLiquidationCore
 
 namespace VerticalPooSpec.Production.FinancialServices.LendingLiquidationFixture
@@ -386,8 +387,9 @@ def lendingChallengeOverlay : Json :=
         .str "state-migration",
         .str "isomorphic-perturbation",
         .str "non-interference",
-        .str "witness-replay" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay"]),
+        .str "witness-replay",
+        .str "monotonic-evolution" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay", .str "kernel-guarded-rsi"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 10),
@@ -453,6 +455,48 @@ def hardenedLendingReplayProbe : Replay.ReplayProbe :=
     lendingScaleValid hardenedLendingScaleInvariant hardenedLendingScaleInvariant (· == ·) 2
     lendingReplayHeldOutCases encodeLendingScalePair Json.bool
 
+private def lendingKernelDigest : String := "sha256:vps-lending-kernel-v1"
+private def lendingFloorGen0 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 8, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] }
+private def lendingFloorGen1 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 12, minExpanded := 1024, minHeldOut := 3,
+    requiredPrototypes := ["witness-replay", "monotonic-evolution"] }
+
+private def hardenedLendingEvolutionStep : LeanPoo.Evolution.EvolutionStep :=
+  { generation := 1
+    boundary := { kernelDigestBefore := lendingKernelDigest, kernelDigestAfter := lendingKernelDigest }
+    floorBefore := lendingFloorGen0
+    floorAfter := lendingFloorGen1
+    priorArchive := [{ defectId := "lending-dust-interest", kernelCertified := true, eliminatedAfter := true }]
+    newlyDiscovered := [{ defectId := "lending-replay-12-10", kernelCertified := true, eliminatedAfter := true }]
+    newlyRepairedCount := 1 }
+
+private def buggyLendingWeakenedStep : LeanPoo.Evolution.EvolutionStep :=
+  { hardenedLendingEvolutionStep with
+    floorAfter := { minDepth := 4, minExpanded := 256, minHeldOut := 1, requiredPrototypes := [] } }
+
+/-- Kernel RSI anti-weakening disproof: shrinking the lending search/held-out
+floor is rejected as `.weakened` and blocked from `EvolutionGraph` admission. -/
+theorem buggy_lending_evolution_weakening_disproved :
+    LeanPoo.Evolution.adjudicateEvolution buggyLendingWeakenedStep = .weakened ∧
+    ∀ g' : LeanPoo.Evolution.EvolutionGraph,
+      ({ rootId := "lend-gen-0"
+         nodes := [{ nodeId := "lend-gen-0", kernelDigest := lendingKernelDigest, floor := lendingFloorGen0 }]
+         edges := [] } : LeanPoo.Evolution.EvolutionGraph).admitEdge
+        { nodeId := "lend-gen-1", parentId? := some "lend-gen-0", generation := 1,
+          kernelDigest := lendingKernelDigest, floor := buggyLendingWeakenedStep.floorAfter }
+        { fromId := "lend-gen-0", toId := "lend-gen-1", step := buggyLendingWeakenedStep } ≠ .admitted g' := by
+  have hWeak : LeanPoo.Evolution.adjudicateEvolution buggyLendingWeakenedStep = .weakened :=
+    LeanPoo.Evolution.adjudicateEvolution_rejects_weakening _ rfl rfl
+  refine ⟨hWeak, LeanPoo.Evolution.admitEdge_rejects_non_improved _ _ _ ?_⟩
+  rw [hWeak]; intro h; cases h
+
+def buggyLendingEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "lending-weakened-rsi-step" buggyLendingWeakenedStep
+
+def hardenedLendingEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "lending-monotonic-rsi-ratchet" hardenedLendingEvolutionStep
+
 private def mkLendingTarget (name : String)
     (dProbes : List Strengthening.DesignChallengeProbe)
     (oProbes : List OverlayBackwardProbe)
@@ -463,7 +507,8 @@ private def mkLendingTarget (name : String)
     (migPs : List Relational.StateMigrationProbe)
     (isoPs : List Relational.IsomorphicProbe)
     (niPs : List Hyperproperty.NonInterferenceProbe)
-    (repPs : List Replay.ReplayProbe) : Target :=
+    (repPs : List Replay.ReplayProbe)
+    (evoPs : List LeanPoo.Evolution.EvolutionProbe) : Target :=
   { name := name
     positiveWitnesses := [("auto-seeds-nonempty", !hardenedLendingAutoSeeds.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-lending-backward" (fun _ _ => none)]
@@ -479,7 +524,8 @@ private def mkLendingTarget (name : String)
     migrationProbes := migPs
     isomorphicProbes := isoPs
     nonInterferenceProbes := niPs
-    replayProbes := repPs }
+    replayProbes := repPs
+    evolutionProbes := evoPs }
 
 def lendingPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -489,11 +535,11 @@ def lendingPipelineAuditOk : Bool :=
           [buggyLendingOverlayBackwardProbe]
           [buggyLendingCtiProbe] [buggyLendingGriefProbe] [buggyLendingAssumptionProbe]
           [buggyLendingInterleavingProbe] [buggyLendingMigrationProbe] [buggyLendingIsomorphicProbe]
-          [buggyLendingNonInterferenceProbe] [buggyLendingReplayProbe])
+          [buggyLendingNonInterferenceProbe] [buggyLendingReplayProbe] [buggyLendingEvolutionProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 10
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 11
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -502,7 +548,7 @@ def lendingPipelineAuditOk : Bool :=
           [hardenedLendingOverlayBackwardProbe]
           [hardenedLendingCtiProbe] [hardenedLendingGriefProbe] [hardenedLendingAssumptionProbe]
           [hardenedLendingInterleavingProbe] [hardenedLendingMigrationProbe] [hardenedLendingIsomorphicProbe]
-          [hardenedLendingNonInterferenceProbe] [hardenedLendingReplayProbe])
+          [hardenedLendingNonInterferenceProbe] [hardenedLendingReplayProbe] [hardenedLendingEvolutionProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -515,7 +561,8 @@ def lendingPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "state-migration") &&
         rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
         rep.results.any (fun s => s.name == "non-interference") &&
-        rep.results.any (fun s => s.name == "witness-replay")
+        rep.results.any (fun s => s.name == "witness-replay") &&
+        rep.results.any (fun s => s.name == "monotonic-evolution")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

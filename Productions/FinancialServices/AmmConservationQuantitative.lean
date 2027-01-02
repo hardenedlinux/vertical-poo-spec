@@ -7,6 +7,7 @@
   Stateful Fail-Closed Laws & Dynamic JSON-POO Scheduling.
 -/
 
+import LeanPoo.Evolution
 import Productions.FinancialServices.AmmConservationCore
 
 namespace VerticalPooSpec.Production.FinancialServices.AmmConservationFixture
@@ -408,8 +409,9 @@ def ammDesignChallengeOverlay : Json :=
         .str "state-migration",
         .str "isomorphic-perturbation",
         .str "non-interference",
-        .str "witness-replay" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay"]),
+        .str "witness-replay",
+        .str "monotonic-evolution" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay", .str "kernel-guarded-rsi"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 14),
@@ -473,6 +475,48 @@ def hardenedAmmReplayProbe : Replay.ReplayProbe :=
     ammScaleValid hardenedAmmScaleInvariant hardenedAmmScaleInvariant (· == ·) 2
     ammReplayHeldOutCases encodeAmmScalePair Json.bool
 
+private def ammKernelDigest : String := "sha256:vps-amm-kernel-v1"
+private def ammFloorGen0 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 6, minExpanded := 256, minHeldOut := 2, requiredPrototypes := ["witness-replay"] }
+private def ammFloorGen1 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 14, minExpanded := 512, minHeldOut := 3,
+    requiredPrototypes := ["witness-replay", "monotonic-evolution"] }
+
+private def hardenedAmmEvolutionStep : LeanPoo.Evolution.EvolutionStep :=
+  { generation := 1
+    boundary := { kernelDigestBefore := ammKernelDigest, kernelDigestAfter := ammKernelDigest }
+    floorBefore := ammFloorGen0
+    floorAfter := ammFloorGen1
+    priorArchive := [{ defectId := "amm-ceil-drainage", kernelCertified := true, eliminatedAfter := true }]
+    newlyDiscovered := [{ defectId := "amm-replay-dust-6-2", kernelCertified := true, eliminatedAfter := true }]
+    newlyRepairedCount := 1 }
+
+private def buggyAmmTamperedStep : LeanPoo.Evolution.EvolutionStep :=
+  { hardenedAmmEvolutionStep with
+    boundary := { kernelDigestBefore := ammKernelDigest, kernelDigestAfter := "sha256:amm-tampered" } }
+
+/-- Kernel RSI immutability disproof: tampering with the AMM verification kernel
+digest is rejected as `.kernelTampered` and blocked from `EvolutionGraph` admission. -/
+theorem buggy_amm_evolution_tamper_disproved :
+    LeanPoo.Evolution.adjudicateEvolution buggyAmmTamperedStep = .kernelTampered ∧
+    ∀ g' : LeanPoo.Evolution.EvolutionGraph,
+      ({ rootId := "amm-gen-0"
+         nodes := [{ nodeId := "amm-gen-0", kernelDigest := ammKernelDigest, floor := ammFloorGen0 }]
+         edges := [] } : LeanPoo.Evolution.EvolutionGraph).admitEdge
+        { nodeId := "amm-gen-1", parentId? := some "amm-gen-0", generation := 1,
+          kernelDigest := "sha256:amm-tampered", floor := ammFloorGen1 }
+        { fromId := "amm-gen-0", toId := "amm-gen-1", step := buggyAmmTamperedStep } ≠ .admitted g' := by
+  have hTamper : LeanPoo.Evolution.adjudicateEvolution buggyAmmTamperedStep = .kernelTampered :=
+    LeanPoo.Evolution.adjudicateEvolution_rejects_kernel_tampering _ rfl
+  refine ⟨hTamper, LeanPoo.Evolution.admitEdge_rejects_non_improved _ _ _ ?_⟩
+  rw [hTamper]; intro h; cases h
+
+def buggyAmmEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "amm-tampered-rsi-step" buggyAmmTamperedStep
+
+def hardenedAmmEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "amm-monotonic-rsi-ratchet" hardenedAmmEvolutionStep
+
 private def mkAmmTarget (name : String)
     (probes : List Strengthening.DesignChallengeProbe)
     (oProbes : List OverlayBackwardProbe)
@@ -483,7 +527,8 @@ private def mkAmmTarget (name : String)
     (migPs : List Relational.StateMigrationProbe)
     (isoPs : List Relational.IsomorphicProbe)
     (niPs : List Hyperproperty.NonInterferenceProbe)
-    (repPs : List Replay.ReplayProbe) : Target :=
+    (repPs : List Replay.ReplayProbe)
+    (evoPs : List LeanPoo.Evolution.EvolutionProbe) : Target :=
   { name := name
     positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
@@ -499,7 +544,8 @@ private def mkAmmTarget (name : String)
     migrationProbes := migPs
     isomorphicProbes := isoPs
     nonInterferenceProbes := niPs
-    replayProbes := repPs }
+    replayProbes := repPs
+    evolutionProbes := evoPs }
 
 def ammPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -508,11 +554,11 @@ def ammPipelineAuditOk : Bool :=
           [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe]
           [buggyAmmCtiProbe] [hardenedAmmGriefProbe] [buggyAmmAssumptionProbe]
           [buggyAmmInterleavingProbe] [buggyAmmMigrationProbe] [buggyAmmIsomorphicProbe]
-          [buggyAmmNonInterferenceProbe] [buggyAmmReplayProbe])
+          [buggyAmmNonInterferenceProbe] [buggyAmmReplayProbe] [buggyAmmEvolutionProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 9
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 10
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -521,7 +567,7 @@ def ammPipelineAuditOk : Bool :=
           [hardenedAmmOverlayBackwardProbe]
           [hardenedAmmCtiProbe] [hardenedAmmGriefProbe] [hardenedAmmAssumptionProbe]
           [hardenedAmmInterleavingProbe] [hardenedAmmMigrationProbe] [hardenedAmmIsomorphicProbe]
-          [hardenedAmmNonInterferenceProbe] [hardenedAmmReplayProbe])
+          [hardenedAmmNonInterferenceProbe] [hardenedAmmReplayProbe] [hardenedAmmEvolutionProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -534,7 +580,8 @@ def ammPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "state-migration") &&
         rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
         rep.results.any (fun s => s.name == "non-interference") &&
-        rep.results.any (fun s => s.name == "witness-replay")
+        rep.results.any (fun s => s.name == "witness-replay") &&
+        rep.results.any (fun s => s.name == "monotonic-evolution")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

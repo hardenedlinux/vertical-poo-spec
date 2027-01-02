@@ -7,6 +7,7 @@
   Export & Dynamic JSON-POO Scheduling on Push-vs-Pull Auction Griefing.
 -/
 
+import LeanPoo.Evolution
 import Productions.FinancialServices.AuctionGriefingCore
 
 namespace VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture
@@ -375,8 +376,9 @@ def auctionChallengeOverlay : Json :=
         .str "state-migration",
         .str "isomorphic-perturbation",
         .str "non-interference",
-        .str "witness-replay" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay"]),
+        .str "witness-replay",
+        .str "monotonic-evolution" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay", .str "kernel-guarded-rsi"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 6),
@@ -441,6 +443,49 @@ def hardenedAuctionReplayProbe : Replay.ReplayProbe :=
     auctionIsoValid hardenedAuctionBidGate hardenedAuctionBidGate (· == ·) 2
     auctionReplayHeldOutCases encodeAuctionBidPair Json.bool
 
+private def auctionKernelDigest : String := "sha256:vps-auction-kernel-v1"
+private def auctionFloorGen0 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 6, minExpanded := 256, minHeldOut := 2, requiredPrototypes := ["witness-replay"] }
+private def auctionFloorGen1 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 10, minExpanded := 512, minHeldOut := 3,
+    requiredPrototypes := ["witness-replay", "monotonic-evolution"] }
+
+private def hardenedAuctionEvolutionStep : LeanPoo.Evolution.EvolutionStep :=
+  { generation := 1
+    boundary := { kernelDigestBefore := auctionKernelDigest, kernelDigestAfter := auctionKernelDigest }
+    floorBefore := auctionFloorGen0
+    floorAfter := auctionFloorGen1
+    priorArchive := [{ defectId := "auction-push-grief-lock", kernelCertified := true, eliminatedAfter := true }]
+    newlyDiscovered := [{ defectId := "auction-replay-equal-bid", kernelCertified := true, eliminatedAfter := true }]
+    newlyRepairedCount := 1 }
+
+private def buggyAuctionRegressedStep : LeanPoo.Evolution.EvolutionStep :=
+  { hardenedAuctionEvolutionStep with
+    priorArchive := [{ defectId := "auction-push-grief-lock", kernelCertified := true, eliminatedAfter := false }] }
+
+/-- Kernel RSI anti-regression disproof: reintroducing a previously eliminated
+push-refund griefing defect is blocked from acceptance and `EvolutionGraph` admission. -/
+theorem buggy_auction_evolution_regression_disproved :
+    LeanPoo.Evolution.adjudicateEvolution buggyAuctionRegressedStep ≠ .improved ∧
+    ∀ g' : LeanPoo.Evolution.EvolutionGraph,
+      ({ rootId := "auc-gen-0"
+         nodes := [{ nodeId := "auc-gen-0", kernelDigest := auctionKernelDigest, floor := auctionFloorGen0 }]
+         edges := [] } : LeanPoo.Evolution.EvolutionGraph).admitEdge
+        { nodeId := "auc-gen-1", parentId? := some "auc-gen-0", generation := 1,
+          kernelDigest := auctionKernelDigest, floor := auctionFloorGen1 }
+        { fromId := "auc-gen-0", toId := "auc-gen-1", step := buggyAuctionRegressedStep } ≠ .admitted g' := by
+  have hReg : LeanPoo.Evolution.adjudicateEvolution buggyAuctionRegressedStep ≠ .improved :=
+    LeanPoo.Evolution.adjudicateEvolution_rejects_regression buggyAuctionRegressedStep
+      { defectId := "auction-push-grief-lock", kernelCertified := true, eliminatedAfter := false }
+      List.mem_cons_self rfl
+  exact ⟨hReg, LeanPoo.Evolution.admitEdge_rejects_non_improved _ _ _ hReg⟩
+
+def buggyAuctionEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "auction-regressed-rsi-step" buggyAuctionRegressedStep
+
+def hardenedAuctionEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "auction-monotonic-rsi-ratchet" hardenedAuctionEvolutionStep
+
 private def mkAuctionTarget (name : String)
     (dProbes : List Strengthening.DesignChallengeProbe)
     (oProbes : List OverlayBackwardProbe)
@@ -451,7 +496,8 @@ private def mkAuctionTarget (name : String)
     (migPs : List Relational.StateMigrationProbe)
     (isoPs : List Relational.IsomorphicProbe)
     (niPs : List Hyperproperty.NonInterferenceProbe)
-    (repPs : List Replay.ReplayProbe) : Target :=
+    (repPs : List Replay.ReplayProbe)
+    (evoPs : List LeanPoo.Evolution.EvolutionProbe) : Target :=
   { name := name
     positiveWitnesses := [("reachable-states-nonempty", !hardenedAuctionFiniteStates.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "base-conservation-ok" (fun _ _ => none)]
@@ -465,7 +511,8 @@ private def mkAuctionTarget (name : String)
     migrationProbes := migPs
     isomorphicProbes := isoPs
     nonInterferenceProbes := niPs
-    replayProbes := repPs }
+    replayProbes := repPs
+    evolutionProbes := evoPs }
 
 def auctionPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -474,11 +521,11 @@ def auctionPipelineAuditOk : Bool :=
           [hardenedAuctionLivenessProbe] [buggyAuctionLadderProbe]
           [buggyAuctionCtiProbe] [buggyAuctionGriefProbe] [buggyAuctionAssumptionProbe]
           [buggyAuctionInterleavingProbe] [buggyAuctionMigrationProbe] [buggyAuctionIsomorphicProbe]
-          [buggyAuctionNonInterferenceProbe] [buggyAuctionReplayProbe])
+          [buggyAuctionNonInterferenceProbe] [buggyAuctionReplayProbe] [buggyAuctionEvolutionProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 9
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 10
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -486,7 +533,7 @@ def auctionPipelineAuditOk : Bool :=
           [hardenedAuctionLivenessProbe] [hardenedAuctionLadderProbe]
           [hardenedAuctionCtiProbe] [hardenedAuctionGriefProbe] [hardenedAuctionAssumptionProbe]
           [hardenedAuctionInterleavingProbe] [hardenedAuctionMigrationProbe] [hardenedAuctionIsomorphicProbe]
-          [hardenedAuctionNonInterferenceProbe] [hardenedAuctionReplayProbe])
+          [hardenedAuctionNonInterferenceProbe] [hardenedAuctionReplayProbe] [hardenedAuctionEvolutionProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -498,7 +545,8 @@ def auctionPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "state-migration") &&
         rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
         rep.results.any (fun s => s.name == "non-interference") &&
-        rep.results.any (fun s => s.name == "witness-replay")
+        rep.results.any (fun s => s.name == "witness-replay") &&
+        rep.results.any (fun s => s.name == "monotonic-evolution")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

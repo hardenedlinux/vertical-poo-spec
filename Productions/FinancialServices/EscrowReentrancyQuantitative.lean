@@ -7,6 +7,7 @@
   Fail-Closed Laws & Dynamic JSON-POO Scheduling.
 -/
 
+import LeanPoo.Evolution
 import Productions.FinancialServices.EscrowReentrancyCore
 
 namespace VerticalPooSpec.Production.FinancialServices.EscrowReentrancyFixture
@@ -556,8 +557,9 @@ def escrowDesignChallengeOverlay : Json :=
         .str "state-migration",
         .str "isomorphic-perturbation",
         .str "non-interference",
-        .str "witness-replay" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay"]) ]
+        .str "witness-replay",
+        .str "monotonic-evolution" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay", .str "kernel-guarded-rsi"]) ]
 
 private def escrowNiLowEq (a b : Nat × Nat) : Bool := a.1 == b.1
 private def buggyEscrowCrossVaultRelease (p : Nat × Nat) : Bool := decide (p.1 ≤ 100 && p.2 > 0)
@@ -624,7 +626,8 @@ private def mkEscrowTarget (name : String)
     (migPs : List Relational.StateMigrationProbe)
     (isoPs : List Relational.IsomorphicProbe)
     (niPs : List Hyperproperty.NonInterferenceProbe)
-    (repPs : List Replay.ReplayProbe) : Target :=
+    (repPs : List Replay.ReplayProbe)
+    (evoPs : List LeanPoo.Evolution.EvolutionProbe) : Target :=
   { name := name
     positiveWitnesses := [("within-cap-release", (escrowReleaseStatefulStep escrowInitState 60).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-escrow-backward" (fun _ _ => none)]
@@ -640,7 +643,51 @@ private def mkEscrowTarget (name : String)
     migrationProbes := migPs
     isomorphicProbes := isoPs
     nonInterferenceProbes := niPs
-    replayProbes := repPs }
+    replayProbes := repPs
+    evolutionProbes := evoPs }
+
+private def escrowKernelDigest : String := "sha256:vps-escrow-kernel-v1"
+private def escrowFloorGen0 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 6, minExpanded := 256, minHeldOut := 2, requiredPrototypes := ["witness-replay"] }
+private def escrowFloorGen1 : LeanPoo.Evolution.GenerationFloor :=
+  { minDepth := 10, minExpanded := 512, minHeldOut := 3,
+    requiredPrototypes := ["witness-replay", "monotonic-evolution"] }
+
+private def hardenedEscrowEvolutionStep : LeanPoo.Evolution.EvolutionStep :=
+  { generation := 1
+    boundary := { kernelDigestBefore := escrowKernelDigest, kernelDigestAfter := escrowKernelDigest }
+    floorBefore := escrowFloorGen0
+    floorAfter := escrowFloorGen1
+    priorArchive := [{ defectId := "escrow-reentrancy-double-release", kernelCertified := true, eliminatedAfter := true }]
+    newlyDiscovered := [{ defectId := "escrow-replay-overcap-120", kernelCertified := true, eliminatedAfter := true }]
+    newlyRepairedCount := 1 }
+
+private def buggyEscrowUncertifiedStep : LeanPoo.Evolution.EvolutionStep :=
+  { hardenedEscrowEvolutionStep with
+    newlyDiscovered := [{ defectId := "escrow-unverified-llm-claim", kernelCertified := false, eliminatedAfter := true }] }
+
+/-- Kernel RSI anti-hallucination disproof: submitting an uncertified escrow
+witness is blocked from acceptance and `EvolutionGraph` admission. -/
+theorem buggy_escrow_evolution_uncertified_disproved :
+    LeanPoo.Evolution.adjudicateEvolution buggyEscrowUncertifiedStep ≠ .improved ∧
+    ∀ g' : LeanPoo.Evolution.EvolutionGraph,
+      ({ rootId := "esc-gen-0"
+         nodes := [{ nodeId := "esc-gen-0", kernelDigest := escrowKernelDigest, floor := escrowFloorGen0 }]
+         edges := [] } : LeanPoo.Evolution.EvolutionGraph).admitEdge
+        { nodeId := "esc-gen-1", parentId? := some "esc-gen-0", generation := 1,
+          kernelDigest := escrowKernelDigest, floor := escrowFloorGen1 }
+        { fromId := "esc-gen-0", toId := "esc-gen-1", step := buggyEscrowUncertifiedStep } ≠ .admitted g' := by
+  have hUncert : LeanPoo.Evolution.adjudicateEvolution buggyEscrowUncertifiedStep ≠ .improved :=
+    LeanPoo.Evolution.adjudicateEvolution_rejects_uncertified_witness buggyEscrowUncertifiedStep
+      { defectId := "escrow-unverified-llm-claim", kernelCertified := false, eliminatedAfter := true }
+      List.mem_cons_self rfl
+  exact ⟨hUncert, LeanPoo.Evolution.admitEdge_rejects_non_improved _ _ _ hUncert⟩
+
+def buggyEscrowEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "escrow-uncertified-rsi-step" buggyEscrowUncertifiedStep
+
+def hardenedEscrowEvolutionProbe : LeanPoo.Evolution.EvolutionProbe :=
+  LeanPoo.Evolution.EvolutionProbe.ofStep "escrow-monotonic-rsi-ratchet" hardenedEscrowEvolutionStep
 
 def escrowRegistry : PrototypeRegistry Target :=
   [ ("escrow-behavioral-contract", behavioralContract "escrow-behavioral-contract" escrowBehavioralBundle) ] ++
@@ -653,11 +700,11 @@ def escrowPipelineAuditOk : Bool :=
           [buggyEscrowSplitProbe, buggyEscrowReentrancyProbe, buggyEscrowFeeDustProbe]
           [buggyEscrowCtiProbe] [hardenedEscrowGriefProbe] [buggyEscrowAssumptionProbe]
           [buggyEscrowInterleavingProbe] [buggyEscrowMigrationProbe] [buggyEscrowIsomorphicProbe]
-          [buggyEscrowNonInterferenceProbe] [buggyEscrowReplayProbe])
+          [buggyEscrowNonInterferenceProbe] [buggyEscrowReplayProbe] [buggyEscrowEvolutionProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 8
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 9
     | .error _ => false
   let overConstrainedRejected :=
     match runJsonPrototypeChain defaultPipeline
@@ -665,7 +712,7 @@ def escrowPipelineAuditOk : Bool :=
           [overConstrainedEscrowLivenessProbe]
           [hardenedEscrowCtiProbe] [overConstrainedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
           [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe]
-          [hardenedEscrowNonInterferenceProbe] [hardenedEscrowReplayProbe])
+          [hardenedEscrowNonInterferenceProbe] [hardenedEscrowReplayProbe] [hardenedEscrowEvolutionProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
@@ -679,7 +726,7 @@ def escrowPipelineAuditOk : Bool :=
            hardenedEscrowLivenessProbe]
           [hardenedEscrowCtiProbe] [hardenedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
           [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe]
-          [hardenedEscrowNonInterferenceProbe] [hardenedEscrowReplayProbe])
+          [hardenedEscrowNonInterferenceProbe] [hardenedEscrowReplayProbe] [hardenedEscrowEvolutionProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -691,7 +738,8 @@ def escrowPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "state-migration") &&
         rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
         rep.results.any (fun s => s.name == "non-interference") &&
-        rep.results.any (fun s => s.name == "witness-replay")
+        rep.results.any (fun s => s.name == "witness-replay") &&
+        rep.results.any (fun s => s.name == "monotonic-evolution")
     | .error _ => false
   let weakeningRejected :=
     !(applyJsonPrototypeChain defaultPipeline

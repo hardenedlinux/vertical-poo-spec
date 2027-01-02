@@ -48,5 +48,6 @@ open VerticalPooSpec.Production.FinancialServices.LendingLiquidationFixture
 #print axioms buggy_lending_isomorphic_scale_disproved
 #print axioms buggy_lending_cross_borrower_nonInterference_disproved
 #print axioms buggy_lending_host_replay_disproved
+#print axioms buggy_lending_evolution_weakening_disproved
 
 end VerticalPooSpec.Tests.FinancialServices.LendingLiquidationAudit
