@@ -160,15 +160,97 @@ theorem buggy_lending_overlay_catalog_disproved :
     buggyLendingBackSys buggyLendingFiniteStates encodeLendingTrace
     lendingOverlayPolicy {} _ rfl
 
-/-! ## 4. Dynamic JSON-POO `"design-challenge"` + `"overlay-backward"` Pipeline -/
+/-! ## 4. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+
+private def weakLendingInv (s : LendingState) : Bool := !s.healthySeized
+
+private def buggyLendingCheckedSys : CheckedSystem LendingState LendingAction :=
+  CheckedSystem.ofForwardStep "buggy-lending" lendingIsInit buggyLendingStep
+
+private def hardenedLendingCheckedSys : CheckedSystem LendingState LendingAction :=
+  CheckedSystem.ofForwardStep "hardened-lending" lendingIsInit hardenedLendingStep
+
+private def buggyLendingCti? : Option (CtiWitness LendingState LendingAction) :=
+  searchCti buggyLendingCheckedSys weakLendingInv buggyLendingFiniteStates buggyLendingStep
+
+/-- **Kernel CTI Disproof (`0 sorryAx`)**: `weakLendingInv` (`!healthySeized`) is
+NOT inductive on `buggyLendingStep` under Liskov-weakened liquidation. -/
+theorem weak_lending_inv_cti_disproved :
+    ¬ (∀ s a s', weakLendingInv s = true → buggyLendingCheckedSys.stepRel s a s' → weakLendingInv s' = true) := by
+  cases h : buggyLendingCti? with
+  | some w =>
+      exact verifyCti_disproves_inductiveness buggyLendingCheckedSys weakLendingInv w
+        (searchCti_sound buggyLendingCheckedSys weakLendingInv buggyLendingFiniteStates buggyLendingStep w h)
+  | none =>
+      have hSome : buggyLendingCti?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def lendingLiqSpec : BusinessSpec LendingState LendingAction :=
+  extendSpecWithOverlayThreats lendingBusinessSpec lendingThreatCatalog ["healthy-vault-seized"]
+
+private def lendingSeizureTrace : AttackTrace LendingState LendingAction :=
+  { initial := lendingInitState
+    steps :=
+      [ (.deposit 300, { lendingInitState with collateral := 300 }),
+        (.borrow 20, { collateral := 300, debt := 21, accruedInterest := 1, healthySeized := false }),
+        (.liquidate, { collateral := 0, debt := 0, accruedInterest := 1, healthySeized := true }) ] }
+
+/-- **Kernel Assumption-Drop Collapse (`0 sorryAx`)**: dropping the strict 150%
+collateralization liquidation guard collapses safety on `buggyLendingCheckedSys`. -/
+theorem buggy_lending_assumption_collapse_disproved :
+    ¬ (∀ s, Reachable buggyLendingCheckedSys.isInit buggyLendingCheckedSys.stepRel s →
+        lendingLiqSpec.anyThreatActive s = false) :=
+  assumptionStress_ofCheckedDrop_disproves_dropped_safety
+    "lending-liskov-liquidation-guard" "strict-150pct-liquidation-guard" false
+    lendingLiqSpec buggyLendingCheckedSys lendingSeizureTrace
+    encodeLendingState encodeLendingAction (by decide)
+
+private def honestLendingStep (stepFn : LendingState → List (LendingAction × LendingState))
+    (s : LendingState) : List (LendingAction × LendingState) :=
+  (stepFn s).filter fun p => match p.1 with | .liquidate => false | _ => true
+
+def buggyLendingCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "lending-weak-inv-cti" lendingIsInit weakLendingInv
+    buggyLendingFiniteStates buggyLendingStep encodeLendingState encodeLendingAction
+
+def hardenedLendingCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "lending-hardened-inv-cti" lendingIsInit weakLendingInv
+    hardenedLendingFiniteStates hardenedLendingStep encodeLendingState encodeLendingAction
+
+def buggyLendingGriefProbe : GriefingProbe :=
+  GriefingProbe.ofForwardStep "lending-seizure-grief" lendingIsInit
+    buggyLendingStep (honestLendingStep buggyLendingStep) [lendingInitState]
+    lendingLegitimateBorrowGoal.isReached encodeLendingState encodeLendingAction
+
+def hardenedLendingGriefProbe : GriefingProbe :=
+  GriefingProbe.ofForwardStep "lending-hardened-anti-grief" lendingIsInit
+    hardenedLendingStep (honestLendingStep hardenedLendingStep) [lendingInitState]
+    lendingLegitimateBorrowGoal.isReached encodeLendingState encodeLendingAction
+
+def buggyLendingAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "lending-liskov-liquidation-guard"
+    "strict-150pct-liquidation-guard" false lendingLiqSpec buggyLendingCheckedSys
+    lendingSeizureTrace encodeLendingState encodeLendingAction
+
+def hardenedLendingAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "lending-hardened-liquidation-guard"
+    "strict-150pct-liquidation-guard" true lendingLiqSpec hardenedLendingCheckedSys
+    lendingSeizureTrace encodeLendingState encodeLendingAction
+
+/-! ## 5. Dynamic JSON-POO Full 5-Prototype Challenge Pipeline -/
 
 def lendingChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-lending-overlay-backward-challenge"),
+    [ ("pipelineName", .str "financial-lending-full-higher-dim-challenge"),
       ("maxDepth", .num 8),
       ("maxExpanded", .num 512),
-      ("prototypes+", .arr #[.str "design-challenge", .str "overlay-backward"]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "overlay-backward"]),
+      ("prototypes+", .arr #[
+        .str "design-challenge",
+        .str "overlay-backward",
+        .str "inductive-gap",
+        .str "griefing-liveness",
+        .str "assumption-stress" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 10),
@@ -179,7 +261,10 @@ def lendingChallengeOverlay : Json :=
 
 private def mkLendingTarget (name : String)
     (dProbes : List Strengthening.DesignChallengeProbe)
-    (oProbes : List OverlayBackwardProbe) : Target :=
+    (oProbes : List OverlayBackwardProbe)
+    (ctiPs : List CtiProbe)
+    (griefPs : List GriefingProbe)
+    (asmPs : List AssumptionStressProbe) : Target :=
   { name := name
     positiveWitnesses := [("auto-seeds-nonempty", !hardenedLendingAutoSeeds.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-lending-backward" (fun _ _ => none)]
@@ -187,27 +272,37 @@ private def mkLendingTarget (name : String)
     mutants :=
       [ { name := "floor-interest-dust-mutant", mandatory := true, killed := true },
         { name := "liskov-liquidation-weakening-mutant", mandatory := true, killed := true } ]
-    designChallenges := dProbes }
+    designChallenges := dProbes
+    ctiProbes := ctiPs
+    griefingProbes := griefPs
+    assumptionStressProbes := asmPs }
 
 def lendingPipelineAuditOk : Bool :=
   let buggyRejected :=
     match runJsonPrototypeChain defaultPipeline
         (mkLendingTarget "buggy-lending"
           [buggyLendingRoundingProbe, buggyLendingLiskovProbe]
-          [buggyLendingOverlayBackwardProbe])
+          [buggyLendingOverlayBackwardProbe]
+          [buggyLendingCtiProbe] [buggyLendingGriefProbe] [buggyLendingAssumptionProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
-    | .ok rep => !rep.overallPassed
+    | .ok rep =>
+        !rep.overallPassed &&
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 5
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkLendingTarget "hardened-lending"
           [hardenedLendingRoundingProbe, hardenedLendingLiskovProbe, hardenedLendingLivenessProbe]
-          [hardenedLendingOverlayBackwardProbe])
+          [hardenedLendingOverlayBackwardProbe]
+          [hardenedLendingCtiProbe] [hardenedLendingGriefProbe] [hardenedLendingAssumptionProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
         rep.results.any (fun s => s.name == "overlay-backward") &&
-        rep.results.any (fun s => s.name == "design-challenge")
+        rep.results.any (fun s => s.name == "design-challenge") &&
+        rep.results.any (fun s => s.name == "inductive-gap") &&
+        rep.results.any (fun s => s.name == "griefing-liveness") &&
+        rep.results.any (fun s => s.name == "assumption-stress")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

@@ -119,15 +119,129 @@ theorem hardened_auction_liveness_certified :
     "auction-clean-finalization-liveness" auctionBusinessSpec "hardened-auction"
     auctionIsInit hardenedAuctionStep [auctionInitState] auctionFinalizedGoal {} _ _ rfl
 
-/-! ## 3. Dynamic JSON-POO `"design-challenge"` + `"overlay-backward"` Pipeline -/
+/-! ## 3. Live Wave 18 Higher-Dimension Probes (`inductive-gap`, `griefing-liveness`, `assumption-stress`) -/
+
+private def weakAuctionInv (s : AuctionState) : Bool := !s.griefBlocked
+
+private def buggyAuctionCheckedSys : CheckedSystem AuctionState AuctionAction :=
+  CheckedSystem.ofForwardStep "buggy-push-auction" auctionIsInit buggyAuctionStep
+
+private def hardenedAuctionCheckedSys : CheckedSystem AuctionState AuctionAction :=
+  CheckedSystem.ofForwardStep "hardened-pull-auction" auctionIsInit hardenedAuctionStep
+
+private def buggyAuctionCti? : Option (CtiWitness AuctionState AuctionAction) :=
+  searchCti buggyAuctionCheckedSys weakAuctionInv buggyAuctionFiniteStates buggyAuctionStep
+
+/-- **Kernel CTI Disproof (`0 sorryAx`)**: `weakAuctionInv` (`!griefBlocked`) is
+NOT inductive on `buggyAuctionStep` because it misses `!maliciousLeader`. -/
+theorem weak_auction_inv_cti_disproved :
+    ¬ (∀ s a s', weakAuctionInv s = true → buggyAuctionCheckedSys.stepRel s a s' → weakAuctionInv s' = true) := by
+  cases h : buggyAuctionCti? with
+  | some w =>
+      exact verifyCti_disproves_inductiveness buggyAuctionCheckedSys weakAuctionInv w
+        (searchCti_sound buggyAuctionCheckedSys weakAuctionInv buggyAuctionFiniteStates buggyAuctionStep w h)
+  | none =>
+      have hSome : buggyAuctionCti?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+/-- Honest-only auction actions (no adversarial `.griefBid`) used by
+`griefing-liveness` to detect starvation traps. -/
+private def honestBuggyAuctionStep (s : AuctionState) : List (AuctionAction × AuctionState) :=
+  (buggyAuctionStep s).filter fun p => match p.1 with | .griefBid _ => false | _ => true
+
+private def honestHardenedAuctionStep (s : AuctionState) : List (AuctionAction × AuctionState) :=
+  (hardenedAuctionStep s).filter fun p => match p.1 with | .griefBid _ => false | _ => true
+
+/-- Universal anti-griefing liveness predicate: from EVERY reachable state,
+honest actors must still be able to finalize the auction cleanly without
+being wedged in a `griefBlocked` state. -/
+private def auctionCleanSettleGoal (s : AuctionState) : Bool :=
+  s.finalized && !s.griefBlocked
+
+/-- **Kernel Griefing Trap Certification (`0 sorryAx`)**: adversarial
+`griefBid 10` followed by `bid 20` drives `buggyAuctionCheckedSys` into a
+reachable `griefBlocked` trap state from which honest actors can NEVER reach
+`auctionCleanSettleGoal`. -/
+theorem buggy_auction_griefing_trap_certified :
+    ∃ s, Reachable buggyAuctionCheckedSys.isInit buggyAuctionCheckedSys.stepRel s ∧
+      honestCanReachGoal honestBuggyAuctionStep auctionCleanSettleGoal s 4 64 = false := by
+  let w : GriefingTrapWitness AuctionState AuctionAction :=
+    { attackPrefix :=
+        { initial := auctionInitState
+          steps :=
+            [ (.griefBid 10,
+                { auctionInitState with highestBid := 10, escrowBalance := 10, maliciousLeader := true }),
+              (.bid 20,
+                { auctionInitState with highestBid := 10, escrowBalance := 10, maliciousLeader := true, griefBlocked := true }) ] } }
+  have hOk : verifyGriefingTrap buggyAuctionCheckedSys honestBuggyAuctionStep
+      auctionCleanSettleGoal 4 64 w = true := by decide
+  exact ⟨w.attackPrefix.finalState,
+    verifyGriefingTrap_reaches_trap buggyAuctionCheckedSys honestBuggyAuctionStep
+      auctionCleanSettleGoal 4 64 w hOk⟩
+
+private def auctionGriefSpec : BusinessSpec AuctionState AuctionAction :=
+  extendSpecWithOverlayThreats auctionBusinessSpec auctionThreatCatalog ["push-refund-grief-lock"]
+
+private def auctionGriefTrace : AttackTrace AuctionState AuctionAction :=
+  { initial := auctionInitState
+    steps :=
+      [ (.griefBid 10,
+          { auctionInitState with highestBid := 10, escrowBalance := 10, maliciousLeader := true }),
+        (.bid 20,
+          { auctionInitState with highestBid := 10, escrowBalance := 10, maliciousLeader := true, griefBlocked := true }) ] }
+
+/-- **Kernel Assumption-Drop Collapse (`0 sorryAx`)**: dropping the
+`"non-reverting-push-refund"` assumption collapses safety on `buggyAuctionCheckedSys`. -/
+theorem buggy_auction_assumption_collapse_disproved :
+    ¬ (∀ s, Reachable buggyAuctionCheckedSys.isInit buggyAuctionCheckedSys.stepRel s →
+        auctionGriefSpec.anyThreatActive s = false) :=
+  assumptionStress_ofCheckedDrop_disproves_dropped_safety
+    "auction-push-refund-assumption" "non-reverting-push-refund" false
+    auctionGriefSpec buggyAuctionCheckedSys auctionGriefTrace
+    encodeAuctionState encodeAuctionAction (by decide)
+
+def buggyAuctionCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "auction-weak-inv-cti" auctionIsInit weakAuctionInv
+    buggyAuctionFiniteStates buggyAuctionStep encodeAuctionState encodeAuctionAction
+
+def hardenedAuctionCtiProbe : CtiProbe :=
+  CtiProbe.ofForwardStep "auction-pull-inv-cti" auctionIsInit weakAuctionInv
+    hardenedAuctionFiniteStates hardenedAuctionStep encodeAuctionState encodeAuctionAction
+
+def buggyAuctionGriefProbe : GriefingProbe :=
+  GriefingProbe.ofForwardStep "auction-push-grief-trap" auctionIsInit
+    buggyAuctionStep honestBuggyAuctionStep [auctionInitState]
+    auctionCleanSettleGoal encodeAuctionState encodeAuctionAction
+
+def hardenedAuctionGriefProbe : GriefingProbe :=
+  GriefingProbe.ofForwardStep "auction-pull-anti-grief" auctionIsInit
+    hardenedAuctionStep honestHardenedAuctionStep [auctionInitState]
+    auctionCleanSettleGoal encodeAuctionState encodeAuctionAction
+
+def buggyAuctionAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "auction-push-refund-assumption" "non-reverting-push-refund"
+    false auctionGriefSpec buggyAuctionCheckedSys auctionGriefTrace
+    encodeAuctionState encodeAuctionAction
+
+def hardenedAuctionAssumptionProbe : AssumptionStressProbe :=
+  AssumptionStressProbe.ofCheckedDrop "auction-pull-guarded" "non-reverting-push-refund"
+    true auctionGriefSpec hardenedAuctionCheckedSys auctionGriefTrace
+    encodeAuctionState encodeAuctionAction
+
+/-! ## 4. Dynamic JSON-POO Full 5-Prototype Challenge Pipeline -/
 
 def auctionChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-auction-griefing-ladder-challenge"),
+    [ ("pipelineName", .str "financial-auction-full-higher-dim-challenge"),
       ("maxDepth", .num 6),
       ("maxExpanded", .num 256),
-      ("prototypes+", .arr #[.str "design-challenge", .str "overlay-backward"]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "overlay-ladder"]),
+      ("prototypes+", .arr #[
+        .str "design-challenge",
+        .str "overlay-backward",
+        .str "inductive-gap",
+        .str "griefing-liveness",
+        .str "assumption-stress" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 6),
@@ -138,29 +252,43 @@ def auctionChallengeOverlay : Json :=
 
 private def mkAuctionTarget (name : String)
     (dProbes : List Strengthening.DesignChallengeProbe)
-    (oProbes : List OverlayBackwardProbe) : Target :=
+    (oProbes : List OverlayBackwardProbe)
+    (ctiPs : List CtiProbe)
+    (griefPs : List GriefingProbe)
+    (asmPs : List AssumptionStressProbe) : Target :=
   { name := name
     positiveWitnesses := [("reachable-states-nonempty", !hardenedAuctionFiniteStates.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "base-conservation-ok" (fun _ _ => none)]
     overlayBackwardProbes := oProbes
     mutants := [{ name := "push-refund-grief-mutant", mandatory := true, killed := true }]
-    designChallenges := dProbes }
+    designChallenges := dProbes
+    ctiProbes := ctiPs
+    griefingProbes := griefPs
+    assumptionStressProbes := asmPs }
 
 def auctionPipelineAuditOk : Bool :=
   let buggyRejected :=
     match runJsonPrototypeChain defaultPipeline
-        (mkAuctionTarget "buggy-push-auction" [hardenedAuctionLivenessProbe] [buggyAuctionLadderProbe])
+        (mkAuctionTarget "buggy-push-auction"
+          [hardenedAuctionLivenessProbe] [buggyAuctionLadderProbe]
+          [buggyAuctionCtiProbe] [buggyAuctionGriefProbe] [buggyAuctionAssumptionProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
-    | .ok rep => !rep.overallPassed
+    | .ok rep =>
+        !rep.overallPassed &&
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 4
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
-        (mkAuctionTarget "hardened-pull-auction" [hardenedAuctionLivenessProbe] [hardenedAuctionLadderProbe])
+        (mkAuctionTarget "hardened-pull-auction"
+          [hardenedAuctionLivenessProbe] [hardenedAuctionLadderProbe]
+          [hardenedAuctionCtiProbe] [hardenedAuctionGriefProbe] [hardenedAuctionAssumptionProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
         rep.results.any (fun s => s.name == "overlay-backward") &&
-        rep.results.any (fun s => s.name == "design-challenge")
+        rep.results.any (fun s => s.name == "inductive-gap") &&
+        rep.results.any (fun s => s.name == "griefing-liveness") &&
+        rep.results.any (fun s => s.name == "assumption-stress")
     | .error _ => false
   buggyRejected && hardenedAccepted
 
