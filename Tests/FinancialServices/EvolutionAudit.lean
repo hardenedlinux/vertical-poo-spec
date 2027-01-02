@@ -16,6 +16,7 @@ import LeanPoo.Evolution
 import LeanPoo.Evolution.MixinEvolution
 import LeanPoo.Evolution.MixinReconciliation
 import LeanPoo.Evolution.AdaptiveSpecialization
+import LeanPoo.Evolution.CertificateTransfer
 import LeanPoo.Verification.BaseContract
 import LeanPoo.Verification.CapabilityGate
 import LeanPoo.Verification.SpecSoundness
@@ -28,6 +29,7 @@ import LeanPoo.FFI.PrototypeMixinExports
 import LeanPoo.FFI.MixinEvolutionExports
 import LeanPoo.FFI.MixinReconciliationExports
 import LeanPoo.FFI.AdaptiveSpecializationExports
+import LeanPoo.FFI.CertificateTransferExports
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
@@ -667,6 +669,50 @@ def verifyFinancialEvolution
                                                 [ ("trigger", .str "cross-border-fx-cut"),
                                                   ("specializedInvariant", .str s!"{tag}-fx-cut"),
                                                   ("proofRef", .str s!"VerticalPooSpec.{tag}.fx_cut_sound") ]]) ]) ]).compress
+                                    let ffiCertTransferOkResp := exportEvolutionEvaluateCertificateTransfer
+                                      (Json.mkObj
+                                        [ ("projectId", .str s!"{tag}-fin"),
+                                          ("fromGeneration", .num 1),
+                                          ("toGeneration", .num 2),
+                                          ("priorLedger", .arr #[Json.mkObj
+                                            [ ("obligationId", .str "base-financial-conservation"),
+                                              ("kind", .str "base"),
+                                              ("bindingDigest", .str s!"sha256:{tag}-cons-v1"),
+                                              ("theoremRef", .str s!"VerticalPooSpec.{tag}.cons_v1"),
+                                              ("kernelHash", .str "lean4:7fe270e") ]]),
+                                          ("obligationDiff", Json.mkObj
+                                            [ ("fromGeneration", .num 1),
+                                              ("toGeneration", .num 2),
+                                              ("preservedBases", .arr #[.str "base-financial-conservation"]),
+                                              ("newlyRequiredMixins", .arr #[.str "mixin-fx-cut"]) ]),
+                                          ("bindingDigests", Json.mkObj
+                                            [ ("base-financial-conservation", .str s!"sha256:{tag}-cons-v1"),
+                                              ("mixin-fx-cut", .str s!"sha256:{tag}-fx-v2") ]),
+                                          ("reproofReceipts", .arr #[Json.mkObj
+                                            [ ("obligationId", .str "mixin-fx-cut"),
+                                              ("kind", .str "mixin"),
+                                              ("bindingDigest", .str s!"sha256:{tag}-fx-v2"),
+                                              ("theoremRef", .str s!"VerticalPooSpec.{tag}.fx_v2"),
+                                              ("kernelHash", .str "lean4:7fe270e"),
+                                              ("soundnessAdmitted", .bool true) ]]) ]).compress
+                                    let ffiCertTransferStaleResp := exportEvolutionEvaluateCertificateTransfer
+                                      (Json.mkObj
+                                        [ ("projectId", .str s!"{tag}-fin"),
+                                          ("fromGeneration", .num 1),
+                                          ("toGeneration", .num 2),
+                                          ("priorLedger", .arr #[Json.mkObj
+                                            [ ("obligationId", .str "base-financial-conservation"),
+                                              ("kind", .str "base"),
+                                              ("bindingDigest", .str s!"sha256:{tag}-cons-v1"),
+                                              ("theoremRef", .str s!"VerticalPooSpec.{tag}.cons_v1"),
+                                              ("kernelHash", .str "lean4:7fe270e") ]]),
+                                          ("obligationDiff", Json.mkObj
+                                            [ ("fromGeneration", .num 1),
+                                              ("toGeneration", .num 2),
+                                              ("preservedBases", .arr #[.str "base-financial-conservation"]) ]),
+                                          ("bindingDigests", Json.mkObj
+                                            [ ("base-financial-conservation", .str s!"sha256:{tag}-forged") ]),
+                                          ("reproofReceipts", .arr #[]) ]).compress
                                     let capOk := finCapBareRej && finBaseContractOk &&
                                       (ffiCapResp.splitOn "\"admitted\":true").length > 1 &&
                                       (ffiCapResp.splitOn "\"leanpoo.capability-gate-verdict.v1\"").length > 1 &&
@@ -676,7 +722,9 @@ def verifyFinancialEvolution
                                       (ffiAgendaResp.splitOn "\"ok\":true").length > 1 &&
                                       (ffiReconcileResp.splitOn "\"committed\":true").length > 1 &&
                                       (ffiAdaptiveResp.splitOn "\"admitted\":true").length > 1 &&
-                                      (ffiAdaptiveResp.splitOn "\"obligationDiff\"").length > 1
+                                      (ffiAdaptiveResp.splitOn "\"obligationDiff\"").length > 1 &&
+                                      (ffiCertTransferOkResp.splitOn "\"admitted\":true").length > 1 &&
+                                      (ffiCertTransferStaleResp.splitOn "\"rejected-stale-certificate\"").length > 1
                                     dOk && mOk && cRej && rgOk && rgDenyOk && capOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
                                       (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
