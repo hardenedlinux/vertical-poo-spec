@@ -57,5 +57,8 @@ open VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
 #print axioms buggy_orphan_delegation_refuted_in_kernel
 #print axioms defense_stale_revision_blocked_in_kernel
 #print axioms legitimate_two_hop_purchase_succeeds
+#print axioms commerce_split_smurfing_refutes_per_tx_mutant
+#print axioms commerce_hardened_blocks_any_split_sequence
+#print axioms commerce_hardened_preserves_legitimate_split_liveness
 
 end VerticalPooSpec.Tests.AgenticAI.CommerceMopAudit

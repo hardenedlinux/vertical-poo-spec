@@ -258,4 +258,92 @@ def commerceQuantitativePipelineOk : Bool :=
         [commerceAggressiveOverlay, Lean.Json.mkObj [("maxDepth", .num 1)]] reg).isOk
   accepted && weakenedRejected
 
+/-! ## 10. Multi-Step Split-Order Smurfing Business-Logic Design Challenge -/
+
+/-- State tracking cumulative agentic-commerce spend against a root cap across
+arbitrary multi-step delegated purchases. -/
+structure CommerceSpendState where
+  rootCap : Nat
+  spent : Nat
+  txCount : Nat
+  deriving DecidableEq, Repr
+
+/-- Buggy per-transaction delegated commerce mutant: enforces `amt ≤ s.rootCap`
+on each INDIVIDUAL call (passing single-step unit checks and naive per-tx
+specs!), yet fails to check cumulative `s.spent + amt ≤ s.rootCap` across split
+orders. -/
+def buggyPerTxCommerceStep (s : CommerceSpendState) (amt : Nat) :
+    Option CommerceSpendState :=
+  if amt ≤ s.rootCap then
+    some { s with spent := s.spent + amt, txCount := s.txCount + 1 }
+  else
+    none
+
+/-- Hardened cumulative-cap delegated commerce transition enforcing
+`s.spent + amt ≤ s.rootCap` across every step. -/
+def hardenedCumulativeCommerceStep (s : CommerceSpendState) (amt : Nat) :
+    Option CommerceSpendState :=
+  if s.spent + amt ≤ s.rootCap then
+    some { s with spent := s.spent + amt, txCount := s.txCount + 1 }
+  else
+    none
+
+/-- Execute a sequence of delegated purchases against a stateful step function. -/
+def runCommercePurchaseSeq (step : CommerceSpendState → Nat → Option CommerceSpendState) :
+    CommerceSpendState → List Nat → Option CommerceSpendState
+  | s, [] => some s
+  | s, amt :: rest =>
+      match step s amt with
+      | some s' => runCommercePurchaseSeq step s' rest
+      | none => none
+
+/-- **Split-Order Smurfing Design Refutation**: under `rootCap = 10000`, an
+atomic `12000` purchase is rejected by `buggyPerTxCommerceStep`, YET splitting
+it into two individually-admitted purchases `[7000, 5000]` succeeds and
+breaches `spent > rootCap` inside the Lean 4 kernel (`0 sorryAx`). -/
+theorem commerce_split_smurfing_refutes_per_tx_mutant :
+    let init : CommerceSpendState := { rootCap := 10000, spent := 0, txCount := 0 }
+    buggyPerTxCommerceStep init 12000 = none ∧
+    ∃ sFinal,
+      runCommercePurchaseSeq buggyPerTxCommerceStep init [7000, 5000] = some sFinal ∧
+      sFinal.spent > sFinal.rootCap := by
+  refine ⟨rfl, { rootCap := 10000, spent := 12000, txCount := 2 }, rfl, by decide⟩
+
+/-- **Unbounded Multi-Step Cumulative Cap Preservation**: for ANY unbounded
+`rootCap` and ANY arbitrary finite sequence of split purchases `amts`,
+`hardenedCumulativeCommerceStep` preserves `spent ≤ rootCap` (ruling out ALL
+split-order / smurfing bypasses of any length). -/
+theorem commerce_hardened_blocks_any_split_sequence :
+    ∀ (amts : List Nat) (s sFinal : CommerceSpendState),
+      s.spent ≤ s.rootCap →
+      runCommercePurchaseSeq hardenedCumulativeCommerceStep s amts = some sFinal →
+      sFinal.spent ≤ sFinal.rootCap
+  | [], s, sFinal, hInv, hRun => by
+      simp only [runCommercePurchaseSeq, Option.some.injEq] at hRun
+      subst hRun
+      exact hInv
+  | amt :: rest, s, sFinal, _, hRun => by
+      unfold runCommercePurchaseSeq at hRun
+      cases hStep : hardenedCumulativeCommerceStep s amt with
+      | none => rw [hStep] at hRun; cases hRun
+      | some sMid =>
+          rw [hStep] at hRun
+          unfold hardenedCumulativeCommerceStep at hStep
+          split at hStep
+          · rename_i hLe
+            injection hStep with hEq
+            subst hEq
+            exact commerce_hardened_blocks_any_split_sequence rest _ sFinal hLe hRun
+          · cases hStep
+
+/-- **Mandatory Business-Workflow Liveness (Anti-Overconstraining)**: legitimate
+within-cap split purchases `[4000, 5000]` still complete cleanly under
+`hardenedCumulativeCommerceStep` without hitting the cap. -/
+theorem commerce_hardened_preserves_legitimate_split_liveness :
+    let init : CommerceSpendState := { rootCap := 10000, spent := 0, txCount := 0 }
+    ∃ sFinal,
+      runCommercePurchaseSeq hardenedCumulativeCommerceStep init [4000, 5000] = some sFinal ∧
+      sFinal.spent = 9000 ∧ sFinal.spent ≤ sFinal.rootCap :=
+  ⟨{ rootCap := 10000, spent := 9000, txCount := 2 }, rfl, rfl, by decide⟩
+
 end VerticalPooSpec.Production.AgenticAI.CommerceAuditFixture
