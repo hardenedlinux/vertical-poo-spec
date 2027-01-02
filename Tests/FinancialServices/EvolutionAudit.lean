@@ -15,6 +15,7 @@
 import LeanPoo.Evolution
 import LeanPoo.Evolution.MixinEvolution
 import LeanPoo.Evolution.MixinReconciliation
+import LeanPoo.Evolution.AdaptiveSpecialization
 import LeanPoo.Verification.BaseContract
 import LeanPoo.Verification.CapabilityGate
 import LeanPoo.Verification.SpecSoundness
@@ -26,6 +27,7 @@ import LeanPoo.FFI.SpecSoundnessExports
 import LeanPoo.FFI.PrototypeMixinExports
 import LeanPoo.FFI.MixinEvolutionExports
 import LeanPoo.FFI.MixinReconciliationExports
+import LeanPoo.FFI.AdaptiveSpecializationExports
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
@@ -516,6 +518,11 @@ def verifyFinancialEvolution
                                       match decodeBasePrototypeSpecE finBaseJson "fin-base" with
                                       | .error _ => false
                                       | .ok finBaseSpec =>
+                                          let finSelf : BaseContractSelf :=
+                                            { builtInCapabilitySlots := ["kont"]
+                                              builtInCapabilityExtensions := [finCapExt]
+                                              builtInBases := [finBaseSpec]
+                                              builtInSoundnessExtensions := [] }
                                           let finValidClaim := Json.mkObj
                                             [ ("targetId", .str s!"{tag}-fin"),
                                               ("premiseWitnessCount", .num 2),
@@ -523,20 +530,39 @@ def verifyFinancialEvolution
                                               ("mutantRefutationCount", .num 2),
                                               ("hostDifferentialMismatches", .num 0),
                                               ("providedWitnessClasses", .arr #[]) ]
-                                          match evaluateBaseContractE [finBaseSpec] []
-                                            { projectId := s!"{tag}-fin"
-                                              capabilityExtensions := [finCapExt]
-                                              capabilityDecisions := finCapOkDec
-                                              selectedBases := ["base-financial-conservation"]
-                                              observedTriggers := ["adaptive-overlay"]
-                                              verifiedTheorems := []
-                                              mixinDecisions := Json.mkObj []
-                                              specialization := Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]
-                                              soundnessExtensions := []
-                                              soundnessClaim := finValidClaim }
-                                            s!"{tag}.bc" with
-                                          | .ok v => v.isAdmitted
-                                          | .error _ => false
+                                          -- Tampering with immutable Slot 1 (`kont`) in downstream JSON fails closed
+                                          let tamperExt := Json.mkObj
+                                            [ ("slotSpecs", Json.mkObj [("kont", Json.mkObj [("whenToUse", .str "override")])]) ]
+                                          let tamperRej :=
+                                            !(finSelf.evaluateDownstreamE [tamperExt] []
+                                              { projectId := s!"{tag}-fin-tamper"
+                                                capabilityExtensions := []
+                                                capabilityDecisions := finCapOkDec
+                                                selectedBases := ["base-financial-conservation"]
+                                                observedTriggers := ["adaptive-overlay"]
+                                                verifiedTheorems := []
+                                                mixinDecisions := Json.mkObj []
+                                                specialization := Json.mkObj []
+                                                soundnessExtensions := []
+                                                soundnessClaim := finValidClaim }
+                                              s!"{tag}.bc.tamper").isOk
+                                          -- Clean downstream evaluation on immutable Lean `self` succeeds
+                                          let cleanOk :=
+                                            match finSelf.evaluateDownstreamE [] []
+                                              { projectId := s!"{tag}-fin"
+                                                capabilityExtensions := []
+                                                capabilityDecisions := finCapOkDec
+                                                selectedBases := ["base-financial-conservation"]
+                                                observedTriggers := ["adaptive-overlay"]
+                                                verifiedTheorems := []
+                                                mixinDecisions := Json.mkObj []
+                                                specialization := Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]
+                                                soundnessExtensions := []
+                                                soundnessClaim := finValidClaim }
+                                              s!"{tag}.bc" with
+                                            | .ok v => v.isAdmitted
+                                            | .error _ => false
+                                          tamperRej && cleanOk
                                     let ffiMixinResp := exportMixinComposeAndEvaluate
                                       (Json.mkObj
                                         [ ("projectId", .str s!"{tag}-fin"),
@@ -610,6 +636,37 @@ def verifyFinancialEvolution
                                                   ("mutantRefutationCount", .num 2),
                                                   ("hostDifferentialMismatches", .num 0),
                                                   ("providedWitnessClasses", .arr #[]) ]) ]) ]).compress
+                                    let ffiAdaptiveResp := exportEvolutionEvaluateAdaptiveScope
+                                      (Json.mkObj
+                                        [ ("baseCatalog", .arr #[finBaseJson]),
+                                          ("mixinCatalog", .arr #[]),
+                                          ("prior", Json.mkObj
+                                            [ ("generation", .num 1),
+                                              ("inheritedBases", .arr #[]),
+                                              ("adoptedMixins", .arr #[]),
+                                              ("mergedPrototype", Json.mkObj []) ]),
+                                          ("proposal", Json.mkObj
+                                            [ ("projectId", .str s!"{tag}-fin-bespoke"),
+                                              ("capabilityExtensions", .arr #[finCapExt]),
+                                              ("capabilityDecisions", finCapOkDec),
+                                              ("selectedBases", .arr #[]),
+                                              ("observedTriggers", .arr #[.str "adaptive-overlay", .str "cross-border-fx-cut"]),
+                                              ("verifiedTheorems", .arr #[]),
+                                              ("mixinDecisions", Json.mkObj []),
+                                              ("specialization", Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-fx-cut"])]),
+                                              ("soundnessExtensions", .arr #[]),
+                                              ("soundnessClaim", Json.mkObj
+                                                [ ("targetId", .str s!"{tag}-fin-bespoke"),
+                                                  ("premiseWitnessCount", .num 2),
+                                                  ("uninhabitedPremises", .arr #[]),
+                                                  ("mutantRefutationCount", .num 2),
+                                                  ("hostDifferentialMismatches", .num 0),
+                                                  ("providedWitnessClasses", .arr #[]) ]),
+                                              ("baseTriggerCoverage", .arr #[]),
+                                              ("specializedCoverages", .arr #[Json.mkObj
+                                                [ ("trigger", .str "cross-border-fx-cut"),
+                                                  ("specializedInvariant", .str s!"{tag}-fx-cut"),
+                                                  ("proofRef", .str s!"VerticalPooSpec.{tag}.fx_cut_sound") ]]) ]) ]).compress
                                     let capOk := finCapBareRej && finBaseContractOk &&
                                       (ffiCapResp.splitOn "\"admitted\":true").length > 1 &&
                                       (ffiCapResp.splitOn "\"leanpoo.capability-gate-verdict.v1\"").length > 1 &&
@@ -617,7 +674,9 @@ def verifyFinancialEvolution
                                       (ffiMixinResp.splitOn "\"admitted\":true").length > 1 &&
                                       (ffiGuidedEvoResp.splitOn "\"committed\":true").length > 1 &&
                                       (ffiAgendaResp.splitOn "\"ok\":true").length > 1 &&
-                                      (ffiReconcileResp.splitOn "\"committed\":true").length > 1
+                                      (ffiReconcileResp.splitOn "\"committed\":true").length > 1 &&
+                                      (ffiAdaptiveResp.splitOn "\"admitted\":true").length > 1 &&
+                                      (ffiAdaptiveResp.splitOn "\"obligationDiff\"").length > 1
                                     dOk && mOk && cRej && rgOk && rgDenyOk && capOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
                                       (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
