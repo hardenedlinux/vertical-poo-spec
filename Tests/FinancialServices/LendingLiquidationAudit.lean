@@ -43,5 +43,7 @@ open VerticalPooSpec.Production.FinancialServices.LendingLiquidationFixture
 #print axioms buggy_lending_overlay_catalog_disproved
 #print axioms weak_lending_inv_cti_disproved
 #print axioms buggy_lending_assumption_collapse_disproved
+#print axioms buggy_lending_interleaving_disproved
+#print axioms buggy_lending_migration_breakage_disproved
 
 end Tests.FinancialServices.LendingLiquidationAudit

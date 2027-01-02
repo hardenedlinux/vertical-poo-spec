@@ -380,6 +380,101 @@ def hardenedEscrowAssumptionProbe : AssumptionStressProbe :=
   AssumptionStressProbe.ofCheckedDrop "escrow-hardened-mutex" "reentrancy-mutex-guard"
     true escrowBusinessSpec hardenedEscrowCheckedSys escrowReentrantTrace encodeEscrowState encodeEscrowAction
 
+/-! ## 4b. Interleaving-Schedule & State-Migration Probes -/
+
+private def escrowOrderSafe (s1 s2 : EscrowState) : Bool :=
+  s1.released == s2.released && s1.unapprovedReleased == s2.unapprovedReleased
+
+private def buggyEscrowOrderStep (s : EscrowState) : List (EscrowAction × EscrowState) :=
+  [ (.approveDualControl, { s with dualApproved := true }),
+    (.release 60,
+      { s with
+        released := s.released + 60
+        unapprovedReleased := if s.dualApproved then s.unapprovedReleased else s.unapprovedReleased + 60 }) ]
+
+private def hardenedEscrowOrderStep (s : EscrowState) : List (EscrowAction × EscrowState) :=
+  [ (.approveDualControl, { s with dualApproved := true, unapprovedReleased := 0 }),
+    (.release 60,
+      { s with
+        released := s.released + 60
+        unapprovedReleased := if s.dualApproved then 0 else s.unapprovedReleased + 60 }) ]
+
+private def buggyEscrowInterleaving? : Option (InterleavingWitness EscrowState EscrowAction) :=
+  searchInterleavingDivergence buggyEscrowOrderStep escrowOrderSafe
+    [escrowInitState] [(.approveDualControl, .release 60)]
+
+/-- **Kernel Order-Dependence Disproof (`0 sorryAx`)**: front-running
+`release 60` ahead of `approveDualControl` leaves unapproved release exposure
+divergent (`unapprovedReleased = 60` vs `0`). -/
+theorem buggy_escrow_interleaving_disproved :
+    ¬ (∀ s a1 a2 m1 e1 m2 e2,
+        (a1, m1) ∈ buggyEscrowOrderStep s → (a2, e1) ∈ buggyEscrowOrderStep m1 →
+        (a2, m2) ∈ buggyEscrowOrderStep s → (a1, e2) ∈ buggyEscrowOrderStep m2 →
+        escrowOrderSafe e1 e2 = true) := by
+  cases h : buggyEscrowInterleaving? with
+  | some w =>
+      refine verifyInterleavingDivergence_disproves_commutativity
+        (fun s a s' => (a, s') ∈ buggyEscrowOrderStep s)
+        (fun s a s' => (buggyEscrowOrderStep s).any fun p => p.1 == a && p.2 == s')
+        (fun s a s' hChk => by
+          obtain ⟨⟨a0, s0⟩, hMem, hEq⟩ := List.any_eq_true.mp hChk
+          simp only [Bool.and_eq_true, beq_iff_eq] at hEq
+          rcases hEq with ⟨rfl, rfl⟩; exact hMem)
+        escrowOrderSafe w
+        (searchInterleavingDivergence_sound buggyEscrowOrderStep escrowOrderSafe
+          [escrowInitState] [(.approveDualControl, .release 60)] w h)
+  | none =>
+      have hSome : buggyEscrowInterleaving?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def buggyEscrowV1ToV2Migrate (s : EscrowState) : EscrowState :=
+  { s with dualControlCap := s.dualControlCap / 2 }
+
+private def hardenedEscrowV1ToV2Migrate (s : EscrowState) : EscrowState :=
+  { s with dualControlCap := max s.dualControlCap s.unapprovedReleased }
+
+private def escrowMigrationSeed : EscrowState :=
+  { escrowInitState with released := 80, unapprovedReleased := 80 }
+
+private def buggyEscrowMigration? : Option (StateMigrationWitness EscrowState EscrowState) :=
+  searchMigrationBreakage escrowBoolInv buggyEscrowV1ToV2Migrate escrowBoolInv
+    [escrowMigrationSeed]
+
+/-- **Kernel State-Migration Breakage Disproof (`0 sorryAx`)**: halving
+`dualControlCap` during v1→v2 schema migration breaks `escrowBoolInv` on valid
+in-flight v1 escrows (`80 ≤ 100` yet `80 > 50`). -/
+theorem buggy_escrow_migration_breakage_disproved :
+    ¬ (∀ s, escrowBoolInv s = true → escrowBoolInv (buggyEscrowV1ToV2Migrate s) = true) := by
+  cases h : buggyEscrowMigration? with
+  | some w =>
+      exact verifyMigrationBreakage_disproves_preservation
+        escrowBoolInv buggyEscrowV1ToV2Migrate escrowBoolInv w
+        (searchMigrationBreakage_sound escrowBoolInv buggyEscrowV1ToV2Migrate
+          escrowBoolInv [escrowMigrationSeed] w h)
+  | none =>
+      have hSome : buggyEscrowMigration?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyEscrowInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "escrow-approval-release-race"
+    buggyEscrowOrderStep escrowOrderSafe [escrowInitState] [(.approveDualControl, .release 60)]
+    encodeEscrowState encodeEscrowAction
+
+def hardenedEscrowInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "escrow-approval-reconciled"
+    hardenedEscrowOrderStep escrowOrderSafe [escrowInitState] [(.approveDualControl, .release 60)]
+    encodeEscrowState encodeEscrowAction
+
+def buggyEscrowMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "escrow-v1-to-v2-cap-tighten-bug"
+    escrowBoolInv buggyEscrowV1ToV2Migrate escrowBoolInv [escrowMigrationSeed]
+    encodeEscrowState encodeEscrowState
+
+def hardenedEscrowMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "escrow-v1-to-v2-cap-preserved"
+    escrowBoolInv hardenedEscrowV1ToV2Migrate escrowBoolInv [escrowMigrationSeed]
+    encodeEscrowState encodeEscrowState
+
 /-! ## 5. Dynamic JSON-POO Full Higher-Dimension Pipeline -/
 
 def escrowBehavioralBundle : BehavioralContractBundle where
@@ -418,14 +513,18 @@ def escrowDesignChallengeOverlay : Json :=
         .str "escrow-behavioral-contract",
         .str "inductive-gap",
         .str "griefing-liveness",
-        .str "assumption-stress" ]),
+        .str "assumption-stress",
+        .str "interleaving-schedule",
+        .str "state-migration" ]),
       ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "higher-dim-prototypes"]) ]
 
 private def mkEscrowTarget (name : String)
     (probes : List Strengthening.DesignChallengeProbe)
     (ctiPs : List CtiProbe)
     (griefPs : List GriefingProbe)
-    (asmPs : List AssumptionStressProbe) : Target :=
+    (asmPs : List AssumptionStressProbe)
+    (intPs : List InterleavingProbe)
+    (migPs : List StateMigrationProbe) : Target :=
   { name := name
     positiveWitnesses := [("within-cap-release", (escrowReleaseStatefulStep escrowInitState 60).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-escrow-backward" (fun _ _ => none)]
@@ -436,7 +535,9 @@ private def mkEscrowTarget (name : String)
     designChallenges := probes
     ctiProbes := ctiPs
     griefingProbes := griefPs
-    assumptionStressProbes := asmPs }
+    assumptionStressProbes := asmPs
+    interleavingProbes := intPs
+    migrationProbes := migPs }
 
 def escrowRegistry : PrototypeRegistry Target :=
   [ ("escrow-behavioral-contract", behavioralContract "escrow-behavioral-contract" escrowBehavioralBundle) ] ++
@@ -447,17 +548,19 @@ def escrowPipelineAuditOk : Bool :=
     match runJsonPrototypeChain defaultPipeline
         (mkEscrowTarget "buggy-escrow"
           [buggyEscrowSplitProbe, buggyEscrowReentrancyProbe, buggyEscrowFeeDustProbe]
-          [buggyEscrowCtiProbe] [hardenedEscrowGriefProbe] [buggyEscrowAssumptionProbe])
+          [buggyEscrowCtiProbe] [hardenedEscrowGriefProbe] [buggyEscrowAssumptionProbe]
+          [buggyEscrowInterleavingProbe] [buggyEscrowMigrationProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 3
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 5
     | .error _ => false
   let overConstrainedRejected :=
     match runJsonPrototypeChain defaultPipeline
         (mkEscrowTarget "overconstrained-escrow"
           [overConstrainedEscrowLivenessProbe]
-          [hardenedEscrowCtiProbe] [overConstrainedEscrowGriefProbe] [hardenedEscrowAssumptionProbe])
+          [hardenedEscrowCtiProbe] [overConstrainedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
+          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
@@ -469,14 +572,17 @@ def escrowPipelineAuditOk : Bool :=
           [hardenedEscrowSplitProbe, hardenedEscrowReentrancyProbe, hardenedEscrowFeeDustProbe,
            hardenedEscrowRoundingProbe, hardenedEscrowReentrancyBypassProbe, hardenedEscrowItfProbe,
            hardenedEscrowLivenessProbe]
-          [hardenedEscrowCtiProbe] [hardenedEscrowGriefProbe] [hardenedEscrowAssumptionProbe])
+          [hardenedEscrowCtiProbe] [hardenedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
+          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         rep.overallPassed &&
         rep.results.any (fun s => s.name == "design-challenge") &&
         rep.results.any (fun s => s.name == "inductive-gap") &&
         rep.results.any (fun s => s.name == "griefing-liveness") &&
-        rep.results.any (fun s => s.name == "assumption-stress")
+        rep.results.any (fun s => s.name == "assumption-stress") &&
+        rep.results.any (fun s => s.name == "interleaving-schedule") &&
+        rep.results.any (fun s => s.name == "state-migration")
     | .error _ => false
   let weakeningRejected :=
     !(applyJsonPrototypeChain defaultPipeline

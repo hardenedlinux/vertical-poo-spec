@@ -237,7 +237,104 @@ def hardenedLendingAssumptionProbe : AssumptionStressProbe :=
     "strict-150pct-liquidation-guard" true lendingLiqSpec hardenedLendingCheckedSys
     lendingSeizureTrace encodeLendingState encodeLendingAction
 
-/-! ## 5. Dynamic JSON-POO Full 5-Prototype Challenge Pipeline -/
+/-! ## 4b. Interleaving-Schedule & State-Migration Probes -/
+
+private def lendingOrderSafe (s1 s2 : LendingState) : Bool :=
+  s1.debt == s2.debt && s1.accruedInterest == s2.accruedInterest
+
+private def buggyLendingOrderStep (s : LendingState) : List (LendingAction × LendingState) :=
+  [20, 10].map fun amt =>
+    let fee := (s.debt + amt) / 10
+    (.borrow amt, { s with debt := s.debt + amt, accruedInterest := s.accruedInterest + fee })
+
+private def hardenedLendingOrderStep (s : LendingState) : List (LendingAction × LendingState) :=
+  [20, 10].map fun amt =>
+    let fee := hardenedOriginationInterest amt
+    (.borrow amt, { s with debt := s.debt + amt, accruedInterest := s.accruedInterest + fee })
+
+private def lendingOrderSeed : LendingState :=
+  { collateral := 300, debt := 0, accruedInterest := 0, healthySeized := false }
+
+private def buggyLendingInterleaving? : Option (InterleavingWitness LendingState LendingAction) :=
+  searchInterleavingDivergence buggyLendingOrderStep lendingOrderSafe
+    [lendingOrderSeed] [(.borrow 20, .borrow 10)]
+
+/-- **Kernel Order-Dependence Disproof (`0 sorryAx`)**: compound-fee borrow
+reordering produces non-commutative interest accrual (`borrow 20; borrow 10` vs
+`borrow 10; borrow 20`). -/
+theorem buggy_lending_interleaving_disproved :
+    ¬ (∀ s a1 a2 m1 e1 m2 e2,
+        (a1, m1) ∈ buggyLendingOrderStep s → (a2, e1) ∈ buggyLendingOrderStep m1 →
+        (a2, m2) ∈ buggyLendingOrderStep s → (a1, e2) ∈ buggyLendingOrderStep m2 →
+        lendingOrderSafe e1 e2 = true) := by
+  cases h : buggyLendingInterleaving? with
+  | some w =>
+      refine verifyInterleavingDivergence_disproves_commutativity
+        (fun s a s' => (a, s') ∈ buggyLendingOrderStep s)
+        (fun s a s' => (buggyLendingOrderStep s).any fun p => p.1 == a && p.2 == s')
+        (fun s a s' hChk => by
+          obtain ⟨⟨a0, s0⟩, hMem, hEq⟩ := List.any_eq_true.mp hChk
+          simp only [Bool.and_eq_true, beq_iff_eq] at hEq
+          rcases hEq with ⟨rfl, rfl⟩; exact hMem)
+        lendingOrderSafe w
+        (searchInterleavingDivergence_sound buggyLendingOrderStep lendingOrderSafe
+          [lendingOrderSeed] [(.borrow 20, .borrow 10)] w h)
+  | none =>
+      have hSome : buggyLendingInterleaving?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def lendingSolvencyInv (s : LendingState) : Bool :=
+  decide (s.debt * 150 ≤ s.collateral * 100) && !s.healthySeized
+
+private def buggyLendingV1ToV2Migrate (s : LendingState) : LendingState :=
+  { s with debt := s.debt * 2 }
+
+private def hardenedLendingV1ToV2Migrate (s : LendingState) : LendingState :=
+  { s with collateral := s.collateral * 2, debt := s.debt * 2 }
+
+private def lendingMigrationSeed : LendingState :=
+  { collateral := 300, debt := 150, accruedInterest := 5, healthySeized := false }
+
+private def buggyLendingMigration? : Option (StateMigrationWitness LendingState LendingState) :=
+  searchMigrationBreakage lendingSolvencyInv buggyLendingV1ToV2Migrate lendingSolvencyInv
+    [lendingMigrationSeed]
+
+/-- **Kernel State-Migration Breakage Disproof (`0 sorryAx`)**: scaling debt
+decimal precision without scaling collateral violates the 150% solvency
+invariant on valid v1 vaults. -/
+theorem buggy_lending_migration_breakage_disproved :
+    ¬ (∀ s, lendingSolvencyInv s = true → lendingSolvencyInv (buggyLendingV1ToV2Migrate s) = true) := by
+  cases h : buggyLendingMigration? with
+  | some w =>
+      exact verifyMigrationBreakage_disproves_preservation
+        lendingSolvencyInv buggyLendingV1ToV2Migrate lendingSolvencyInv w
+        (searchMigrationBreakage_sound lendingSolvencyInv buggyLendingV1ToV2Migrate
+          lendingSolvencyInv [lendingMigrationSeed] w h)
+  | none =>
+      have hSome : buggyLendingMigration?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyLendingInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "lending-borrow-order-interest"
+    buggyLendingOrderStep lendingOrderSafe [lendingOrderSeed] [(.borrow 20, .borrow 10)]
+    encodeLendingState encodeLendingAction
+
+def hardenedLendingInterleavingProbe : InterleavingProbe :=
+  InterleavingProbe.ofForwardStep "lending-borrow-commutative"
+    hardenedLendingOrderStep lendingOrderSafe [lendingOrderSeed] [(.borrow 20, .borrow 10)]
+    encodeLendingState encodeLendingAction
+
+def buggyLendingMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "lending-v1-to-v2-debt-scale-bug"
+    lendingSolvencyInv buggyLendingV1ToV2Migrate lendingSolvencyInv [lendingMigrationSeed]
+    encodeLendingState encodeLendingState
+
+def hardenedLendingMigrationProbe : StateMigrationProbe :=
+  StateMigrationProbe.ofMigration "lending-v1-to-v2-uniform-scale"
+    lendingSolvencyInv hardenedLendingV1ToV2Migrate lendingSolvencyInv [lendingMigrationSeed]
+    encodeLendingState encodeLendingState
+
+/-! ## 5. Dynamic JSON-POO Full 7-Prototype Challenge Pipeline -/
 
 def lendingChallengeOverlay : Json :=
   Json.mkObj
@@ -249,7 +346,9 @@ def lendingChallengeOverlay : Json :=
         .str "overlay-backward",
         .str "inductive-gap",
         .str "griefing-liveness",
-        .str "assumption-stress" ]),
+        .str "assumption-stress",
+        .str "interleaving-schedule",
+        .str "state-migration" ]),
       ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "higher-dim-prototypes"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
@@ -264,7 +363,9 @@ private def mkLendingTarget (name : String)
     (oProbes : List OverlayBackwardProbe)
     (ctiPs : List CtiProbe)
     (griefPs : List GriefingProbe)
-    (asmPs : List AssumptionStressProbe) : Target :=
+    (asmPs : List AssumptionStressProbe)
+    (intPs : List InterleavingProbe)
+    (migPs : List StateMigrationProbe) : Target :=
   { name := name
     positiveWitnesses := [("auto-seeds-nonempty", !hardenedLendingAutoSeeds.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-lending-backward" (fun _ _ => none)]
@@ -275,7 +376,9 @@ private def mkLendingTarget (name : String)
     designChallenges := dProbes
     ctiProbes := ctiPs
     griefingProbes := griefPs
-    assumptionStressProbes := asmPs }
+    assumptionStressProbes := asmPs
+    interleavingProbes := intPs
+    migrationProbes := migPs }
 
 def lendingPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -283,18 +386,20 @@ def lendingPipelineAuditOk : Bool :=
         (mkLendingTarget "buggy-lending"
           [buggyLendingRoundingProbe, buggyLendingLiskovProbe]
           [buggyLendingOverlayBackwardProbe]
-          [buggyLendingCtiProbe] [buggyLendingGriefProbe] [buggyLendingAssumptionProbe])
+          [buggyLendingCtiProbe] [buggyLendingGriefProbe] [buggyLendingAssumptionProbe]
+          [buggyLendingInterleavingProbe] [buggyLendingMigrationProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 5
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 7
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkLendingTarget "hardened-lending"
           [hardenedLendingRoundingProbe, hardenedLendingLiskovProbe, hardenedLendingLivenessProbe]
           [hardenedLendingOverlayBackwardProbe]
-          [hardenedLendingCtiProbe] [hardenedLendingGriefProbe] [hardenedLendingAssumptionProbe])
+          [hardenedLendingCtiProbe] [hardenedLendingGriefProbe] [hardenedLendingAssumptionProbe]
+          [hardenedLendingInterleavingProbe] [hardenedLendingMigrationProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -302,7 +407,9 @@ def lendingPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "design-challenge") &&
         rep.results.any (fun s => s.name == "inductive-gap") &&
         rep.results.any (fun s => s.name == "griefing-liveness") &&
-        rep.results.any (fun s => s.name == "assumption-stress")
+        rep.results.any (fun s => s.name == "assumption-stress") &&
+        rep.results.any (fun s => s.name == "interleaving-schedule") &&
+        rep.results.any (fun s => s.name == "state-migration")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

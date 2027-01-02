@@ -41,5 +41,7 @@ open VerticalPooSpec.Production.FinancialServices.EscrowReentrancyFixture
 #print axioms hardened_escrow_liveness_certified
 #print axioms buggy_escrow_cti_disproved
 #print axioms buggy_escrow_assumption_collapse_disproved
+#print axioms buggy_escrow_interleaving_disproved
+#print axioms buggy_escrow_migration_breakage_disproved
 
 end VerticalPooSpec.Tests.FinancialServices.EscrowReentrancyAudit
