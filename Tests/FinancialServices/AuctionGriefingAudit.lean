@@ -104,26 +104,47 @@ private def auctionBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
       | .rejected _ _ => g1
   | .rejected _ _ => auctionC4Graph
 
-#guard match auctionBranchGraph.admitCrossoverEdge "auction-depth" "auction-replay" "auction-merge" "auction-xover"
-    "recombine auction depth + replay"
-    { minDepth := 22, minExpanded := 2048, minHeldOut := 4
-      requiredPrototypes := ["witness-replay", "non-interference", "monotonic-evolution"] }
-    (Lean.Json.mkObj []) [{ defectId := "auction-join-certified", kernelCertified := true, eliminatedAfter := true }] 1 with
-  | .admitted g' =>
-      g'.allEdgesCertified &&
-      (g'.certifiedParetoFrontier.map (·.nodeId)) == ["auction-merge"]
-  | .rejected _ _ => false
-
-#guard match Lean.Json.parse (LeanPoo.FFI.exportEvolutionVerifyGraph
-    (Lean.Json.mkObj
-      [ ("rootId", .str "gen-0"),
-        ("nodes", .arr #[
-          Lean.Json.mkObj [("nodeId", .str "gen-0"), ("kernelDigest", .str "sha256:vps-auction-kernel-v1"),
-            ("floor", Lean.Json.mkObj [("minDepth", .num 12), ("minExpanded", .num 512), ("minHeldOut", .num 2),
-              ("requiredPrototypes", .arr #[.str "witness-replay"])])]]),
-        ("edges", .arr #[]) ]).compress) with
-  | .ok j => (j.getObjValAs? (List String) "paretoFrontierIds").toOption == some ["gen-0"]
-  | .error _ => false
+#guard
+  let kd := "sha256:vps-auction-kernel-v1"
+  let chainOk := LeanPoo.Evolution.evaluateOverlayChainTransition auctionC4BaseCfg
+    [ Lean.Json.mkObj [("maxDepth", .num 16), ("prototypes+", .arr #[.str "non-interference"])],
+      Lean.Json.mkObj [("maxExpanded", .num 1024), ("minHeldOut", .num 4), ("prototypes+", .arr #[.str "monotonic-evolution"])] ]
+    kd 1 [] [{ defectId := "auction-chain-1", kernelCertified := true, eliminatedAfter := true }] 0
+  let chainTamper := LeanPoo.Evolution.evaluateOverlayChainTransition auctionC4BaseCfg
+    [ Lean.Json.mkObj [("maxDepth", .num 2)], Lean.Json.mkObj [("maxDepth", .num 24)] ] kd 1 [] [] 0
+  let cfgA := Lean.Json.mkObj
+    [ ("$sealed", .arr #[.str "kernelDigest"]), ("$appendOnly", .arr #[.str "prototypes"]),
+      ("$min", Lean.Json.mkObj [("maxDepth", .num 20), ("maxExpanded", .num 512), ("minHeldOut", .num 2)]),
+      ("kernelDigest", .str kd), ("maxDepth", .num 20), ("maxExpanded", .num 512),
+      ("minHeldOut", .num 2), ("prototypes", .arr #[.str "witness-replay", .str "non-interference"]) ]
+  let cfgB := Lean.Json.mkObj
+    [ ("$sealed", .arr #[.str "kernelDigest", .str "auditPolicy"]), ("$appendOnly", .arr #[.str "prototypes"]),
+      ("$min", Lean.Json.mkObj [("maxDepth", .num 12), ("maxExpanded", .num 2048), ("minHeldOut", .num 4)]),
+      ("kernelDigest", .str kd), ("auditPolicy", .str "strict"), ("maxDepth", .num 12),
+      ("maxExpanded", .num 2048), ("minHeldOut", .num 4),
+      ("prototypes", .arr #[.str "witness-replay", .str "monotonic-evolution"]) ]
+  let badXover := match auctionBranchGraph.admitOverlayCrossoverEdge "auction-depth" "auction-replay" "auction-bad" "auction-bad-xover"
+      "tamper parent B sealed policy" cfgA cfgB
+      (Lean.Json.mkObj [("auditPolicy", .str "relaxed"), ("maxDepth", .num 22), ("maxExpanded", .num 2048), ("minHeldOut", .num 4)]) [] 0 with
+    | .rejected .kernelTampered _ => true
+    | _ => false
+  let okXover := match auctionBranchGraph.admitOverlayCrossoverEdge "auction-depth" "auction-replay" "auction-merge" "auction-xover"
+      "recombine auction depth + replay under dual C4 contracts" cfgA cfgB
+      (Lean.Json.mkObj [("maxDepth", .num 22), ("maxExpanded", .num 2048), ("minHeldOut", .num 4),
+        ("prototypes+", .arr #[.str "monotonic-evolution"])])
+      [{ defectId := "auction-join-certified", kernelCertified := true, eliminatedAfter := true }] 1 with
+    | .admitted g' =>
+        g'.allEdgesCertified &&
+        (g'.certifiedParetoFrontier.map (·.nodeId)) == ["auction-merge"] &&
+        (match Lean.Json.parse (LeanPoo.FFI.exportEvolutionVerifyGraph g'.toJson.compress) with
+         | .ok j =>
+             (j.getObjValAs? Bool "allEdgesCertified").toOption == some true &&
+             (j.getObjValAs? Nat "nodeCount").toOption == some 4 &&
+             (j.getObjValAs? Nat "edgeCount").toOption == some 4 &&
+             (j.getObjValAs? (List String) "paretoFrontierIds").toOption == some ["auction-merge"]
+         | .error _ => false)
+    | .rejected _ _ => false
+  chainOk.verdict == .improved && chainTamper.verdict == .kernelTampered && badXover && okXover
 
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_step_preserves_conservation
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_reachable_preserves_conservation
