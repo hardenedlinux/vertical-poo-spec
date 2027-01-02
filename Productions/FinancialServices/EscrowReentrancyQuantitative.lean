@@ -554,8 +554,39 @@ def escrowDesignChallengeOverlay : Json :=
         .str "assumption-stress",
         .str "interleaving-schedule",
         .str "state-migration",
-        .str "isomorphic-perturbation" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "adversarial-refutation"]) ]
+        .str "isomorphic-perturbation",
+        .str "non-interference" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "adversarial-refutation", .str "hyperproperty-non-interference"]) ]
+
+private def escrowNiLowEq (a b : Nat × Nat) : Bool := a.1 == b.1
+private def buggyEscrowCrossVaultRelease (p : Nat × Nat) : Bool := decide (p.1 ≤ 100 && p.2 > 0)
+private def hardenedEscrowIsolatedRelease (p : Nat × Nat) : Bool := decide (p.1 ≤ 100)
+private def escrowNiPairs : List ((Nat × Nat) × (Nat × Nat)) := [((60, 0), (60, 50)), ((80, 0), (80, 10))]
+
+/-- Kernel 2-safety disproof: conditioning an escrow vault's release decision on
+an unrelated vault's secret balance (`p.2`) breaks non-interference. -/
+theorem buggy_escrow_cross_vault_nonInterference_disproved :
+    ¬ (∀ i1 i2, escrowNiLowEq i1 i2 = true →
+        (buggyEscrowCrossVaultRelease (id i1) == buggyEscrowCrossVaultRelease (id i2)) = true) := by
+  cases h : Hyperproperty.searchBreakage escrowNiLowEq id buggyEscrowCrossVaultRelease (· == ·) escrowNiPairs with
+  | some w =>
+      exact Hyperproperty.verifyBreakage_disproves_nonInterference
+        escrowNiLowEq id buggyEscrowCrossVaultRelease (· == ·) w
+        (Hyperproperty.searchBreakage_sound escrowNiLowEq id buggyEscrowCrossVaultRelease (· == ·) escrowNiPairs w h)
+  | none =>
+      have hSome : (Hyperproperty.searchBreakage escrowNiLowEq id buggyEscrowCrossVaultRelease (· == ·) escrowNiPairs).isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def encEscrowNiIn (p : Nat × Nat) : Json :=
+  Json.mkObj [("vaultARelease", Lean.toJson p.1), ("vaultBSecretBalance", Lean.toJson p.2)]
+
+def buggyEscrowNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "escrow-cross-vault-leak"
+    escrowNiLowEq id buggyEscrowCrossVaultRelease (· == ·) escrowNiPairs encEscrowNiIn Json.bool
+
+def hardenedEscrowNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "escrow-isolated-vault-non-interference"
+    escrowNiLowEq id hardenedEscrowIsolatedRelease (· == ·) escrowNiPairs encEscrowNiIn Json.bool
 
 private def mkEscrowTarget (name : String)
     (probes : List Strengthening.DesignChallengeProbe)
@@ -564,7 +595,8 @@ private def mkEscrowTarget (name : String)
     (asmPs : List AssumptionStressProbe)
     (intPs : List InterleavingProbe)
     (migPs : List StateMigrationProbe)
-    (isoPs : List IsomorphicProbe) : Target :=
+    (isoPs : List IsomorphicProbe)
+    (niPs : List Hyperproperty.NonInterferenceProbe) : Target :=
   { name := name
     positiveWitnesses := [("within-cap-release", (escrowReleaseStatefulStep escrowInitState 60).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-escrow-backward" (fun _ _ => none)]
@@ -578,7 +610,8 @@ private def mkEscrowTarget (name : String)
     assumptionStressProbes := asmPs
     interleavingProbes := intPs
     migrationProbes := migPs
-    isomorphicProbes := isoPs }
+    isomorphicProbes := isoPs
+    nonInterferenceProbes := niPs }
 
 def escrowRegistry : PrototypeRegistry Target :=
   [ ("escrow-behavioral-contract", behavioralContract "escrow-behavioral-contract" escrowBehavioralBundle) ] ++
@@ -590,18 +623,20 @@ def escrowPipelineAuditOk : Bool :=
         (mkEscrowTarget "buggy-escrow"
           [buggyEscrowSplitProbe, buggyEscrowReentrancyProbe, buggyEscrowFeeDustProbe]
           [buggyEscrowCtiProbe] [hardenedEscrowGriefProbe] [buggyEscrowAssumptionProbe]
-          [buggyEscrowInterleavingProbe] [buggyEscrowMigrationProbe] [buggyEscrowIsomorphicProbe])
+          [buggyEscrowInterleavingProbe] [buggyEscrowMigrationProbe] [buggyEscrowIsomorphicProbe]
+          [buggyEscrowNonInterferenceProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 6
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 7
     | .error _ => false
   let overConstrainedRejected :=
     match runJsonPrototypeChain defaultPipeline
         (mkEscrowTarget "overconstrained-escrow"
           [overConstrainedEscrowLivenessProbe]
           [hardenedEscrowCtiProbe] [overConstrainedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
-          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe])
+          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe]
+          [hardenedEscrowNonInterferenceProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
@@ -614,7 +649,8 @@ def escrowPipelineAuditOk : Bool :=
            hardenedEscrowRoundingProbe, hardenedEscrowReentrancyBypassProbe, hardenedEscrowItfProbe,
            hardenedEscrowLivenessProbe]
           [hardenedEscrowCtiProbe] [hardenedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
-          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe])
+          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe]
+          [hardenedEscrowNonInterferenceProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -624,7 +660,8 @@ def escrowPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
         rep.results.any (fun s => s.name == "state-migration") &&
-        rep.results.any (fun s => s.name == "isomorphic-perturbation")
+        rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
+        rep.results.any (fun s => s.name == "non-interference")
     | .error _ => false
   let weakeningRejected :=
     !(applyJsonPrototypeChain defaultPipeline

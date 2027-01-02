@@ -373,8 +373,9 @@ def auctionChallengeOverlay : Json :=
         .str "assumption-stress",
         .str "interleaving-schedule",
         .str "state-migration",
-        .str "isomorphic-perturbation" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "adversarial-refutation"]),
+        .str "isomorphic-perturbation",
+        .str "non-interference" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "adversarial-refutation", .str "hyperproperty-non-interference"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 6),
@@ -382,6 +383,36 @@ def auctionChallengeOverlay : Json :=
               ("extraThreats", .arr #[.str "push-refund-grief-lock"]),
               ("escalateToQuint", .bool true),
               ("recommendedQuintSamples", .num 15000) ]) ]) ]
+
+private def auctionNiLowEq (a b : Nat × Nat) : Bool := a.1 == b.1
+private def buggySealedBidCommit (p : Nat × Nat) : Bool := decide (p.1 > p.2)
+private def hardenedSealedBidCommit (p : Nat × Nat) : Bool := decide (p.1 > 0)
+private def auctionNiPairs : List ((Nat × Nat) × (Nat × Nat)) := [((100, 50), (100, 150)), ((80, 10), (80, 120))]
+
+/-- Kernel 2-safety disproof: leaking a rival bidder's sealed secret bid (`p.2`)
+through the commit-phase acceptance verdict breaks non-interference. -/
+theorem buggy_auction_sealed_bid_nonInterference_disproved :
+    ¬ (∀ i1 i2, auctionNiLowEq i1 i2 = true →
+        (buggySealedBidCommit (id i1) == buggySealedBidCommit (id i2)) = true) := by
+  cases h : Hyperproperty.searchBreakage auctionNiLowEq id buggySealedBidCommit (· == ·) auctionNiPairs with
+  | some w =>
+      exact Hyperproperty.verifyBreakage_disproves_nonInterference
+        auctionNiLowEq id buggySealedBidCommit (· == ·) w
+        (Hyperproperty.searchBreakage_sound auctionNiLowEq id buggySealedBidCommit (· == ·) auctionNiPairs w h)
+  | none =>
+      have hSome : (Hyperproperty.searchBreakage auctionNiLowEq id buggySealedBidCommit (· == ·) auctionNiPairs).isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def encAuctionNiIn (p : Nat × Nat) : Json :=
+  Json.mkObj [("publicCommitDeposit", Lean.toJson p.1), ("rivalSecretBid", Lean.toJson p.2)]
+
+def buggyAuctionNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "auction-sealed-bid-commit-leak"
+    auctionNiLowEq id buggySealedBidCommit (· == ·) auctionNiPairs encAuctionNiIn Json.bool
+
+def hardenedAuctionNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "auction-sealed-bid-non-interference"
+    auctionNiLowEq id hardenedSealedBidCommit (· == ·) auctionNiPairs encAuctionNiIn Json.bool
 
 private def mkAuctionTarget (name : String)
     (dProbes : List Strengthening.DesignChallengeProbe)
@@ -391,7 +422,8 @@ private def mkAuctionTarget (name : String)
     (asmPs : List AssumptionStressProbe)
     (interPs : List InterleavingProbe)
     (migPs : List StateMigrationProbe)
-    (isoPs : List IsomorphicProbe) : Target :=
+    (isoPs : List IsomorphicProbe)
+    (niPs : List Hyperproperty.NonInterferenceProbe) : Target :=
   { name := name
     positiveWitnesses := [("reachable-states-nonempty", !hardenedAuctionFiniteStates.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "base-conservation-ok" (fun _ _ => none)]
@@ -403,7 +435,8 @@ private def mkAuctionTarget (name : String)
     assumptionStressProbes := asmPs
     interleavingProbes := interPs
     migrationProbes := migPs
-    isomorphicProbes := isoPs }
+    isomorphicProbes := isoPs
+    nonInterferenceProbes := niPs }
 
 def auctionPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -411,18 +444,20 @@ def auctionPipelineAuditOk : Bool :=
         (mkAuctionTarget "buggy-push-auction"
           [hardenedAuctionLivenessProbe] [buggyAuctionLadderProbe]
           [buggyAuctionCtiProbe] [buggyAuctionGriefProbe] [buggyAuctionAssumptionProbe]
-          [buggyAuctionInterleavingProbe] [buggyAuctionMigrationProbe] [buggyAuctionIsomorphicProbe])
+          [buggyAuctionInterleavingProbe] [buggyAuctionMigrationProbe] [buggyAuctionIsomorphicProbe]
+          [buggyAuctionNonInterferenceProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 7
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 8
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkAuctionTarget "hardened-pull-auction"
           [hardenedAuctionLivenessProbe] [hardenedAuctionLadderProbe]
           [hardenedAuctionCtiProbe] [hardenedAuctionGriefProbe] [hardenedAuctionAssumptionProbe]
-          [hardenedAuctionInterleavingProbe] [hardenedAuctionMigrationProbe] [hardenedAuctionIsomorphicProbe])
+          [hardenedAuctionInterleavingProbe] [hardenedAuctionMigrationProbe] [hardenedAuctionIsomorphicProbe]
+          [hardenedAuctionNonInterferenceProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -432,7 +467,8 @@ def auctionPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
         rep.results.any (fun s => s.name == "state-migration") &&
-        rep.results.any (fun s => s.name == "isomorphic-perturbation")
+        rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
+        rep.results.any (fun s => s.name == "non-interference")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

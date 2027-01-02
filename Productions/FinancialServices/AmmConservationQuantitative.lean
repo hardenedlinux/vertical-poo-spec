@@ -406,14 +406,45 @@ def ammDesignChallengeOverlay : Json :=
         .str "assumption-stress",
         .str "interleaving-schedule",
         .str "state-migration",
-        .str "isomorphic-perturbation" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "adversarial-refutation"]),
+        .str "isomorphic-perturbation",
+        .str "non-interference" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "adversarial-refutation", .str "hyperproperty-non-interference"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 14),
               ("minExpanded", .num 512),
               ("extraThreats", .arr #[.str "reserve-x-low-watermark"]),
               ("escalateToQuint", .bool true) ]) ]) ]
+
+private def ammNiLowEq (a b : Nat × Nat) : Bool := a.1 == b.1
+private def buggyAmmMempoolLeakQuote (p : Nat × Nat) : Nat := p.1 + p.2
+private def hardenedAmmIsolatedQuote (p : Nat × Nat) : Nat := p.1
+private def ammNiPairs : List ((Nat × Nat) × (Nat × Nat)) := [((100, 0), (100, 50)), ((200, 10), (200, 90))]
+
+/-- Kernel 2-safety disproof: conditioning an AMM quote on an unrelated secret
+pending mempool order (`p.2`) breaks non-interference. -/
+theorem buggy_amm_mempool_nonInterference_disproved :
+    ¬ (∀ i1 i2, ammNiLowEq i1 i2 = true →
+        (buggyAmmMempoolLeakQuote (id i1) == buggyAmmMempoolLeakQuote (id i2)) = true) := by
+  cases h : Hyperproperty.searchBreakage ammNiLowEq id buggyAmmMempoolLeakQuote (· == ·) ammNiPairs with
+  | some w =>
+      exact Hyperproperty.verifyBreakage_disproves_nonInterference
+        ammNiLowEq id buggyAmmMempoolLeakQuote (· == ·) w
+        (Hyperproperty.searchBreakage_sound ammNiLowEq id buggyAmmMempoolLeakQuote (· == ·) ammNiPairs w h)
+  | none =>
+      have hSome : (Hyperproperty.searchBreakage ammNiLowEq id buggyAmmMempoolLeakQuote (· == ·) ammNiPairs).isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def encAmmNiIn (p : Nat × Nat) : Json :=
+  Json.mkObj [("publicSwap", Lean.toJson p.1), ("secretMempool", Lean.toJson p.2)]
+
+def buggyAmmNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "amm-mempool-frontrun-leak"
+    ammNiLowEq id buggyAmmMempoolLeakQuote (· == ·) ammNiPairs encAmmNiIn Lean.toJson
+
+def hardenedAmmNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "amm-isolated-quote-non-interference"
+    ammNiLowEq id hardenedAmmIsolatedQuote (· == ·) ammNiPairs encAmmNiIn Lean.toJson
 
 private def mkAmmTarget (name : String)
     (probes : List Strengthening.DesignChallengeProbe)
@@ -423,7 +454,8 @@ private def mkAmmTarget (name : String)
     (asmPs : List AssumptionStressProbe)
     (interPs : List InterleavingProbe)
     (migPs : List StateMigrationProbe)
-    (isoPs : List IsomorphicProbe) : Target :=
+    (isoPs : List IsomorphicProbe)
+    (niPs : List Hyperproperty.NonInterferenceProbe) : Target :=
   { name := name
     positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
@@ -437,7 +469,8 @@ private def mkAmmTarget (name : String)
     assumptionStressProbes := asmPs
     interleavingProbes := interPs
     migrationProbes := migPs
-    isomorphicProbes := isoPs }
+    isomorphicProbes := isoPs
+    nonInterferenceProbes := niPs }
 
 def ammPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -445,11 +478,12 @@ def ammPipelineAuditOk : Bool :=
         (mkAmmTarget "buggy-amm"
           [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe]
           [buggyAmmCtiProbe] [hardenedAmmGriefProbe] [buggyAmmAssumptionProbe]
-          [buggyAmmInterleavingProbe] [buggyAmmMigrationProbe] [buggyAmmIsomorphicProbe])
+          [buggyAmmInterleavingProbe] [buggyAmmMigrationProbe] [buggyAmmIsomorphicProbe]
+          [buggyAmmNonInterferenceProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 7
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 8
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -457,7 +491,8 @@ def ammPipelineAuditOk : Bool :=
           [hardenedAmmRoundingProbe, hardenedAmmAliasingProbe, hardenedAmmLivenessProbe]
           [hardenedAmmOverlayBackwardProbe]
           [hardenedAmmCtiProbe] [hardenedAmmGriefProbe] [hardenedAmmAssumptionProbe]
-          [hardenedAmmInterleavingProbe] [hardenedAmmMigrationProbe] [hardenedAmmIsomorphicProbe])
+          [hardenedAmmInterleavingProbe] [hardenedAmmMigrationProbe] [hardenedAmmIsomorphicProbe]
+          [hardenedAmmNonInterferenceProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -468,7 +503,8 @@ def ammPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
         rep.results.any (fun s => s.name == "state-migration") &&
-        rep.results.any (fun s => s.name == "isomorphic-perturbation")
+        rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
+        rep.results.any (fun s => s.name == "non-interference")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

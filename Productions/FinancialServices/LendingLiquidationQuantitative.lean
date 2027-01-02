@@ -384,8 +384,9 @@ def lendingChallengeOverlay : Json :=
         .str "assumption-stress",
         .str "interleaving-schedule",
         .str "state-migration",
-        .str "isomorphic-perturbation" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "adversarial-refutation"]),
+        .str "isomorphic-perturbation",
+        .str "non-interference" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "adversarial-refutation", .str "hyperproperty-non-interference"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 10),
@@ -393,6 +394,36 @@ def lendingChallengeOverlay : Json :=
               ("extraThreats", .arr #[.str "healthy-vault-seized", .str "zero-interest-active-debt"]),
               ("escalateToQuint", .bool true),
               ("recommendedQuintSamples", .num 20000) ]) ]) ]
+
+private def lendingNiLowEq (a b : Nat × Nat) : Bool := a.1 == b.1
+private def buggyCrossBorrowerLiquidation (p : Nat × Nat) : Bool := decide (p.1 < 100 || p.2 > 50)
+private def hardenedIsolatedLiquidation (p : Nat × Nat) : Bool := decide (p.1 < 100)
+private def lendingNiPairs : List ((Nat × Nat) × (Nat × Nat)) := [((150, 10), (150, 90)), ((120, 0), (120, 80))]
+
+/-- Kernel 2-safety disproof: conditioning borrower-A's liquidation eligibility
+on an unrelated borrower-B's private debt (`p.2`) breaks non-interference. -/
+theorem buggy_lending_cross_borrower_nonInterference_disproved :
+    ¬ (∀ i1 i2, lendingNiLowEq i1 i2 = true →
+        (buggyCrossBorrowerLiquidation (id i1) == buggyCrossBorrowerLiquidation (id i2)) = true) := by
+  cases h : Hyperproperty.searchBreakage lendingNiLowEq id buggyCrossBorrowerLiquidation (· == ·) lendingNiPairs with
+  | some w =>
+      exact Hyperproperty.verifyBreakage_disproves_nonInterference
+        lendingNiLowEq id buggyCrossBorrowerLiquidation (· == ·) w
+        (Hyperproperty.searchBreakage_sound lendingNiLowEq id buggyCrossBorrowerLiquidation (· == ·) lendingNiPairs w h)
+  | none =>
+      have hSome : (Hyperproperty.searchBreakage lendingNiLowEq id buggyCrossBorrowerLiquidation (· == ·) lendingNiPairs).isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+private def encLendingNiIn (p : Nat × Nat) : Json :=
+  Json.mkObj [("borrowerAHealth", Lean.toJson p.1), ("borrowerBSecretDebt", Lean.toJson p.2)]
+
+def buggyLendingNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "lending-cross-borrower-contagion"
+    lendingNiLowEq id buggyCrossBorrowerLiquidation (· == ·) lendingNiPairs encLendingNiIn Json.bool
+
+def hardenedLendingNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
+  Hyperproperty.NonInterferenceProbe.ofStepPair "lending-isolated-borrower-non-interference"
+    lendingNiLowEq id hardenedIsolatedLiquidation (· == ·) lendingNiPairs encLendingNiIn Json.bool
 
 private def mkLendingTarget (name : String)
     (dProbes : List Strengthening.DesignChallengeProbe)
@@ -402,7 +433,8 @@ private def mkLendingTarget (name : String)
     (asmPs : List AssumptionStressProbe)
     (intPs : List InterleavingProbe)
     (migPs : List StateMigrationProbe)
-    (isoPs : List IsomorphicProbe) : Target :=
+    (isoPs : List IsomorphicProbe)
+    (niPs : List Hyperproperty.NonInterferenceProbe) : Target :=
   { name := name
     positiveWitnesses := [("auto-seeds-nonempty", !hardenedLendingAutoSeeds.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-lending-backward" (fun _ _ => none)]
@@ -416,7 +448,8 @@ private def mkLendingTarget (name : String)
     assumptionStressProbes := asmPs
     interleavingProbes := intPs
     migrationProbes := migPs
-    isomorphicProbes := isoPs }
+    isomorphicProbes := isoPs
+    nonInterferenceProbes := niPs }
 
 def lendingPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -425,11 +458,12 @@ def lendingPipelineAuditOk : Bool :=
           [buggyLendingRoundingProbe, buggyLendingLiskovProbe]
           [buggyLendingOverlayBackwardProbe]
           [buggyLendingCtiProbe] [buggyLendingGriefProbe] [buggyLendingAssumptionProbe]
-          [buggyLendingInterleavingProbe] [buggyLendingMigrationProbe] [buggyLendingIsomorphicProbe])
+          [buggyLendingInterleavingProbe] [buggyLendingMigrationProbe] [buggyLendingIsomorphicProbe]
+          [buggyLendingNonInterferenceProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 8
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 9
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -437,7 +471,8 @@ def lendingPipelineAuditOk : Bool :=
           [hardenedLendingRoundingProbe, hardenedLendingLiskovProbe, hardenedLendingLivenessProbe]
           [hardenedLendingOverlayBackwardProbe]
           [hardenedLendingCtiProbe] [hardenedLendingGriefProbe] [hardenedLendingAssumptionProbe]
-          [hardenedLendingInterleavingProbe] [hardenedLendingMigrationProbe] [hardenedLendingIsomorphicProbe])
+          [hardenedLendingInterleavingProbe] [hardenedLendingMigrationProbe] [hardenedLendingIsomorphicProbe]
+          [hardenedLendingNonInterferenceProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -448,7 +483,8 @@ def lendingPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
         rep.results.any (fun s => s.name == "state-migration") &&
-        rep.results.any (fun s => s.name == "isomorphic-perturbation")
+        rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
+        rep.results.any (fun s => s.name == "non-interference")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

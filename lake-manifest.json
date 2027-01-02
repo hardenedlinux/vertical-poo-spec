@@ -5,7 +5,7 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "a3603f10ddf61f43e3758f27625bdf5f6f2ce7ea",
+   "rev": "c20ba8f2ec5c2001606c824a7287285b926add47",
    "name": "LeanPoo",
    "manifestFile": "lake-manifest.json",
    "inputRev": "feat/protocol-refinement-and-dsl",
