@@ -61,9 +61,11 @@ private def dynamicJsonAuditPassed : Bool :=
 #guard (evalPoolIsolationSamples "kms-pool" kmsPoolIsolationSamples).isPassed == true
 #guard (evalDualSidedGate kmsDualSidedGateBundle).isPassed == true
 #guard (evalPhaseBarrierMatrix kmsPhaseMatrixBundle).isPassed == true
+#guard (evalBehavioralContract kmsBehavioralBundle).isPassed == true
+#guard (parsePortableAggressiveProfileE kmsAggressiveProfileJson).isOk == true
 
 #guard match kmsQuantitativeSchedule? with
-  | .ok rep => rep.overallPassed && rep.results.length ≥ 6
+  | .ok rep => rep.overallPassed && rep.results.length ≥ 8
   | .error _ => false
 
 -- C4 `$sealed` and `$min` floors reject weakening attempts across the KMS prototype chain.
@@ -104,6 +106,9 @@ theorem kms_monitor_preserves_isolation_and_handover
 #print axioms VerticalPooSpec.Cloud.KmsCustodyMop.kmsCustodyQntSpec_frames_untouched_slots
 #print axioms Productions.Cloud.KmsCustodyFixture.kmsTenantPoolIsolationLaw
 #print axioms Productions.Cloud.KmsCustodyFixture.kmsEscalationGateLaw
+#print axioms Productions.Cloud.KmsCustodyFixture.kmsStatefulFailClosedLaw
+#print axioms Productions.Cloud.KmsCustodyFixture.kms_rejects_silent_fallback
+#print axioms Productions.Cloud.KmsCustodyFixture.kms_rejects_partial_mutation
 #print axioms Tests.Cloud.KmsCustodyAudit.kms_handover_prevents_split_brain
 #print axioms Tests.Cloud.KmsCustodyAudit.kms_monitor_preserves_isolation_and_handover
 
