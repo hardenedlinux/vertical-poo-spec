@@ -13,6 +13,7 @@
 -/
 
 import LeanPoo.Evolution
+import LeanPoo.Evolution.MixinEvolution
 import LeanPoo.Verification.CapabilityGate
 import LeanPoo.Verification.SpecSoundness
 import LeanPoo.Verification.PrototypeMixin
@@ -21,6 +22,7 @@ import LeanPoo.FFI.EvolutionCheckpointExports
 import LeanPoo.FFI.CapabilityGateExports
 import LeanPoo.FFI.SpecSoundnessExports
 import LeanPoo.FFI.PrototypeMixinExports
+import LeanPoo.FFI.MixinEvolutionExports
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
@@ -516,11 +518,36 @@ def verifyFinancialEvolution
                                           ("observedTriggers", .arr #[]),
                                           ("mixinDecisions", Json.mkObj []),
                                           ("specialization", Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]) ]).compress
+                                    let ffiGuidedEvoResp := exportEvolutionStepGuidedMixin
+                                      (Json.mkObj
+                                        [ ("prior", Json.mkObj
+                                            [ ("generation", .num 0),
+                                              ("inheritedBases", .arr #[]),
+                                              ("adoptedMixins", .arr #[]),
+                                              ("mergedPrototype", Json.mkObj []) ]),
+                                          ("baseCatalog", .arr #[finBaseJson]),
+                                          ("mixinCatalog", .arr #[]),
+                                          ("proposal", Json.mkObj
+                                            [ ("projectId", .str s!"{tag}-fin"),
+                                              ("selectedBases", .arr #[.str "base-financial-conservation"]),
+                                              ("observedTriggers", .arr #[]),
+                                              ("verifiedTheorems", .arr #[]),
+                                              ("mixinDecisions", Json.mkObj []),
+                                              ("specialization", Json.mkObj [("activeInvariants+", .arr #[.str s!"{tag}-spec"])]),
+                                              ("soundnessExtensions", .arr #[]),
+                                              ("soundnessClaim", Json.mkObj
+                                                [ ("targetId", .str s!"{tag}-fin"),
+                                                  ("premiseWitnessCount", .num 2),
+                                                  ("uninhabitedPremises", .arr #[]),
+                                                  ("mutantRefutationCount", .num 2),
+                                                  ("hostDifferentialMismatches", .num 0),
+                                                  ("providedWitnessClasses", .arr #[]) ]) ]) ]).compress
                                     let capOk := finCapBareRej &&
                                       (ffiCapResp.splitOn "\"admitted\":true").length > 1 &&
                                       (ffiCapResp.splitOn "\"leanpoo.capability-gate-verdict.v1\"").length > 1 &&
                                       (ffiSpecResp.splitOn "\"admitted\":true").length > 1 &&
-                                      (ffiMixinResp.splitOn "\"admitted\":true").length > 1
+                                      (ffiMixinResp.splitOn "\"admitted\":true").length > 1 &&
+                                      (ffiGuidedEvoResp.splitOn "\"committed\":true").length > 1
                                     dOk && mOk && cRej && rgOk && rgDenyOk && capOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
                                       (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
