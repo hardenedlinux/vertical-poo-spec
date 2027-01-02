@@ -139,7 +139,83 @@ def verifyFinancialVariantAlgebra
                         ("eliminatedAfter", .bool true) ]]) ]
               let ffiXoverOk :=
                 ((exportEvolutionAdmitRegistryCrossover ffiXoverReq.compress).splitOn "\"admitted\":true").length > 1
+              -- 7. SweepAdmission: monotonic sealing, lossless registry summary & atomic `$variants` graph admission
+              let unsealedName := s!"{tag}-va-unsealed"
+              let unsealedDef := Json.mkObj
+                [ ("extends", .str parentAProto),
+                  ("maxDepth", .num 22),
+                  ("maxExpanded", .num 1024),
+                  ("minHeldOut", .num 3),
+                  ("prototypes+", .arr #[.str s!"{tag}-pre-seal"]) ]
+              let sweepAdmissionOk :=
+                match registerPrototypeE reg2 unsealedName unsealedDef false with
+                | .error _ => false
+                | .ok regUnsealed =>
+                    match sealRegistryPrototypeE regUnsealed unsealedName with
+                    | .error _ => false
+                    | .ok regSealed =>
+                        let summaryOk :=
+                          ((exportEvolutionRegistrySummary regSealed.toJson.compress).splitOn
+                            "\"mutableCount\":0").length > 1
+                        let sealFfiOk :=
+                          ((exportEvolutionSealRegistryPrototype
+                            (Json.mkObj [("registry", regUnsealed.toJson), ("name", .str unsealedName)]).compress).splitOn
+                            "\"sealedCount\":4").length > 1
+                        let atomicBindings : List SweepVariantBinding :=
+                          [ { childId := s!"{tag}-atomic-v1"
+                              protoName := s!"{tag}-atomic-p1"
+                              reasoningTraceId := s!"{tag}-atomic-t1"
+                              rationale := "atomic sweep branch 1"
+                              sealVariant := true
+                              newlyDiscovered := [{ defectId := s!"{tag}-atomic-d1", kernelCertified := true, eliminatedAfter := true }] },
+                            { childId := s!"{tag}-atomic-v2"
+                              protoName := s!"{tag}-atomic-p2"
+                              reasoningTraceId := s!"{tag}-atomic-t2"
+                              rationale := "atomic sweep branch 2"
+                              sealVariant := false
+                              newlyDiscovered := [{ defectId := s!"{tag}-atomic-d2", kernelCertified := true, eliminatedAfter := true }] } ]
+                        let dupBindings : List SweepVariantBinding :=
+                          [ { childId := s!"{tag}-dup-child"
+                              protoName := s!"{tag}-dup-p1"
+                              newlyDiscovered := [{ defectId := s!"{tag}-dup-d1", kernelCertified := true, eliminatedAfter := true }] },
+                            { childId := s!"{tag}-dup-child"
+                              protoName := s!"{tag}-dup-p2"
+                              newlyDiscovered := [{ defectId := s!"{tag}-dup-d2", kernelCertified := true, eliminatedAfter := true }] } ]
+                        let atomicOk :=
+                          match branchGraph.admitRegistryVariantSweep regSealed branchGraph.rootId
+                              baseName goodFamily atomicBindings with
+                          | .ok res =>
+                              res.graph.allEdgesCertified &&
+                              res.admittedChildIds.length == 2 &&
+                              res.registry.isSealed s!"{tag}-atomic-p1" &&
+                              !res.registry.isSealed s!"{tag}-atomic-p2"
+                          | .error _ => false
+                        let dupRejected :=
+                          !(branchGraph.admitRegistryVariantSweep regSealed branchGraph.rootId
+                              baseName goodFamily dupBindings).isOk
+                        let ffiAtomicReq := Json.mkObj
+                          [ ("graph", branchGraph.toJson),
+                            ("registry", regSealed.toJson),
+                            ("parentId", .str branchGraph.rootId),
+                            ("basePrototype", .str baseName),
+                            ("familySpec", goodFamily),
+                            ("bindings", .arr
+                              #[ Json.mkObj
+                                  [ ("childId", .str s!"{tag}-ffi-atomic-v1"),
+                                    ("protoName", .str s!"{tag}-ffi-atomic-p1"),
+                                    ("sealVariant", .bool true),
+                                    ("newlyDiscovered", .arr
+                                      #[Json.mkObj [("defectId", .str s!"{tag}-ffi-ad1"), ("kernelCertified", .bool true), ("eliminatedAfter", .bool true)]]) ],
+                                 Json.mkObj
+                                  [ ("childId", .str s!"{tag}-ffi-atomic-v2"),
+                                    ("protoName", .str s!"{tag}-ffi-atomic-p2"),
+                                    ("sealVariant", .bool false),
+                                    ("newlyDiscovered", .arr
+                                      #[Json.mkObj [("defectId", .str s!"{tag}-ffi-ad2"), ("kernelCertified", .bool true), ("eliminatedAfter", .bool true)]]) ] ]) ]
+                        let ffiAtomicOk :=
+                          ((exportEvolutionAdmitRegistrySweep ffiAtomicReq.compress).splitOn "\"admitted\":true").length > 1
+                        summaryOk && sealFfiOk && atomicOk && dupRejected && ffiAtomicOk
               sweepOk && sweepNoAncFail && sweepWeakFail && xoverBypassFail &&
-                xoverOk && ffiSweepOk && ffiXoverOk
+                xoverOk && ffiSweepOk && ffiXoverOk && sweepAdmissionOk
 
 end VerticalPooSpec.Tests.FinancialServices.EvolutionVariantKit
