@@ -2,23 +2,28 @@
   SPDX-FileCopyrightText: 2026 hardenedlinux Linux Team and Contributors
   SPDX-License-Identifier: LGPL-2.1-or-later
 
-  Reusable Variant-Algebra & Dual-Parent Registry-Crossover Audit Kit for
-  Financial Services Vertical Suites (`Tests.FinancialServices.EvolutionVariantKit`).
+  Reusable Evolution Audit Harness for Financial Services Vertical Suites
+  (`Tests.FinancialServices.EvolutionAudit`).
+
+  Verifies `VariantAlgebra` (`$variants` sweeps, dual-parent C3/C4 registry
+  diamond crossover), `SweepAdmission` (monotonic sealing, atomic sweep
+  admission), `LineageAudit` (`registryRefines`, `brokenSeals`,
+  `extractLineageCertificateE`, `reasoningEvolutionContextE`), and live JSON
+  FFI roundtrips across all Financial Services production audit suites.
 -/
 
 import LeanPoo.Evolution
 import LeanPoo.FFI.EvolutionExports
 
-namespace VerticalPooSpec.Tests.FinancialServices.EvolutionVariantKit
+namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
 open Lean (Json)
 open LeanPoo.Evolution
 open LeanPoo.FFI
 
-/-- Execute the full `LeanPoo.Evolution.VariantAlgebra` `$variants` sweep +
-dual-parent C3/C4 registry diamond crossover + FFI roundtrip verification for
-one Financial Services production audit suite. -/
-def verifyFinancialVariantAlgebra
+/-- Execute the full `VariantAlgebra` + `SweepAdmission` + `LineageAudit` + FFI
+roundtrip verification suite for one Financial Services production audit. -/
+def verifyFinancialEvolution
     (tag : String) (baseCfg : Json) (branchGraph : EvolutionGraph)
     (parentAId parentBId : String) : Bool :=
   let baseName := s!"{tag}-va-base"
@@ -111,7 +116,7 @@ def verifyFinancialVariantAlgebra
                     reg'.isSealed diamondProto &&
                     (g'.certifiedParetoFrontier.map (·.nodeId)) == [s!"{tag}-va-merge"]
                 | _ => false
-              -- 6. Live FFI JSON roundtrips
+              -- 6. Live FFI JSON roundtrips (`VariantAlgebra`)
               let ffiSweepReq := Json.mkObj
                 [ ("registry", reg2.toJson),
                   ("basePrototype", .str baseName),
@@ -139,7 +144,7 @@ def verifyFinancialVariantAlgebra
                         ("eliminatedAfter", .bool true) ]]) ]
               let ffiXoverOk :=
                 ((exportEvolutionAdmitRegistryCrossover ffiXoverReq.compress).splitOn "\"admitted\":true").length > 1
-              -- 7. SweepAdmission: monotonic sealing, lossless registry summary & atomic `$variants` graph admission
+              -- 7. SweepAdmission + LineageAudit + Reasoning-Evolution Context & FFI roundtrips
               let unsealedName := s!"{tag}-va-unsealed"
               let unsealedDef := Json.mkObj
                 [ ("extends", .str parentAProto),
@@ -147,7 +152,7 @@ def verifyFinancialVariantAlgebra
                   ("maxExpanded", .num 1024),
                   ("minHeldOut", .num 3),
                   ("prototypes+", .arr #[.str s!"{tag}-pre-seal"]) ]
-              let sweepAdmissionOk :=
+              let sweepAndLineageOk :=
                 match registerPrototypeE reg2 unsealedName unsealedDef false with
                 | .error _ => false
                 | .ok regUnsealed =>
@@ -181,14 +186,39 @@ def verifyFinancialVariantAlgebra
                             { childId := s!"{tag}-dup-child"
                               protoName := s!"{tag}-dup-p2"
                               newlyDiscovered := [{ defectId := s!"{tag}-dup-d2", kernelCertified := true, eliminatedAfter := true }] } ]
-                        let atomicOk :=
+                        let atomicAndLineageOk :=
                           match branchGraph.admitRegistryVariantSweep regSealed branchGraph.rootId
                               baseName goodFamily atomicBindings with
                           | .ok res =>
+                              let refinesOk :=
+                                registryRefines regSealed res.registry &&
+                                (brokenSeals regSealed res.registry).isEmpty
+                              let certOk :=
+                                match extractLineageCertificateE res.graph res.registry with
+                                | .ok cert => cert.allEdgesCertified
+                                | .error _ => false
+                              let rctxOk :=
+                                match reasoningEvolutionContextE res.graph res.registry with
+                                | .ok snap =>
+                                    (snap.compress.splitOn "\"leanpoo.reasoning-evolution-context.v1\"").length > 1
+                                | .error _ => false
+                              let ffiRefOk :=
+                                ((exportEvolutionVerifyRegistryRefinement
+                                  (Json.mkObj [("before", regSealed.toJson), ("after", res.registry.toJson)]).compress).splitOn
+                                  "\"refines\":true").length > 1
+                              let ffiCertReq :=
+                                (Json.mkObj [("graph", res.graph.toJson), ("registry", res.registry.toJson)]).compress
+                              let ffiCertOk :=
+                                ((exportEvolutionLineageCertificate ffiCertReq).splitOn
+                                  "\"leanpoo.evolution-certificate.v1\"").length > 1
+                              let ffiRctxOk :=
+                                ((exportEvolutionReasoningContext ffiCertReq).splitOn
+                                  "\"leanpoo.reasoning-evolution-context.v1\"").length > 1
                               res.graph.allEdgesCertified &&
                               res.admittedChildIds.length == 2 &&
                               res.registry.isSealed s!"{tag}-atomic-p1" &&
-                              !res.registry.isSealed s!"{tag}-atomic-p2"
+                              !res.registry.isSealed s!"{tag}-atomic-p2" &&
+                              refinesOk && certOk && rctxOk && ffiRefOk && ffiCertOk && ffiRctxOk
                           | .error _ => false
                         let dupRejected :=
                           !(branchGraph.admitRegistryVariantSweep regSealed branchGraph.rootId
@@ -214,8 +244,8 @@ def verifyFinancialVariantAlgebra
                                       #[Json.mkObj [("defectId", .str s!"{tag}-ffi-ad2"), ("kernelCertified", .bool true), ("eliminatedAfter", .bool true)]]) ] ]) ]
                         let ffiAtomicOk :=
                           ((exportEvolutionAdmitRegistrySweep ffiAtomicReq.compress).splitOn "\"admitted\":true").length > 1
-                        summaryOk && sealFfiOk && atomicOk && dupRejected && ffiAtomicOk
+                        summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk
               sweepOk && sweepNoAncFail && sweepWeakFail && xoverBypassFail &&
-                xoverOk && ffiSweepOk && ffiXoverOk && sweepAdmissionOk
+                xoverOk && ffiSweepOk && ffiXoverOk && sweepAndLineageOk
 
-end VerticalPooSpec.Tests.FinancialServices.EvolutionVariantKit
+end VerticalPooSpec.Tests.FinancialServices.EvolutionAudit

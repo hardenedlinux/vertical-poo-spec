@@ -1,6 +1,6 @@
 import LeanPoo.FFI.EvolutionExports
 import Productions.FinancialServices.EscrowReentrancyFixture
-import Tests.FinancialServices.EvolutionVariantKit
+import Tests.FinancialServices.EvolutionAudit
 
 /-!
 Kernel Verification & Axiom Audit for the Financial Services Dafny Hard-Cases
@@ -190,7 +190,7 @@ private def escrowBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
                 | _ => false
               sealedFail && rogueBypass && admitOk
 
-#guard VerticalPooSpec.Tests.FinancialServices.EvolutionVariantKit.verifyFinancialVariantAlgebra
+#guard VerticalPooSpec.Tests.FinancialServices.EvolutionAudit.verifyFinancialEvolution
     "escrow" escrowC4BaseCfg escrowBranchGraph "escrow-depth" "escrow-replay"
 
 /-! ## Kernel Axiom Audit (`0 sorryAx`, `0 Lean.ofReduceBool`, `0 SMT`) -/

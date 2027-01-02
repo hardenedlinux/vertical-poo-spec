@@ -9,7 +9,7 @@
 
 import LeanPoo.FFI.EvolutionExports
 import Productions.FinancialServices.LendingLiquidationFixture
-import Tests.FinancialServices.EvolutionVariantKit
+import Tests.FinancialServices.EvolutionAudit
 
 namespace VerticalPooSpec.Tests.FinancialServices.LendingLiquidationAudit
 
@@ -197,7 +197,7 @@ private def lendingBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
                 | _ => false
               sealedFail && rogueBypass && admitOk
 
-#guard VerticalPooSpec.Tests.FinancialServices.EvolutionVariantKit.verifyFinancialVariantAlgebra
+#guard VerticalPooSpec.Tests.FinancialServices.EvolutionAudit.verifyFinancialEvolution
     "lending" lendingC4BaseCfg lendingBranchGraph "lending-depth" "lending-replay"
 
 #print axioms buggy_lending_split_borrow_zero_interest

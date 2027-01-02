@@ -1,6 +1,6 @@
 import LeanPoo.FFI.EvolutionExports
 import Productions.FinancialServices.AmmConservationFixture
-import Tests.FinancialServices.EvolutionVariantKit
+import Tests.FinancialServices.EvolutionAudit
 
 /-!
 Kernel Verification & Axiom Audit for Financial Services Dafny Hard-Cases #2:
@@ -180,7 +180,7 @@ private def ammBranchGraph : LeanPoo.Evolution.EvolutionGraph :=
                 | _ => false
               sealedFail && rogueBypass && admitOk
 
-#guard VerticalPooSpec.Tests.FinancialServices.EvolutionVariantKit.verifyFinancialVariantAlgebra
+#guard VerticalPooSpec.Tests.FinancialServices.EvolutionAudit.verifyFinancialEvolution
     "amm" ammC4BaseCfg ammBranchGraph "amm-depth" "amm-replay"
 
 /-! ## Kernel Axiom Audit (`0 sorryAx`, `0 Lean.ofReduceBool`, `0 SMT`) -/
