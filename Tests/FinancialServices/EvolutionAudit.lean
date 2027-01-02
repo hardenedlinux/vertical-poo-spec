@@ -283,8 +283,8 @@ def verifyFinancialEvolution
                               regAtk.toJson.compress == regRp.toJson.compress &&
                               (ffiRpResp.splitOn "\"admitted\":true").length > 1 &&
                               (ffiRpResp.splitOn "\"code\":\"accepted\"").length > 1
-                        let txProto := s!"{tag}-tx-proto"
-                        let txTemp := s!"{tag}-tx-temp"
+                        let txProto := s!"{tag}-va-zz-tx-proto"
+                        let txTemp := s!"{tag}-va-zz-tx-temp"
                         let txP1 : ReasoningProposal :=
                           { schema := reasoningProposalSchema,
                             reasoningTraceId := s!"{tag}-tx-1",
@@ -383,7 +383,52 @@ def verifyFinancialEvolution
                                 [ ("action", .str "verify"),
                                   ("checkpoint", cp0.toJson) ]
                               let ffiCpResp := exportEvolutionCheckpoint ffiCpReq.compress
-                              verOk && tamperReject && repOk &&
+                              let recSiblingProto := s!"{tag}-va-zz-rec-sibling"
+                              let recSibP : ReasoningProposal :=
+                                { schema := reasoningProposalSchema,
+                                  reasoningTraceId := s!"{tag}-rec-sib",
+                                  rationale := "parallel branch prototype for reconciliation",
+                                  operation := .registerPrototype recSiblingProto
+                                    (Json.mkObj [("extends", .str parentBProto), ("maxDepth", .num 30)])
+                                    true }
+                              let recConflictP : ReasoningProposal :=
+                                { schema := reasoningProposalSchema,
+                                  reasoningTraceId := s!"{tag}-rec-conflict",
+                                  rationale := "divergent prototype definition conflict test",
+                                  operation := .registerPrototype txProto
+                                    (Json.mkObj [("extends", .str parentAProto), ("maxDepth", .num 99)])
+                                    true }
+                              let recOk :=
+                                match replayFromCheckpointE cp0 s!"{tag}-cp-a" s!"{tag}-sess-a" [txP1, txP2] s!"{tag}.rec.a",
+                                      replayFromCheckpointE cp0 s!"{tag}-cp-b" s!"{tag}-sess-b" [recSibP] s!"{tag}.rec.b",
+                                      replayFromCheckpointE cp0 s!"{tag}-cp-c" s!"{tag}-sess-c" [recConflictP] s!"{tag}.rec.c" with
+                                | .ok (_, cpA), .ok (_, cpB), .ok (_, cpC) =>
+                                    let dOk :=
+                                      match diffCheckpointsE cp0 cpA s!"{tag}.rec.diff" with
+                                      | .ok d => d.sameKernel && d.refines && d.brokenSeals.isEmpty
+                                      | .error _ => false
+                                    let mOk :=
+                                      match reconcileCheckpointsE cpA cpB s!"{tag}-cp-m" s!"{tag}-sess-m" s!"{tag}.rec.m" with
+                                      | .ok cpM =>
+                                          registryRefines cpA.registry cpM.registry &&
+                                          registryRefines cpB.registry cpM.registry &&
+                                          (verifyCheckpointE cpM s!"{tag}.rec.vm").isOk
+                                      | .error _ => false
+                                    let cRej :=
+                                      !(reconcileCheckpointsE cpA cpC s!"{tag}-cp-bad" s!"{tag}-sess-bad" s!"{tag}.rec.bad").isOk
+                                    let ffiDiffResp := exportEvolutionDiffCheckpoints
+                                      (Json.mkObj [("before", cp0.toJson), ("after", cpA.toJson)]).compress
+                                    let ffiRecResp := exportEvolutionReconcileCheckpoints
+                                      (Json.mkObj
+                                        [ ("left", cpA.toJson),
+                                          ("right", cpB.toJson),
+                                          ("mergedCheckpointId", .str s!"{tag}-ffi-m"),
+                                          ("mergedSessionId", .str s!"{tag}-ffi-sm") ]).compress
+                                    dOk && mOk && cRej &&
+                                      (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
+                                      (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1
+                                | _, _, _ => false
+                              verOk && tamperReject && repOk && recOk &&
                                 (ffiTrajResp.splitOn "\"committed\":true").length > 1 &&
                                 (ffiCpResp.splitOn "\"valid\":true").length > 1
                         summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk && rpOk && txOk && cpOk
