@@ -15,6 +15,7 @@ open Lean (Json)
 open LeanPoo.Business
 open LeanPoo.Verification
 open LeanPoo.Challenge
+open LeanPoo.Quint.Itf
 
 /-! ## 1. Stateful Fail-Closed & Frame Preservation Law (Zero `native_decide`) -/
 
@@ -90,9 +91,61 @@ private def encodeArbWit (w : Oracle.SequenceArbitrageWitness EscrowState Escrow
     [ ("branchALen", Lean.toJson w.branchA.length),
       ("branchBLen", Lean.toJson w.branchB.length) ]
 
+private def encodeRoundingWit (w : Oracle.RoundingArbitrageWitness EscrowState EscrowAction) : Json :=
+  Json.mkObj
+    [ ("atomicMetric", Lean.toJson w.atomicNext.feesCollected),
+      ("splitMetric", Lean.toJson w.splitFinalState.feesCollected) ]
+
+private def encodeReentrancyWit (w : Oracle.ReentrancyWitness EscrowState EscrowAction) : Json :=
+  Json.mkObj
+    [ ("interleavedSteps", Lean.toJson w.interleavedSteps.length),
+      ("finalReleased", Lean.toJson w.finalState.released) ]
+
+private def decodeEscrowItfState (st : ItfState) : Option EscrowState := do
+  let rel ← st.getInt? "released"
+  let unapp ← st.getInt? "unapprovedReleased"
+  let inCb ← st.getBool? "inCallback"
+  pure { escrowInitState with released := rel.toNat, unapprovedReleased := unapp.toNat, inCallback := inCb }
+
+private def decodeEscrowItfAction : Option String → Option EscrowAction
+  | some "release60" => some (.release 60)
+  | some "callbackRelease60" => some (.callbackRelease 60)
+  | some "finishCallback" => some .finishCallback
+  | _ => none
+
+private def mkEscrowItfState (idx : Nat) (act? : Option String) (rel unapp : Nat) (inCb : Bool) : ItfState :=
+  { index := idx
+    actionTaken? := act?
+    slots :=
+      [ ("released", .int (Int.ofNat rel)),
+        ("unapprovedReleased", .int (Int.ofNat unapp)),
+        ("inCallback", .bool inCb) ] }
+
+/-- Concrete Quint/TLC-style ITF counterexample trace exposing reentrant callback
+over-release (`released = 240 > deposited = 200`) on `buggyEscrowStep`. -/
+def escrowReentrancyItfTrace : ItfTrace :=
+  { format := "ITF"
+    status := "violation"
+    source := "Productions/FinancialServices/escrow_reentrancy.qnt"
+    vars := ["released", "unapprovedReleased", "inCallback"]
+    states :=
+      [ mkEscrowItfState 0 none 0 0 false,
+        mkEscrowItfState 1 (some "release60") 60 60 true,
+        mkEscrowItfState 2 (some "callbackRelease60") 120 60 true,
+        mkEscrowItfState 3 (some "callbackRelease60") 180 60 true,
+        mkEscrowItfState 4 (some "callbackRelease60") 240 60 true ] }
+
 -- Reentrancy pairs (`[release 60]` = 60 vs `[release 60, callbackRelease 60 × 3]` = 240 > 200 deposited!)
 private def reentrancyPairs : List (List EscrowAction × List EscrowAction) :=
   [([.release 60], [.release 60, .callbackRelease 60, .callbackRelease 60, .callbackRelease 60])]
+
+-- Native Wave 15 reentrancy callback sequences
+private def reentrancyCallbackSeqs : List (List EscrowAction) :=
+  [[.release 60, .callbackRelease 60, .callbackRelease 60, .callbackRelease 60]]
+
+-- Native Wave 15 rounding-arbitrage candidates (atomic `collectFee 10` vs split `[collectFee 5, collectFee 5]`)
+private def feeRoundingCands : List (EscrowAction × List EscrowAction) :=
+  [(.collectFee 10, [.collectFee 5, .collectFee 5])]
 
 -- Fee-dust pairs (`[collectFee 10]` vs `[collectFee 5, collectFee 5]`)
 private def feeDustPairs : List (List EscrowAction × List EscrowAction) :=
@@ -117,6 +170,23 @@ def buggyEscrowFeeDustProbe : Strengthening.DesignChallengeProbe :=
   Strengthening.DesignChallengeProbe.ofSequenceArbitrage
     "escrow-floor-fee-dust" escrowFeeDustArbitrageLaw "buggy-escrow"
     escrowIsInit buggyEscrowStep escrowSeedTraces feeDustPairs encodeArbWit
+
+-- Native Wave 15 probes against BUGGY escrow (rounding arbitrage, reentrancy bypass, zero-trust ITF replay!)
+def buggyEscrowRoundingProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofRoundingArbitrage
+    "escrow-floor-fee-rounding" escrowFloorFeeRoundingLaw "buggy-escrow"
+    escrowIsInit buggyEscrowStep escrowSeedTraces feeRoundingCands encodeRoundingWit
+
+def buggyEscrowReentrancyBypassProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofReentrancyBypass
+    "escrow-callback-reentrancy-bypass" escrowCallbackReentrancyLaw "buggy-escrow"
+    escrowIsInit buggyEscrowStep escrowSeedTraces reentrancyCallbackSeqs encodeReentrancyWit
+
+def buggyEscrowItfProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofItfRefutation
+    "escrow-tlc-itf-replay" escrowBusinessSpec
+    (CheckedSystem.ofForwardStep "buggy-escrow" escrowIsInit buggyEscrowStep)
+    decodeEscrowItfState decodeEscrowItfAction [escrowReentrancyItfTrace]
 
 -- Probes against OVER-CONSTRAINED AI mutant (liveness MUST fail closed!)
 def overConstrainedEscrowLivenessProbe : Strengthening.DesignChallengeProbe :=
@@ -144,6 +214,22 @@ def hardenedEscrowLivenessProbe : Strengthening.DesignChallengeProbe :=
   Strengthening.DesignChallengeProbe.ofWorkflowLiveness
     "escrow-legitimate-settlement" escrowBusinessSpec "hardened-escrow"
     escrowIsInit hardenedEscrowStep [escrowInitState] escrowLegitimateSettlementGoal
+
+def hardenedEscrowRoundingProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofRoundingArbitrage
+    "escrow-floor-fee-rounding" escrowFloorFeeRoundingLaw "hardened-escrow"
+    escrowIsInit hardenedEscrowStep escrowSeedTraces feeRoundingCands encodeRoundingWit
+
+def hardenedEscrowReentrancyBypassProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofReentrancyBypass
+    "escrow-callback-reentrancy-bypass" escrowCallbackReentrancyLaw "hardened-escrow"
+    escrowIsInit hardenedEscrowStep escrowSeedTraces reentrancyCallbackSeqs encodeReentrancyWit
+
+def hardenedEscrowItfProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofItfRefutation
+    "escrow-tlc-itf-replay" escrowBusinessSpec
+    (CheckedSystem.ofForwardStep "hardened-escrow" escrowIsInit hardenedEscrowStep)
+    decodeEscrowItfState decodeEscrowItfAction [escrowReentrancyItfTrace]
 
 /-! ## 3. Kernel-Proved Disproof & Liveness Theorems (`0 sorryAx`, `0 native_decide`) -/
 
@@ -179,6 +265,30 @@ theorem hardened_escrow_liveness_certified :
   Strengthening.DesignChallengeProbe.ofWorkflowLiveness_survived_certifies
     "escrow-legitimate-settlement" escrowBusinessSpec "hardened-escrow"
     escrowIsInit hardenedEscrowStep [escrowInitState] escrowLegitimateSettlementGoal {} _ _ rfl
+
+theorem buggy_escrow_rounding_arbitrage_disproved :
+    ∃ w : Oracle.RoundingArbitrageWitness EscrowState EscrowAction,
+      Oracle.verifyRoundingArbitrage escrowFloorFeeRoundingLaw
+        (CheckedSystem.ofForwardStep "buggy-escrow" escrowIsInit buggyEscrowStep) w = true :=
+  Strengthening.DesignChallengeProbe.ofRoundingArbitrage_refuted_disproves
+    "escrow-floor-fee-rounding" escrowFloorFeeRoundingLaw "buggy-escrow"
+    escrowIsInit buggyEscrowStep escrowSeedTraces feeRoundingCands encodeRoundingWit {} _ _ _ rfl
+
+theorem buggy_escrow_reentrancy_bypass_disproved :
+    ∃ w : Oracle.ReentrancyWitness EscrowState EscrowAction,
+      Oracle.verifyReentrancyBypass escrowCallbackReentrancyLaw
+        (CheckedSystem.ofForwardStep "buggy-escrow" escrowIsInit buggyEscrowStep) w = true :=
+  Strengthening.DesignChallengeProbe.ofReentrancyBypass_refuted_disproves
+    "escrow-callback-reentrancy-bypass" escrowCallbackReentrancyLaw "buggy-escrow"
+    escrowIsInit buggyEscrowStep escrowSeedTraces reentrancyCallbackSeqs encodeReentrancyWit {} _ _ _ rfl
+
+theorem buggy_escrow_itf_disproved :
+    ¬ (∀ s, Reachable escrowIsInit (fun s a s' => (a, s') ∈ buggyEscrowStep s) s →
+        escrowBusinessSpec.anyThreatActive s = false) :=
+  Strengthening.DesignChallengeProbe.ofItfRefutation_refuted_disproves
+    "escrow-tlc-itf-replay" escrowBusinessSpec
+    (CheckedSystem.ofForwardStep "buggy-escrow" escrowIsInit buggyEscrowStep)
+    decodeEscrowItfState decodeEscrowItfAction [escrowReentrancyItfTrace] {} _ _ _ rfl
 
 /-! ## 4. Dynamic JSON-POO `"design-challenge"` + `"aggressive-portable-profile"` Pipeline -/
 
@@ -246,7 +356,9 @@ def escrowPipelineAuditOk : Bool :=
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkEscrowTarget "hardened-escrow"
-          [hardenedEscrowSplitProbe, hardenedEscrowReentrancyProbe, hardenedEscrowFeeDustProbe, hardenedEscrowLivenessProbe])
+          [hardenedEscrowSplitProbe, hardenedEscrowReentrancyProbe, hardenedEscrowFeeDustProbe,
+           hardenedEscrowRoundingProbe, hardenedEscrowReentrancyBypassProbe, hardenedEscrowItfProbe,
+           hardenedEscrowLivenessProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep => rep.overallPassed && rep.results.any fun s => s.name == "design-challenge"
     | .error _ => false

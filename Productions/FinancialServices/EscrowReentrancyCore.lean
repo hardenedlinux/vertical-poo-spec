@@ -268,6 +268,20 @@ def escrowFeeDustArbitrageLaw : SequenceArbitrageLaw EscrowState EscrowAction :=
     severity: "critical"
     ?- (s2.feesCollected < s1.feesCollected)
 
+/-- Native Wave 15 `rounding_law` catching split-fee truncation (`direction: lower`). -/
+def escrowFloorFeeRoundingLaw : RoundingArbitrageLaw EscrowState EscrowAction :=
+  rounding_law "escrow-floor-fee-rounding-dust" (s : EscrowState)
+    metric: s.feesCollected
+    direction: lower
+    severity: "critical"
+
+/-- Native Wave 15 `reentrancy_law` catching reentrant callback double-release. -/
+def escrowCallbackReentrancyLaw : ReentrancyInteractionLaw EscrowState EscrowAction :=
+  reentrancy_law "escrow-callback-reentrancy-drain" (a : EscrowAction) (s0 : EscrowState) (s1 : EscrowState)
+    callback: (match a with | .callbackRelease _ => true | _ => false)
+    severity: "critical"
+    ?- (s1.released > s0.deposited)
+
 /-- Mandatory business workflow liveness goal defeating AI over-constraining. -/
 def escrowLegitimateSettlementGoal : WorkflowGoal EscrowState :=
   workflow_goal "legitimate-escrow-settled" (s : EscrowState)

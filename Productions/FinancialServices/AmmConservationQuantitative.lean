@@ -1,0 +1,199 @@
+/-
+  SPDX-FileCopyrightText: 2026 hardenedlinux Linux Team and Contributors
+  SPDX-License-Identifier: LGPL-2.1-or-later
+
+  Dafny Hard-Cases Production Suite #2 (Financial Services):
+  Live Wave 15 `rounding_law` / `reentrancy_law` Design-Challenge Probes,
+  Stateful Fail-Closed Laws & Dynamic JSON-POO Scheduling.
+-/
+
+import Productions.FinancialServices.AmmConservationCore
+
+namespace VerticalPooSpec.Production.FinancialServices.AmmConservationFixture
+
+open Lean (Json)
+open LeanPoo.Business
+open LeanPoo.Verification
+open LeanPoo.Challenge
+
+/-! ## 1. Stateful Fail-Closed AMM Transfer Law (`from == to` Aliasing-Safe) -/
+
+def ammTransferStatefulStep (s : AmmState) (req : Bool × Bool × Nat) :
+    AmmState × Except String AmmState :=
+  let (fromA, toA, amt) := req
+  let srcBal := if fromA then s.balA else s.balB
+  if amt == 0 || amt > srcBal then
+    (s, .error "amm-transfer-rejected-fail-closed")
+  else if fromA == toA then
+    (s, .ok s)
+  else if fromA then
+    let s' := { s with balA := s.balA - amt, balB := s.balB + amt }
+    (s', .ok s')
+  else
+    let s' := { s with balB := s.balB - amt, balA := s.balA + amt }
+    (s', .ok s')
+
+def ammTransferStatefulFailClosedLaw :
+    StatefulFailClosedLaw AmmState (Bool × Bool × Nat) String AmmState where
+  name := "amm-transfer-aliasing-fail-closed"
+  inv := fun s => ammInvariant s
+  nominalDomain := fun s req =>
+    let (fromA, _, amt) := req
+    amt > 0 ∧ amt ≤ (if fromA then s.balA else s.balB)
+  faultDomain := fun s req =>
+    let (fromA, _, amt) := req
+    amt = 0 ∨ amt > (if fromA then s.balA else s.balB)
+  step := ammTransferStatefulStep
+  witnessState := ammInitState
+  witnessNominal := (true, true, 40)
+  witnessFault := (true, false, 500)
+  witnessState_inv := ⟨by decide, by decide, by decide⟩
+  witnessNominal_ok := ⟨by decide, by decide⟩
+  witnessFault_ok := Or.inr (by decide)
+  fault_frames_and_errors := by
+    intro s req _ hFault
+    rcases req with ⟨fromA, toA, amt⟩
+    unfold ammTransferStatefulStep
+    dsimp only at hFault ⊢
+    have hCond : ((amt == 0) || decide (amt > if fromA = true then s.balA else s.balB)) = true := by
+      rcases hFault with hZero | hGt
+      · simp [hZero]
+      · simp [hGt]
+    simp [hCond]
+  nominal_preserves := by
+    intro s req hInv hNom
+    rcases req with ⟨fromA, toA, amt⟩
+    rcases hInv with ⟨hPosY, hK, hSup⟩
+    unfold ammTransferStatefulStep
+    dsimp only at hNom ⊢
+    rcases hNom with ⟨hPos, hLe⟩
+    have hNe : (amt == 0) = false := by
+      cases hA : amt with
+      | zero => omega
+      | succ _ => rfl
+    have hCond : ((amt == 0) || decide (amt > if fromA = true then s.balA else s.balB)) = false := by
+      simp [hNe, Nat.not_lt.mpr hLe]
+    simp only [hCond, Bool.false_eq_true, ↓reduceIte]
+    by_cases hAlias : (fromA == toA) = true
+    · simp only [hAlias, ↓reduceIte]
+      exact ⟨⟨hPosY, hK, hSup⟩, s, rfl⟩
+    · simp only [hAlias, Bool.false_eq_true, ↓reduceIte]
+      cases fromA with
+      | true =>
+          simp only [↓reduceIte] at hLe ⊢
+          refine ⟨?_, _, rfl⟩
+          dsimp only [ammInvariant]
+          exact ⟨hPosY, hK, by omega⟩
+      | false =>
+          simp only [Bool.false_eq_true, ↓reduceIte] at hLe ⊢
+          refine ⟨?_, _, rfl⟩
+          dsimp only [ammInvariant]
+          exact ⟨hPosY, hK, by omega⟩
+
+/-! ## 2. Live Wave 15 `DesignChallengeProbe` Suite (Rounding Drainage, Aliasing & Liveness) -/
+
+def ammSeedTraces : List (AttackTrace AmmState AmmAction) :=
+  [{ initial := ammInitState, steps := [] }]
+
+private def encodeAmmRoundingWit (w : Oracle.RoundingArbitrageWitness AmmState AmmAction) : Json :=
+  Json.mkObj
+    [ ("atomicOutX", Lean.toJson w.atomicNext.userOutX),
+      ("splitOutX", Lean.toJson w.splitFinalState.userOutX) ]
+
+private def encodeAmmAliasWit (w : Oracle.ReentrancyWitness AmmState AmmAction) : Json :=
+  Json.mkObj
+    [ ("finalSupply", Lean.toJson (w.finalState.balA + w.finalState.balB)),
+      ("expectedSupply", Lean.toJson w.prefixTrace.finalState.totalSupply) ]
+
+private def ammRoundingCands : List (AmmAction × List AmmAction) :=
+  [(.swapYForX 10, [.swapYForX 5, .swapYForX 5])]
+
+private def ammAliasSeqs : List (List AmmAction) :=
+  [[.transfer true true 40]]
+
+def buggyAmmRoundingProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofRoundingArbitrage
+    "amm-swap-rounding-drainage" ammSwapRoundingLaw "buggy-amm"
+    ammIsInit buggyAmmStep ammSeedTraces ammRoundingCands encodeAmmRoundingWit
+
+def buggyAmmAliasingProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofReentrancyBypass
+    "amm-self-transfer-aliasing" ammSelfTransferAliasingLaw "buggy-amm"
+    ammIsInit buggyAmmStep ammSeedTraces ammAliasSeqs encodeAmmAliasWit
+
+def hardenedAmmRoundingProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofRoundingArbitrage
+    "amm-swap-rounding-drainage" ammSwapRoundingLaw "hardened-amm"
+    ammIsInit hardenedAmmStep ammSeedTraces ammRoundingCands encodeAmmRoundingWit
+
+def hardenedAmmAliasingProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofReentrancyBypass
+    "amm-self-transfer-aliasing" ammSelfTransferAliasingLaw "hardened-amm"
+    ammIsInit hardenedAmmStep ammSeedTraces ammAliasSeqs encodeAmmAliasWit
+
+def hardenedAmmLivenessProbe : Strengthening.DesignChallengeProbe :=
+  Strengthening.DesignChallengeProbe.ofWorkflowLiveness
+    "amm-legitimate-trade" ammBusinessSpec "hardened-amm"
+    ammIsInit hardenedAmmStep [ammInitState] ammLegitimateTradeGoal
+
+/-! ## 3. Kernel-Proved Disproof & Liveness Theorems (`0 sorryAx`, `0 native_decide`) -/
+
+theorem buggy_amm_rounding_arbitrage_disproved :
+    ∃ w : Oracle.RoundingArbitrageWitness AmmState AmmAction,
+      Oracle.verifyRoundingArbitrage ammSwapRoundingLaw
+        (CheckedSystem.ofForwardStep "buggy-amm" ammIsInit buggyAmmStep) w = true :=
+  Strengthening.DesignChallengeProbe.ofRoundingArbitrage_refuted_disproves
+    "amm-swap-rounding-drainage" ammSwapRoundingLaw "buggy-amm"
+    ammIsInit buggyAmmStep ammSeedTraces ammRoundingCands encodeAmmRoundingWit {} _ _ _ rfl
+
+theorem buggy_amm_self_transfer_inflation_disproved :
+    ∃ w : Oracle.ReentrancyWitness AmmState AmmAction,
+      Oracle.verifyReentrancyBypass ammSelfTransferAliasingLaw
+        (CheckedSystem.ofForwardStep "buggy-amm" ammIsInit buggyAmmStep) w = true :=
+  Strengthening.DesignChallengeProbe.ofReentrancyBypass_refuted_disproves
+    "amm-self-transfer-aliasing" ammSelfTransferAliasingLaw "buggy-amm"
+    ammIsInit buggyAmmStep ammSeedTraces ammAliasSeqs encodeAmmAliasWit {} _ _ _ rfl
+
+theorem hardened_amm_liveness_certified :
+    ∃ s, Reachable ammIsInit (fun s a s' => (a, s') ∈ hardenedAmmStep s) s ∧
+      ammBusinessSpec.anyThreatActive s = false ∧
+      ammLegitimateTradeGoal.isReached s = true :=
+  Strengthening.DesignChallengeProbe.ofWorkflowLiveness_survived_certifies
+    "amm-legitimate-trade" ammBusinessSpec "hardened-amm"
+    ammIsInit hardenedAmmStep [ammInitState] ammLegitimateTradeGoal {} _ _ rfl
+
+/-! ## 4. Dynamic JSON-POO `"design-challenge"` Audit Pipeline -/
+
+def ammDesignChallengeOverlay : Json :=
+  Json.mkObj
+    [ ("pipelineName", .str "financial-amm-dafny-design-challenge"),
+      ("maxDepth", .num 12),
+      ("maxExpanded", .num 512),
+      ("prototypes+", .arr #[.str "design-challenge"]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt"]) ]
+
+private def mkAmmTarget (name : String) (probes : List Strengthening.DesignChallengeProbe) : Target :=
+  { name := name
+    positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
+    backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
+    mutants :=
+      [ { name := "amm-ceil-rounding-mutant", mandatory := true, killed := true },
+        { name := "amm-self-transfer-aliasing-mutant", mandatory := true, killed := true } ]
+    designChallenges := probes }
+
+def ammPipelineAuditOk : Bool :=
+  let buggyRejected :=
+    match runJsonPrototypeChain defaultPipeline
+        (mkAmmTarget "buggy-amm" [buggyAmmRoundingProbe, buggyAmmAliasingProbe])
+        [ammDesignChallengeOverlay] defaultScheduleRegistry with
+    | .ok rep => !rep.overallPassed
+    | .error _ => false
+  let hardenedAccepted :=
+    match runJsonPrototypeChain defaultPipeline
+        (mkAmmTarget "hardened-amm" [hardenedAmmRoundingProbe, hardenedAmmAliasingProbe, hardenedAmmLivenessProbe])
+        [ammDesignChallengeOverlay] defaultScheduleRegistry with
+    | .ok rep => rep.overallPassed && rep.results.any fun s => s.name == "design-challenge"
+    | .error _ => false
+  buggyRejected && hardenedAccepted
+
+end VerticalPooSpec.Production.FinancialServices.AmmConservationFixture
