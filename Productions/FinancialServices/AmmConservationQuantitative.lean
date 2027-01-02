@@ -90,10 +90,48 @@ def ammTransferStatefulFailClosedLaw :
           dsimp only [ammInvariant]
           exact ⟨hPosY, hK, by omega⟩
 
-/-! ## 2. Live Wave 15 `DesignChallengeProbe` Suite (Rounding Drainage, Aliasing & Liveness) -/
+/-! ## 2. Live Wave 16 Multi-Step Auto-Seeding, `DesignChallengeProbe` & `OverlayBackwardProbe` -/
+
+/-- Wave 16 multi-step auto-seeded reachable prefixes (`Oracle.collectReachableSeeds`). -/
+def ammBuggyAutoSeeds : List (AttackTrace AmmState AmmAction) :=
+  Oracle.collectReachableSeeds ammIsInit [ammInitState] buggyAmmStep 1 16
+
+def ammHardenedAutoSeeds : List (AttackTrace AmmState AmmAction) :=
+  Oracle.collectReachableSeeds ammIsInit [ammInitState] hardenedAmmStep 1 16
 
 def ammSeedTraces : List (AttackTrace AmmState AmmAction) :=
-  [{ initial := ammInitState, steps := [] }]
+  ammBuggyAutoSeeds
+
+private def ammBuggyFiniteStates : List AmmState :=
+  (Oracle.collectReachableSeeds ammIsInit [ammInitState] buggyAmmStep 2 32).map AttackTrace.finalState
+
+private def ammHardenedFiniteStates : List AmmState :=
+  (Oracle.collectReachableSeeds ammIsInit [ammInitState] hardenedAmmStep 2 32).map AttackTrace.finalState ++
+    [{ reserveX := 1, reserveY := 1, minK := 5000, userOutX := 0, balA := 100, balB := 100, totalSupply := 200 }]
+
+private def ammThreatCatalog : List (ThreatGoal AmmState) :=
+  [ { name := "reserve-x-low-watermark"
+      isAttack := fun s => s.reserveX < 40
+      severity := "medium" } ]
+
+private def encodeAmmTrace (tr : AttackTrace AmmState AmmAction) : Json :=
+  Json.mkObj
+    [ ("stepCount", Lean.toJson tr.steps.length),
+      ("reserveX", Lean.toJson tr.finalState.reserveX),
+      ("reserveY", Lean.toJson tr.finalState.reserveY),
+      ("supply", Lean.toJson (tr.finalState.balA + tr.finalState.balB)) ]
+
+def buggyAmmOverlayBackwardProbe : OverlayBackwardProbe :=
+  OverlayBackwardProbe.ofBusinessCatalog
+    "amm-overlay-threat-catalog" ammBusinessSpec ammThreatCatalog
+    (BackwardSystem.ofForwardStep ammIsInit ammBuggyFiniteStates buggyAmmStep)
+    ammBuggyFiniteStates encodeAmmTrace
+
+def hardenedAmmOverlayBackwardProbe : OverlayBackwardProbe :=
+  OverlayBackwardProbe.ofBusinessCatalog
+    "amm-overlay-threat-catalog" ammBusinessSpec ammThreatCatalog
+    (BackwardSystem.ofForwardStep ammIsInit ammHardenedFiniteStates hardenedAmmStep)
+    ammHardenedFiniteStates encodeAmmTrace
 
 private def encodeAmmRoundingWit (w : Oracle.RoundingArbitrageWitness AmmState AmmAction) : Json :=
   Json.mkObj
@@ -124,12 +162,12 @@ def buggyAmmAliasingProbe : Strengthening.DesignChallengeProbe :=
 def hardenedAmmRoundingProbe : Strengthening.DesignChallengeProbe :=
   Strengthening.DesignChallengeProbe.ofRoundingArbitrage
     "amm-swap-rounding-drainage" ammSwapRoundingLaw "hardened-amm"
-    ammIsInit hardenedAmmStep ammSeedTraces ammRoundingCands encodeAmmRoundingWit
+    ammIsInit hardenedAmmStep ammHardenedAutoSeeds ammRoundingCands encodeAmmRoundingWit
 
 def hardenedAmmAliasingProbe : Strengthening.DesignChallengeProbe :=
   Strengthening.DesignChallengeProbe.ofReentrancyBypass
     "amm-self-transfer-aliasing" ammSelfTransferAliasingLaw "hardened-amm"
-    ammIsInit hardenedAmmStep ammSeedTraces ammAliasSeqs encodeAmmAliasWit
+    ammIsInit hardenedAmmStep ammHardenedAutoSeeds ammAliasSeqs encodeAmmAliasWit
 
 def hardenedAmmLivenessProbe : Strengthening.DesignChallengeProbe :=
   Strengthening.DesignChallengeProbe.ofWorkflowLiveness
@@ -169,13 +207,22 @@ def ammDesignChallengeOverlay : Json :=
     [ ("pipelineName", .str "financial-amm-dafny-design-challenge"),
       ("maxDepth", .num 12),
       ("maxExpanded", .num 512),
-      ("prototypes+", .arr #[.str "design-challenge"]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt"]) ]
+      ("prototypes+", .arr #[.str "design-challenge", .str "overlay-backward"]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "overlay-backward"]),
+      ("params", Json.mkObj
+        [ ("overlayBackward", Json.mkObj
+            [ ("minDepth", .num 14),
+              ("minExpanded", .num 512),
+              ("extraThreats", .arr #[.str "reserve-x-low-watermark"]),
+              ("escalateToQuint", .bool true) ]) ]) ]
 
-private def mkAmmTarget (name : String) (probes : List Strengthening.DesignChallengeProbe) : Target :=
+private def mkAmmTarget (name : String)
+    (probes : List Strengthening.DesignChallengeProbe)
+    (oProbes : List OverlayBackwardProbe) : Target :=
   { name := name
     positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
+    overlayBackwardProbes := oProbes
     mutants :=
       [ { name := "amm-ceil-rounding-mutant", mandatory := true, killed := true },
         { name := "amm-self-transfer-aliasing-mutant", mandatory := true, killed := true } ]
@@ -184,15 +231,20 @@ private def mkAmmTarget (name : String) (probes : List Strengthening.DesignChall
 def ammPipelineAuditOk : Bool :=
   let buggyRejected :=
     match runJsonPrototypeChain defaultPipeline
-        (mkAmmTarget "buggy-amm" [buggyAmmRoundingProbe, buggyAmmAliasingProbe])
+        (mkAmmTarget "buggy-amm" [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep => !rep.overallPassed
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
-        (mkAmmTarget "hardened-amm" [hardenedAmmRoundingProbe, hardenedAmmAliasingProbe, hardenedAmmLivenessProbe])
+        (mkAmmTarget "hardened-amm"
+          [hardenedAmmRoundingProbe, hardenedAmmAliasingProbe, hardenedAmmLivenessProbe]
+          [hardenedAmmOverlayBackwardProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
-    | .ok rep => rep.overallPassed && rep.results.any fun s => s.name == "design-challenge"
+    | .ok rep =>
+        rep.overallPassed &&
+        rep.results.any (fun s => s.name == "design-challenge") &&
+        rep.results.any (fun s => s.name == "overlay-backward")
     | .error _ => false
   buggyRejected && hardenedAccepted
 
