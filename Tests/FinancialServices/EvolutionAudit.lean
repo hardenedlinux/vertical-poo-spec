@@ -282,7 +282,82 @@ def verifyFinancialEvolution
                               regAtk.toJson.compress == regRp.toJson.compress &&
                               (ffiRpResp.splitOn "\"admitted\":true").length > 1 &&
                               (ffiRpResp.splitOn "\"code\":\"accepted\"").length > 1
-                        summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk && rpOk
+                        let txProto := s!"{tag}-tx-proto"
+                        let txTemp := s!"{tag}-tx-temp"
+                        let txP1 : ReasoningProposal :=
+                          { schema := reasoningProposalSchema,
+                            reasoningTraceId := s!"{tag}-tx-1",
+                            rationale := "atomic financial batch register",
+                            operation := .registerPrototype txProto
+                              (Json.mkObj
+                                [ ("extends", .str parentAProto),
+                                  ("maxDepth", .num 26),
+                                  ("maxExpanded", .num 1024),
+                                  ("minHeldOut", .num 4) ])
+                              false }
+                        let txP2 : ReasoningProposal :=
+                          { schema := reasoningProposalSchema,
+                            reasoningTraceId := s!"{tag}-tx-2",
+                            rationale := "atomic financial batch seal",
+                            operation := .sealPrototype txProto }
+                        let txTempP : ReasoningProposal :=
+                          { schema := reasoningProposalSchema,
+                            reasoningTraceId := s!"{tag}-tx-tmp",
+                            rationale := "temp financial prototype for rollback/best-effort",
+                            operation := .registerPrototype txTemp
+                              (Json.mkObj [("extends", .str parentAProto), ("maxDepth", .num 28)])
+                              false }
+                        let txAtk : ReasoningProposal :=
+                          { schema := reasoningProposalSchema,
+                            reasoningTraceId := s!"{tag}-tx-atk",
+                            rationale := "late sealed overwrite attack",
+                            operation := .registerPrototype txProto
+                              (Json.mkObj [("maxDepth", .num 1)]) false }
+                        let (txOut, gTx, regTx) := applyProposalBatch branchGraph regSealed
+                          { schema := proposalBatchSchema,
+                            sessionId := s!"{tag}-sess-atomic",
+                            mode := .atomic,
+                            proposals := [txP1, txP2] }
+                        let (rbOut, gRb, regRb) := applyProposalBatch gTx regTx
+                          { schema := proposalBatchSchema,
+                            sessionId := s!"{tag}-sess-rb",
+                            mode := .atomic,
+                            proposals := [txTempP, txAtk] }
+                        let (beOut, _, regBe) := applyProposalBatch gTx regTx
+                          { schema := proposalBatchSchema,
+                            sessionId := s!"{tag}-sess-be",
+                            mode := .bestEffort,
+                            proposals := [txTempP, txAtk] }
+                        let txReplayOk :=
+                          match verifyTrajectoryReplayE branchGraph regSealed s!"{tag}-replay" [txP1, txP2] with
+                          | .ok (repOut, _, regRep) =>
+                              repOut.committed && regRep.toJson.compress == regTx.toJson.compress
+                          | .error _ => false
+                        let ffiTxReq := Json.mkObj
+                          [ ("graph", branchGraph.toJson),
+                            ("registry", regSealed.toJson),
+                            ("batch", Json.mkObj
+                              [ ("schema", .str proposalBatchSchema),
+                                ("sessionId", .str s!"{tag}-ffi-tx"),
+                                ("mode", .str "atomic"),
+                                ("proposals", .arr #[encodeReasoningProposalJson txP1, encodeReasoningProposalJson txP2]) ]) ]
+                        let ffiTxResp := exportEvolutionApplyProposalBatch ffiTxReq.compress
+                        let txOk :=
+                          txOut.committed &&
+                          txOut.appliedCount == 2 &&
+                          regTx.isSealed txProto &&
+                          registryRefines regSealed regTx &&
+                          !rbOut.committed &&
+                          rbOut.appliedCount == 0 &&
+                          gRb.toJson.compress == gTx.toJson.compress &&
+                          regRb.toJson.compress == regTx.toJson.compress &&
+                          beOut.committed &&
+                          beOut.appliedCount == 1 &&
+                          beOut.rejectedCount == 1 &&
+                          registryRefines regTx regBe &&
+                          txReplayOk &&
+                          (ffiTxResp.splitOn "\"committed\":true").length > 1
+                        summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk && rpOk && txOk
               sweepOk && sweepNoAncFail && sweepWeakFail && xoverBypassFail &&
                 xoverOk && ffiSweepOk && ffiXoverOk && sweepAndLineageOk
 
