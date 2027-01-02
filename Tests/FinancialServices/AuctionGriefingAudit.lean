@@ -8,7 +8,7 @@
 
 import Productions.FinancialServices.AuctionGriefingFixture
 
-namespace Tests.FinancialServices.AuctionGriefingAudit
+namespace VerticalPooSpec.Tests.FinancialServices.AuctionGriefingAudit
 
 open VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture
 open LeanPoo.Challenge
@@ -39,5 +39,6 @@ open LeanPoo.Challenge
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.buggy_auction_assumption_collapse_disproved
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.buggy_auction_interleaving_disproved
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.buggy_auction_migration_breakage_disproved
+#print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.buggy_auction_isomorphic_bid_scale_disproved
 
-end Tests.FinancialServices.AuctionGriefingAudit
+end VerticalPooSpec.Tests.FinancialServices.AuctionGriefingAudit

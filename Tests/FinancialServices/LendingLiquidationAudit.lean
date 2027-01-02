@@ -9,7 +9,7 @@
 
 import Productions.FinancialServices.LendingLiquidationFixture
 
-namespace Tests.FinancialServices.LendingLiquidationAudit
+namespace VerticalPooSpec.Tests.FinancialServices.LendingLiquidationAudit
 
 open VerticalPooSpec.Production.FinancialServices.LendingLiquidationFixture
 
@@ -47,4 +47,4 @@ open VerticalPooSpec.Production.FinancialServices.LendingLiquidationFixture
 #print axioms buggy_lending_migration_breakage_disproved
 #print axioms buggy_lending_isomorphic_scale_disproved
 
-end Tests.FinancialServices.LendingLiquidationAudit
+end VerticalPooSpec.Tests.FinancialServices.LendingLiquidationAudit

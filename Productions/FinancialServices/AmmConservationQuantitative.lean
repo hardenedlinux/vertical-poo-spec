@@ -395,7 +395,7 @@ def hardenedAmmIsomorphicProbe : IsomorphicProbe :=
 
 def ammDesignChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-amm-full-8d-higher-dim-challenge"),
+    [ ("pipelineName", .str "financial-services.amm-conservation.adversarial"),
       ("maxDepth", .num 6),
       ("maxExpanded", .num 256),
       ("prototypes+", .arr #[
@@ -407,7 +407,7 @@ def ammDesignChallengeOverlay : Json :=
         .str "interleaving-schedule",
         .str "state-migration",
         .str "isomorphic-perturbation" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "higher-dim-prototypes"]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "adversarial-refutation"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 14),

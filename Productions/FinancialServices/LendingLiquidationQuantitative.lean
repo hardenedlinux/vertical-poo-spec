@@ -373,7 +373,7 @@ def hardenedLendingIsomorphicProbe : IsomorphicProbe :=
 
 def lendingChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-lending-full-higher-dim-challenge"),
+    [ ("pipelineName", .str "financial-services.lending-liquidation.adversarial"),
       ("maxDepth", .num 8),
       ("maxExpanded", .num 512),
       ("prototypes+", .arr #[
@@ -385,7 +385,7 @@ def lendingChallengeOverlay : Json :=
         .str "interleaving-schedule",
         .str "state-migration",
         .str "isomorphic-perturbation" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "higher-dim-prototypes"]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "adversarial-refutation"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 10),

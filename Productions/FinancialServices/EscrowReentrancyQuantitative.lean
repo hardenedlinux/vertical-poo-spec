@@ -475,7 +475,45 @@ def hardenedEscrowMigrationProbe : StateMigrationProbe :=
     escrowBoolInv hardenedEscrowV1ToV2Migrate escrowBoolInv [escrowMigrationSeed]
     encodeEscrowState encodeEscrowState
 
-/-! ## 5. Dynamic JSON-POO Full Higher-Dimension Pipeline -/
+/-! ## 4b. `isomorphic-perturbation` Denomination-Scale Equivariance -/
+
+private def escrowIsoValid (p : Nat × Nat) : Bool := decide (p.1 > 0 && p.2 > 0)
+private def escrowScaleIso (p : Nat × Nat) : Nat × Nat := (p.1 * 10, p.2 * 10)
+private def buggyEscrowHardcodedCap (p : Nat × Nat) : Bool :=
+  decide (p.2 ≤ p.1 && p.2 ≤ 100)
+private def hardenedEscrowCapGate (p : Nat × Nat) : Bool := decide (p.2 ≤ p.1)
+private def escrowIsoSeeds : List (Nat × Nat) := [(100, 60), (200, 50), (100, 120)]
+private def encodeEscrowCapPair (p : Nat × Nat) : Json :=
+  Json.mkObj [("deposited", Lean.toJson p.1), ("releaseAmount", Lean.toJson p.2)]
+
+private def buggyEscrowIso? : Option (IsomorphicWitness (Nat × Nat) Bool) :=
+  searchIsomorphicBreakage escrowIsoValid buggyEscrowHardcodedCap escrowScaleIso id (· == ·) escrowIsoSeeds
+
+/-- **Kernel Isomorphic-Perturbation Disproof (`0 sorryAx`)**: a hardcoded
+release ceiling breaks denomination-scaling equivariance. -/
+theorem buggy_escrow_isomorphic_unit_scale_disproved :
+    ¬ (∀ x, escrowIsoValid x = true →
+        (buggyEscrowHardcodedCap (escrowScaleIso x) == buggyEscrowHardcodedCap x) = true) := by
+  cases h : buggyEscrowIso? with
+  | some w =>
+      exact verifyIsomorphicBreakage_disproves_equivariance
+        escrowIsoValid buggyEscrowHardcodedCap escrowScaleIso id (· == ·) w
+        (searchIsomorphicBreakage_sound escrowIsoValid buggyEscrowHardcodedCap escrowScaleIso id (· == ·) escrowIsoSeeds w h)
+  | none =>
+      have hSome : buggyEscrowIso?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyEscrowIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "escrow-hardcoded-release-cap"
+    escrowIsoValid buggyEscrowHardcodedCap escrowScaleIso id (· == ·) escrowIsoSeeds
+    encodeEscrowCapPair Json.bool
+
+def hardenedEscrowIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "escrow-scale-equivariant-release"
+    escrowIsoValid hardenedEscrowCapGate escrowScaleIso id (· == ·) escrowIsoSeeds
+    encodeEscrowCapPair Json.bool
+
+/-! ## 5. Dynamic JSON-POO Adversarial Refutation Pipeline -/
 
 def escrowBehavioralBundle : BehavioralContractBundle where
   contractName := "financial-escrow-dafny-hard-cases"
@@ -505,7 +543,7 @@ def escrowBehavioralBundle : BehavioralContractBundle where
 
 def escrowDesignChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-escrow-full-higher-dim-challenge"),
+    [ ("pipelineName", .str "financial-services.escrow-reentrancy.adversarial"),
       ("maxDepth", .num 6),
       ("maxExpanded", .num 256),
       ("prototypes+", .arr #[
@@ -515,8 +553,9 @@ def escrowDesignChallengeOverlay : Json :=
         .str "griefing-liveness",
         .str "assumption-stress",
         .str "interleaving-schedule",
-        .str "state-migration" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "higher-dim-prototypes"]) ]
+        .str "state-migration",
+        .str "isomorphic-perturbation" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "zero-smt-kernel-refutation", .str "adversarial-refutation"]) ]
 
 private def mkEscrowTarget (name : String)
     (probes : List Strengthening.DesignChallengeProbe)
@@ -524,7 +563,8 @@ private def mkEscrowTarget (name : String)
     (griefPs : List GriefingProbe)
     (asmPs : List AssumptionStressProbe)
     (intPs : List InterleavingProbe)
-    (migPs : List StateMigrationProbe) : Target :=
+    (migPs : List StateMigrationProbe)
+    (isoPs : List IsomorphicProbe) : Target :=
   { name := name
     positiveWitnesses := [("within-cap-release", (escrowReleaseStatefulStep escrowInitState 60).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-escrow-backward" (fun _ _ => none)]
@@ -537,7 +577,8 @@ private def mkEscrowTarget (name : String)
     griefingProbes := griefPs
     assumptionStressProbes := asmPs
     interleavingProbes := intPs
-    migrationProbes := migPs }
+    migrationProbes := migPs
+    isomorphicProbes := isoPs }
 
 def escrowRegistry : PrototypeRegistry Target :=
   [ ("escrow-behavioral-contract", behavioralContract "escrow-behavioral-contract" escrowBehavioralBundle) ] ++
@@ -549,18 +590,18 @@ def escrowPipelineAuditOk : Bool :=
         (mkEscrowTarget "buggy-escrow"
           [buggyEscrowSplitProbe, buggyEscrowReentrancyProbe, buggyEscrowFeeDustProbe]
           [buggyEscrowCtiProbe] [hardenedEscrowGriefProbe] [buggyEscrowAssumptionProbe]
-          [buggyEscrowInterleavingProbe] [buggyEscrowMigrationProbe])
+          [buggyEscrowInterleavingProbe] [buggyEscrowMigrationProbe] [buggyEscrowIsomorphicProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 5
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 6
     | .error _ => false
   let overConstrainedRejected :=
     match runJsonPrototypeChain defaultPipeline
         (mkEscrowTarget "overconstrained-escrow"
           [overConstrainedEscrowLivenessProbe]
           [hardenedEscrowCtiProbe] [overConstrainedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
-          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe])
+          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         !rep.overallPassed &&
@@ -573,7 +614,7 @@ def escrowPipelineAuditOk : Bool :=
            hardenedEscrowRoundingProbe, hardenedEscrowReentrancyBypassProbe, hardenedEscrowItfProbe,
            hardenedEscrowLivenessProbe]
           [hardenedEscrowCtiProbe] [hardenedEscrowGriefProbe] [hardenedEscrowAssumptionProbe]
-          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe])
+          [hardenedEscrowInterleavingProbe] [hardenedEscrowMigrationProbe] [hardenedEscrowIsomorphicProbe])
         [escrowDesignChallengeOverlay] escrowRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -582,7 +623,8 @@ def escrowPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "griefing-liveness") &&
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
-        rep.results.any (fun s => s.name == "state-migration")
+        rep.results.any (fun s => s.name == "state-migration") &&
+        rep.results.any (fun s => s.name == "isomorphic-perturbation")
     | .error _ => false
   let weakeningRejected :=
     !(applyJsonPrototypeChain defaultPipeline

@@ -320,11 +320,49 @@ def hardenedAuctionMigrationProbe : StateMigrationProbe :=
     auctionEscrowInv id auctionEscrowInv
     hardenedAuctionFiniteStates encodeAuctionState encodeAuctionState
 
-/-! ## 4. Dynamic JSON-POO Full 7-Prototype Challenge Pipeline -/
+/-! ## 3b. `isomorphic-perturbation` Currency-Scale Equivariance -/
+
+private def auctionIsoValid (p : Nat × Nat) : Bool := decide (p.1 > 0 && p.2 > 0)
+private def auctionScaleIso (p : Nat × Nat) : Nat × Nat := (p.1 * 10, p.2 * 10)
+private def buggyAuctionHardcodedFloor (p : Nat × Nat) : Bool :=
+  decide (p.2 > p.1 && p.2 ≥ 100)
+private def hardenedAuctionBidGate (p : Nat × Nat) : Bool := decide (p.2 > p.1)
+private def auctionIsoSeeds : List (Nat × Nat) := [(10, 20), (50, 60), (20, 15)]
+private def encodeAuctionBidPair (p : Nat × Nat) : Json :=
+  Json.mkObj [("highestBid", Lean.toJson p.1), ("newBid", Lean.toJson p.2)]
+
+private def buggyAuctionIso? : Option (IsomorphicWitness (Nat × Nat) Bool) :=
+  searchIsomorphicBreakage auctionIsoValid buggyAuctionHardcodedFloor auctionScaleIso id (· == ·) auctionIsoSeeds
+
+/-- **Kernel Isomorphic-Perturbation Disproof (`0 sorryAx`)**: a hardcoded
+minimum-bid floor breaks currency-denomination scaling equivariance. -/
+theorem buggy_auction_isomorphic_bid_scale_disproved :
+    ¬ (∀ x, auctionIsoValid x = true →
+        (buggyAuctionHardcodedFloor (auctionScaleIso x) == buggyAuctionHardcodedFloor x) = true) := by
+  cases h : buggyAuctionIso? with
+  | some w =>
+      exact verifyIsomorphicBreakage_disproves_equivariance
+        auctionIsoValid buggyAuctionHardcodedFloor auctionScaleIso id (· == ·) w
+        (searchIsomorphicBreakage_sound auctionIsoValid buggyAuctionHardcodedFloor auctionScaleIso id (· == ·) auctionIsoSeeds w h)
+  | none =>
+      have hSome : buggyAuctionIso?.isSome = true := by decide
+      rw [h] at hSome; cases hSome
+
+def buggyAuctionIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "auction-hardcoded-bid-floor"
+    auctionIsoValid buggyAuctionHardcodedFloor auctionScaleIso id (· == ·) auctionIsoSeeds
+    encodeAuctionBidPair Json.bool
+
+def hardenedAuctionIsomorphicProbe : IsomorphicProbe :=
+  IsomorphicProbe.ofEquivariance "auction-scale-equivariant-bid"
+    auctionIsoValid hardenedAuctionBidGate auctionScaleIso id (· == ·) auctionIsoSeeds
+    encodeAuctionBidPair Json.bool
+
+/-! ## 4. Dynamic JSON-POO Adversarial Refutation Pipeline -/
 
 def auctionChallengeOverlay : Json :=
   Json.mkObj
-    [ ("pipelineName", .str "financial-auction-full-7d-higher-dim-challenge"),
+    [ ("pipelineName", .str "financial-services.auction-griefing.adversarial"),
       ("maxDepth", .num 6),
       ("maxExpanded", .num 256),
       ("prototypes+", .arr #[
@@ -334,8 +372,9 @@ def auctionChallengeOverlay : Json :=
         .str "griefing-liveness",
         .str "assumption-stress",
         .str "interleaving-schedule",
-        .str "state-migration" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "higher-dim-prototypes"]),
+        .str "state-migration",
+        .str "isomorphic-perturbation" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "push-pull-griefing", .str "adversarial-refutation"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 6),
@@ -351,7 +390,8 @@ private def mkAuctionTarget (name : String)
     (griefPs : List GriefingProbe)
     (asmPs : List AssumptionStressProbe)
     (interPs : List InterleavingProbe)
-    (migPs : List StateMigrationProbe) : Target :=
+    (migPs : List StateMigrationProbe)
+    (isoPs : List IsomorphicProbe) : Target :=
   { name := name
     positiveWitnesses := [("reachable-states-nonempty", !hardenedAuctionFiniteStates.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "base-conservation-ok" (fun _ _ => none)]
@@ -362,7 +402,8 @@ private def mkAuctionTarget (name : String)
     griefingProbes := griefPs
     assumptionStressProbes := asmPs
     interleavingProbes := interPs
-    migrationProbes := migPs }
+    migrationProbes := migPs
+    isomorphicProbes := isoPs }
 
 def auctionPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -370,18 +411,18 @@ def auctionPipelineAuditOk : Bool :=
         (mkAuctionTarget "buggy-push-auction"
           [hardenedAuctionLivenessProbe] [buggyAuctionLadderProbe]
           [buggyAuctionCtiProbe] [buggyAuctionGriefProbe] [buggyAuctionAssumptionProbe]
-          [buggyAuctionInterleavingProbe] [buggyAuctionMigrationProbe])
+          [buggyAuctionInterleavingProbe] [buggyAuctionMigrationProbe] [buggyAuctionIsomorphicProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 6
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 7
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
         (mkAuctionTarget "hardened-pull-auction"
           [hardenedAuctionLivenessProbe] [hardenedAuctionLadderProbe]
           [hardenedAuctionCtiProbe] [hardenedAuctionGriefProbe] [hardenedAuctionAssumptionProbe]
-          [hardenedAuctionInterleavingProbe] [hardenedAuctionMigrationProbe])
+          [hardenedAuctionInterleavingProbe] [hardenedAuctionMigrationProbe] [hardenedAuctionIsomorphicProbe])
         [auctionChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -390,7 +431,8 @@ def auctionPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "griefing-liveness") &&
         rep.results.any (fun s => s.name == "assumption-stress") &&
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
-        rep.results.any (fun s => s.name == "state-migration")
+        rep.results.any (fun s => s.name == "state-migration") &&
+        rep.results.any (fun s => s.name == "isomorphic-perturbation")
     | .error _ => false
   buggyRejected && hardenedAccepted
 
