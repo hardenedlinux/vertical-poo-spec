@@ -14,6 +14,7 @@
 
 import LeanPoo.Evolution
 import LeanPoo.FFI.EvolutionExports
+import LeanPoo.FFI.EvolutionCheckpointExports
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
@@ -357,7 +358,35 @@ def verifyFinancialEvolution
                           registryRefines regTx regBe &&
                           txReplayOk &&
                           (ffiTxResp.splitOn "\"committed\":true").length > 1
-                        summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk && rpOk && txOk
+                        let cpOk :=
+                          match createCheckpointE s!"{tag}-cp-0" s!"{tag}-sess-0" branchGraph regSealed s!"{tag}.cp" with
+                          | .error _ => false
+                          | .ok cp0 =>
+                              let verOk := (verifyCheckpointE cp0 s!"{tag}.cp.ver").isOk
+                              let tamperReject :=
+                                !(verifyCheckpointE { cp0 with checkpointDigest := "00000000000000000000000000000000" } s!"{tag}.cp.tamp").isOk
+                              let repOk :=
+                                match replayFromCheckpointE cp0 s!"{tag}-cp-1" s!"{tag}-sess-1" [txP1, txP2] s!"{tag}.cp.rep" with
+                                | .error _ => false
+                                | .ok (cpOut, cp1) =>
+                                    cpOut.committed &&
+                                    cp1.kernelDigest == cp0.kernelDigest &&
+                                    registryRefines cp0.registry cp1.registry &&
+                                    (verifyCheckpointE cp1 s!"{tag}.cp.ver1").isOk
+                              let ffiTrajReq := Json.mkObj
+                                [ ("graph", branchGraph.toJson),
+                                  ("registry", regSealed.toJson),
+                                  ("sessionId", .str s!"{tag}-ffi-traj"),
+                                  ("proposals", .arr #[encodeReasoningProposalJson txP1, encodeReasoningProposalJson txP2]) ]
+                              let ffiTrajResp := exportEvolutionVerifyTrajectoryReplay ffiTrajReq.compress
+                              let ffiCpReq := Json.mkObj
+                                [ ("action", .str "verify"),
+                                  ("checkpoint", cp0.toJson) ]
+                              let ffiCpResp := exportEvolutionCheckpoint ffiCpReq.compress
+                              verOk && tamperReject && repOk &&
+                                (ffiTrajResp.splitOn "\"committed\":true").length > 1 &&
+                                (ffiCpResp.splitOn "\"valid\":true").length > 1
+                        summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk && rpOk && txOk && cpOk
               sweepOk && sweepNoAncFail && sweepWeakFail && xoverBypassFail &&
                 xoverOk && ffiSweepOk && ffiXoverOk && sweepAndLineageOk
 
