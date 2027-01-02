@@ -244,7 +244,45 @@ def verifyFinancialEvolution
                                       #[Json.mkObj [("defectId", .str s!"{tag}-ffi-ad2"), ("kernelCertified", .bool true), ("eliminatedAfter", .bool true)]]) ] ]) ]
                         let ffiAtomicOk :=
                           ((exportEvolutionAdmitRegistrySweep ffiAtomicReq.compress).splitOn "\"admitted\":true").length > 1
-                        summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk
+                        let rpProtoName := s!"{tag}-rp-proto"
+                        let rpPropJson := Json.mkObj
+                          [ ("schema", .str reasoningProposalSchema),
+                            ("reasoningTraceId", .str s!"{tag}-rp-trace"),
+                            ("rationale", .str "open reasoning protocol registration"),
+                            ("kind", .str "register-prototype"),
+                            ("name", .str rpProtoName),
+                            ("prototype", Json.mkObj
+                              [ ("extends", .str parentAProto),
+                                ("maxDepth", .num 24),
+                                ("maxExpanded", .num 1024),
+                                ("minHeldOut", .num 4) ]),
+                            ("sealAfter", .bool true) ]
+                        let rpOk :=
+                          match decodeReasoningProposalE rpPropJson with
+                          | .error _ => false
+                          | .ok rp =>
+                              let (fbOk, gRp, regRp) := applyReasoningProposal branchGraph regSealed rp
+                              let atkProp : ReasoningProposal :=
+                                { schema := reasoningProposalSchema,
+                                  reasoningTraceId := s!"{tag}-rp-atk",
+                                  rationale := "sealed overwrite rejection test",
+                                  operation := .registerPrototype rpProtoName
+                                    (Json.mkObj [("maxDepth", .num 1)]) false }
+                              let (fbAtk, _, regAtk) := applyReasoningProposal gRp regRp atkProp
+                              let ffiRpReq := Json.mkObj
+                                [ ("graph", branchGraph.toJson),
+                                  ("registry", regSealed.toJson),
+                                  ("proposal", rpPropJson) ]
+                              let ffiRpResp := exportEvolutionApplyReasoningProposal ffiRpReq.compress
+                              fbOk.admitted &&
+                              fbOk.code == .accepted &&
+                              registryRefines regSealed regRp &&
+                              !fbAtk.admitted &&
+                              fbAtk.code == .sealedViolation &&
+                              regAtk.toJson.compress == regRp.toJson.compress &&
+                              (ffiRpResp.splitOn "\"admitted\":true").length > 1 &&
+                              (ffiRpResp.splitOn "\"code\":\"accepted\"").length > 1
+                        summaryOk && sealFfiOk && atomicAndLineageOk && dupRejected && ffiAtomicOk && rpOk
               sweepOk && sweepNoAncFail && sweepWeakFail && xoverBypassFail &&
                 xoverOk && ffiSweepOk && ffiXoverOk && sweepAndLineageOk
 
