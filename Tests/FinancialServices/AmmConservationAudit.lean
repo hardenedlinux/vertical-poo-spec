@@ -16,6 +16,46 @@ open VerticalPooSpec.Production.FinancialServices.AmmConservationFixture
 #guard match hardenedAmmLivenessProbe.run {} with | .survived _ (_ :: _) => true | _ => false
 #guard ammPipelineAuditOk == true
 
+/-! ## Live C4 Overlay-Bridge & Open JSON Hydration Guards -/
+
+private def ammC4BaseCfg : Lean.Json :=
+  Lean.Json.mkObj
+    [ ("$sealed", .arr #[.str "roundingMode"]),
+      ("$appendOnly", .arr #[.str "prototypes"]),
+      ("$min", Lean.Json.mkObj [("maxDepth", .num 12), ("maxExpanded", .num 512)]),
+      ("roundingMode", .str "ceil-in-favor-of-pool"),
+      ("maxDepth", .num 12),
+      ("maxExpanded", .num 512),
+      ("minHeldOut", .num 2),
+      ("prototypes", .arr #[.str "witness-replay"]) ]
+
+#guard (LeanPoo.Evolution.evaluateOverlayTransition ammC4BaseCfg
+  (Lean.Json.mkObj [("maxDepth", .num 20), ("maxExpanded", .num 2048),
+    ("minHeldOut", .num 3), ("prototypes+", .arr #[.str "monotonic-evolution"])])
+  "sha256:vps-amm-kernel-v1" 1 []).verdict == .improved
+
+private def ammC4Graph : LeanPoo.Evolution.EvolutionGraph :=
+  { rootId := "gen-0"
+    nodes :=
+      [ { nodeId := "gen-0"
+          kernelDigest := "sha256:vps-amm-kernel-v1"
+          floor := { minDepth := 12, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] } } ]
+    edges := [] }
+
+#guard match ammC4Graph.admitOverlayEdge
+    "gen-0" "gen-1" "amm-trace" "sealed-rounding-override" ammC4BaseCfg
+    (Lean.Json.mkObj [("roundingMode", .str "floor")]) with
+  | .rejected .kernelTampered _ => true
+  | _ => false
+
+#guard match LeanPoo.Evolution.decodeEvolutionProbesFieldE
+    (.arr #[Lean.Json.mkObj
+      [ ("label", .str "amm-c4-hydrated"), ("kernelDigest", .str "sha256:vps-amm-kernel-v1"),
+        ("baseConfig", ammC4BaseCfg),
+        ("overlayPatch", Lean.Json.mkObj [("roundingMode", .str "floor")]) ]]) with
+  | .ok [p] => p.verdict == .kernelTampered
+  | _ => false
+
 /-! ## Kernel Axiom Audit (`0 sorryAx`, `0 Lean.ofReduceBool`, `0 SMT`) -/
 
 #print axioms buggy_amm_ceil_rounding_breaks_k

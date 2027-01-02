@@ -30,6 +30,46 @@ open LeanPoo.Challenge
   | .refuted _ _ _ _ => false
 #guard auctionPipelineAuditOk == true
 
+/-! ## Live C4 Overlay-Bridge & Open JSON Hydration Guards -/
+
+private def auctionC4BaseCfg : Lean.Json :=
+  Lean.Json.mkObj
+    [ ("$sealed", .arr #[.str "refundPattern"]),
+      ("$appendOnly", .arr #[.str "prototypes"]),
+      ("$min", Lean.Json.mkObj [("maxDepth", .num 12), ("maxExpanded", .num 512)]),
+      ("refundPattern", .str "pull-over-push"),
+      ("maxDepth", .num 12),
+      ("maxExpanded", .num 512),
+      ("minHeldOut", .num 2),
+      ("prototypes", .arr #[.str "witness-replay"]) ]
+
+#guard (LeanPoo.Evolution.evaluateOverlayTransition auctionC4BaseCfg
+  (Lean.Json.mkObj [("maxDepth", .num 20), ("maxExpanded", .num 2048),
+    ("minHeldOut", .num 3), ("prototypes+", .arr #[.str "monotonic-evolution"])])
+  "sha256:vps-auction-kernel-v1" 1 []).verdict == .improved
+
+private def auctionC4Graph : LeanPoo.Evolution.EvolutionGraph :=
+  { rootId := "gen-0"
+    nodes :=
+      [ { nodeId := "gen-0"
+          kernelDigest := "sha256:vps-auction-kernel-v1"
+          floor := { minDepth := 12, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] } } ]
+    edges := [] }
+
+#guard match auctionC4Graph.admitOverlayEdge
+    "gen-0" "gen-1" "auction-trace" "append-only-wipe" auctionC4BaseCfg
+    (Lean.Json.mkObj [("prototypes", .arr #[])]) with
+  | .rejected .kernelTampered _ => true
+  | _ => false
+
+#guard match LeanPoo.Evolution.decodeEvolutionProbesFieldE
+    (.arr #[Lean.Json.mkObj
+      [ ("label", .str "auction-c4-hydrated"), ("kernelDigest", .str "sha256:vps-auction-kernel-v1"),
+        ("baseConfig", auctionC4BaseCfg),
+        ("overlayPatch", Lean.Json.mkObj [("prototypes", .arr #[])]) ]]) with
+  | .ok [p] => p.verdict == .kernelTampered
+  | _ => false
+
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_step_preserves_conservation
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.hardenedAuction_reachable_preserves_conservation
 #print axioms VerticalPooSpec.Production.FinancialServices.AuctionGriefingFixture.buggy_auction_ladder_disproved

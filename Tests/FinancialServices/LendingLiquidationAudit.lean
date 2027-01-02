@@ -33,6 +33,46 @@ open VerticalPooSpec.Production.FinancialServices.LendingLiquidationFixture
   | .exhausted _ => true
   | _ => false
 
+/-! ## Live C4 Overlay-Bridge & Open JSON Hydration Guards -/
+
+private def lendingC4BaseCfg : Lean.Json :=
+  Lean.Json.mkObj
+    [ ("$sealed", .arr #[.str "interestRounding"]),
+      ("$appendOnly", .arr #[.str "prototypes"]),
+      ("$min", Lean.Json.mkObj [("maxDepth", .num 12), ("maxExpanded", .num 512)]),
+      ("interestRounding", .str "ceil-subadditive"),
+      ("maxDepth", .num 12),
+      ("maxExpanded", .num 512),
+      ("minHeldOut", .num 2),
+      ("prototypes", .arr #[.str "witness-replay"]) ]
+
+#guard (LeanPoo.Evolution.evaluateOverlayTransition lendingC4BaseCfg
+  (Lean.Json.mkObj [("maxDepth", .num 20), ("maxExpanded", .num 2048),
+    ("minHeldOut", .num 3), ("prototypes+", .arr #[.str "monotonic-evolution"])])
+  "sha256:vps-lending-kernel-v1" 1 []).verdict == .improved
+
+private def lendingC4Graph : LeanPoo.Evolution.EvolutionGraph :=
+  { rootId := "gen-0"
+    nodes :=
+      [ { nodeId := "gen-0"
+          kernelDigest := "sha256:vps-lending-kernel-v1"
+          floor := { minDepth := 12, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] } } ]
+    edges := [] }
+
+#guard match lendingC4Graph.admitOverlayEdge
+    "gen-0" "gen-1" "lending-trace" "min-depth-shrink" lendingC4BaseCfg
+    (Lean.Json.mkObj [("maxDepth", .num 4)]) with
+  | .rejected .kernelTampered _ => true
+  | _ => false
+
+#guard match LeanPoo.Evolution.decodeEvolutionProbesFieldE
+    (.arr #[Lean.Json.mkObj
+      [ ("label", .str "lending-c4-hydrated"), ("kernelDigest", .str "sha256:vps-lending-kernel-v1"),
+        ("baseConfig", lendingC4BaseCfg),
+        ("overlayPatch", Lean.Json.mkObj [("maxDepth", .num 4)]) ]]) with
+  | .ok [p] => p.verdict == .kernelTampered
+  | _ => false
+
 #print axioms buggy_lending_split_borrow_zero_interest
 #print axioms hardened_interest_subadditive_unbounded
 #print axioms hardenedLendingStep_preserves_invariant

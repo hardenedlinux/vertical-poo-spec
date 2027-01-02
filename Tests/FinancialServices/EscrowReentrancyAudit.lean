@@ -25,6 +25,47 @@ open VerticalPooSpec.Production.FinancialServices.EscrowReentrancyFixture
 #guard match hardenedEscrowLivenessProbe.run {} with | .survived _ (_ :: _) => true | _ => false
 #guard escrowPipelineAuditOk == true
 
+/-! ## Live C4 Overlay-Bridge & Open JSON Hydration Guards -/
+
+private def escrowC4BaseCfg : Lean.Json :=
+  Lean.Json.mkObj
+    [ ("$sealed", .arr #[.str "reentrancyGuard"]),
+      ("$appendOnly", .arr #[.str "prototypes"]),
+      ("$min", Lean.Json.mkObj [("maxDepth", .num 12), ("maxExpanded", .num 512)]),
+      ("reentrancyGuard", .str "checks-effects-interactions"),
+      ("maxDepth", .num 12),
+      ("maxExpanded", .num 512),
+      ("minHeldOut", .num 2),
+      ("prototypes", .arr #[.str "witness-replay"]) ]
+
+#guard (LeanPoo.Evolution.evaluateOverlayTransition escrowC4BaseCfg
+  (Lean.Json.mkObj [("maxDepth", .num 20), ("maxExpanded", .num 2048),
+    ("minHeldOut", .num 3), ("prototypes+", .arr #[.str "monotonic-evolution"])])
+  "sha256:vps-escrow-kernel-v1" 1 []).verdict == .improved
+
+private def escrowC4Graph : LeanPoo.Evolution.EvolutionGraph :=
+  { rootId := "gen-0"
+    nodes :=
+      [ { nodeId := "gen-0"
+          kernelDigest := "sha256:vps-escrow-kernel-v1"
+          floor := { minDepth := 12, minExpanded := 512, minHeldOut := 2, requiredPrototypes := ["witness-replay"] } } ]
+    edges := [] }
+
+#guard match escrowC4Graph.admitOverlayEdge
+    "gen-0" "gen-1" "escrow-trace" "sealed-guard-override" escrowC4BaseCfg
+    (Lean.Json.mkObj [("reentrancyGuard", .str "disabled")]) with
+  | .rejected .kernelTampered _ => true
+  | _ => false
+
+#guard match LeanPoo.Evolution.decodeEvolutionProbesFieldE
+    (.arr #[Lean.Json.mkObj
+      [ ("label", .str "escrow-c4-uncertified"), ("kernelDigest", .str "sha256:vps-escrow-kernel-v1"),
+        ("baseConfig", escrowC4BaseCfg),
+        ("overlayPatch", Lean.Json.mkObj [("maxDepth", .num 20), ("prototypes+", .arr #[.str "monotonic-evolution"])]),
+        ("newlyDiscovered", .arr #[Lean.Json.mkObj [("defectId", .str "escrow-guess"), ("kernelCertified", .bool false)]]) ]]) with
+  | .ok [p] => p.verdict == .regressed
+  | _ => false
+
 /-! ## Kernel Axiom Audit (`0 sorryAx`, `0 Lean.ofReduceBool`, `0 SMT`) -/
 
 #print axioms buggy_floor_fee_dust_arbitrage_refuted
