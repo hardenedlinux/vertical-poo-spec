@@ -47,13 +47,20 @@ private def encodeLendingLiskovWit (w : Oracle.ReentrancyWitness LendingState Le
     [ ("prefixSteps", Lean.toJson w.prefixTrace.steps.length),
       ("healthySeized", .bool w.finalState.healthySeized) ]
 
-private def encodeLendingTrace (tr : AttackTrace LendingState LendingAction) : Json :=
+private def encodeLendingState (s : LendingState) : Json :=
   Json.mkObj
-    [ ("stepCount", Lean.toJson tr.steps.length),
-      ("collateral", Lean.toJson tr.finalState.collateral),
-      ("debt", Lean.toJson tr.finalState.debt),
-      ("accruedInterest", Lean.toJson tr.finalState.accruedInterest),
-      ("healthySeized", .bool tr.finalState.healthySeized) ]
+    [ ("collateral", Lean.toJson s.collateral),
+      ("debt", Lean.toJson s.debt),
+      ("accruedInterest", Lean.toJson s.accruedInterest),
+      ("healthySeized", .bool s.healthySeized) ]
+
+private def encodeLendingAction : LendingAction → Json
+  | .deposit n => Json.mkObj [("op", .str "deposit"), ("amount", Lean.toJson n)]
+  | .borrow n => Json.mkObj [("op", .str "borrow"), ("amount", Lean.toJson n)]
+  | .liquidate => Json.mkObj [("op", .str "liquidate")]
+
+private def encodeLendingTrace (tr : AttackTrace LendingState LendingAction) : Json :=
+  tr.toReproducerJson encodeLendingState encodeLendingAction
 
 private def lendingRoundingCands : List (LendingAction × List LendingAction) :=
   [(.borrow 20, [.borrow 10, .borrow 10])]
