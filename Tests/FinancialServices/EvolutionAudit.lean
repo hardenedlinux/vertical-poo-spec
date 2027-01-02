@@ -30,6 +30,7 @@ import LeanPoo.FFI.MixinEvolutionExports
 import LeanPoo.FFI.MixinReconciliationExports
 import LeanPoo.FFI.AdaptiveSpecializationExports
 import LeanPoo.FFI.CertificateTransferExports
+import Tests.FinancialServices.EvolutionClosureAudit
 
 namespace VerticalPooSpec.Tests.FinancialServices.EvolutionAudit
 
@@ -37,6 +38,7 @@ open Lean (Json)
 open LeanPoo.Evolution
 open LeanPoo.Verification
 open LeanPoo.FFI
+open VerticalPooSpec.Tests.FinancialServices.EvolutionClosureAudit
 
 /-- Execute the full `VariantAlgebra` + `SweepAdmission` + `LineageAudit` + FFI
 roundtrip verification suite for one Financial Services production audit. -/
@@ -724,7 +726,8 @@ def verifyFinancialEvolution
                                       (ffiAdaptiveResp.splitOn "\"admitted\":true").length > 1 &&
                                       (ffiAdaptiveResp.splitOn "\"obligationDiff\"").length > 1 &&
                                       (ffiCertTransferOkResp.splitOn "\"admitted\":true").length > 1 &&
-                                      (ffiCertTransferStaleResp.splitOn "\"rejected-stale-certificate\"").length > 1
+                                      (ffiCertTransferStaleResp.splitOn "\"rejected-stale-certificate\"").length > 1 &&
+                                      verifyFinancialCrossGenClosure tag
                                     dOk && mOk && cRej && rgOk && rgDenyOk && capOk &&
                                       (ffiDiffResp.splitOn "\"refines\":true").length > 1 &&
                                       (ffiRecResp.splitOn "\"leanpoo.evolution-checkpoint.v1\"").length > 1 &&
