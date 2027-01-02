@@ -170,8 +170,8 @@ private def buggyLendingCheckedSys : CheckedSystem LendingState LendingAction :=
 private def hardenedLendingCheckedSys : CheckedSystem LendingState LendingAction :=
   CheckedSystem.ofForwardStep "hardened-lending" lendingIsInit hardenedLendingStep
 
-private def buggyLendingCti? : Option (CtiWitness LendingState LendingAction) :=
-  searchCti buggyLendingCheckedSys weakLendingInv buggyLendingFiniteStates buggyLendingStep
+private def buggyLendingCti? : Option (Inductive.CtiWitness LendingState LendingAction) :=
+  Inductive.searchCti buggyLendingCheckedSys weakLendingInv buggyLendingFiniteStates buggyLendingStep
 
 /-- **Kernel CTI Disproof (`0 sorryAx`)**: `weakLendingInv` (`!healthySeized`) is
 NOT inductive on `buggyLendingStep` under Liskov-weakened liquidation. -/
@@ -179,8 +179,8 @@ theorem weak_lending_inv_cti_disproved :
     ¬ (∀ s a s', weakLendingInv s = true → buggyLendingCheckedSys.stepRel s a s' → weakLendingInv s' = true) := by
   cases h : buggyLendingCti? with
   | some w =>
-      exact verifyCti_disproves_inductiveness buggyLendingCheckedSys weakLendingInv w
-        (searchCti_sound buggyLendingCheckedSys weakLendingInv buggyLendingFiniteStates buggyLendingStep w h)
+      exact Inductive.verifyCti_disproves_inductiveness buggyLendingCheckedSys weakLendingInv w
+        (Inductive.searchCti_sound buggyLendingCheckedSys weakLendingInv buggyLendingFiniteStates buggyLendingStep w h)
   | none =>
       have hSome : buggyLendingCti?.isSome = true := by decide
       rw [h] at hSome; cases hSome
@@ -200,7 +200,7 @@ collateralization liquidation guard collapses safety on `buggyLendingCheckedSys`
 theorem buggy_lending_assumption_collapse_disproved :
     ¬ (∀ s, Reachable buggyLendingCheckedSys.isInit buggyLendingCheckedSys.stepRel s →
         lendingLiqSpec.anyThreatActive s = false) :=
-  assumptionStress_ofCheckedDrop_disproves_dropped_safety
+  Inductive.assumptionStress_ofCheckedDrop_disproves_dropped_safety
     "lending-liskov-liquidation-guard" "strict-150pct-liquidation-guard" false
     lendingLiqSpec buggyLendingCheckedSys lendingSeizureTrace
     encodeLendingState encodeLendingAction (by decide)
@@ -209,31 +209,31 @@ private def honestLendingStep (stepFn : LendingState → List (LendingAction × 
     (s : LendingState) : List (LendingAction × LendingState) :=
   (stepFn s).filter fun p => match p.1 with | .liquidate => false | _ => true
 
-def buggyLendingCtiProbe : CtiProbe :=
-  CtiProbe.ofForwardStep "lending-weak-inv-cti" lendingIsInit weakLendingInv
+def buggyLendingCtiProbe : Inductive.CtiProbe :=
+  Inductive.CtiProbe.ofForwardStep "lending-weak-inv-cti" lendingIsInit weakLendingInv
     buggyLendingFiniteStates buggyLendingStep encodeLendingState encodeLendingAction
 
-def hardenedLendingCtiProbe : CtiProbe :=
-  CtiProbe.ofForwardStep "lending-hardened-inv-cti" lendingIsInit weakLendingInv
+def hardenedLendingCtiProbe : Inductive.CtiProbe :=
+  Inductive.CtiProbe.ofForwardStep "lending-hardened-inv-cti" lendingIsInit weakLendingInv
     hardenedLendingFiniteStates hardenedLendingStep encodeLendingState encodeLendingAction
 
-def buggyLendingGriefProbe : GriefingProbe :=
-  GriefingProbe.ofForwardStep "lending-seizure-grief" lendingIsInit
+def buggyLendingGriefProbe : Inductive.GriefingProbe :=
+  Inductive.GriefingProbe.ofForwardStep "lending-seizure-grief" lendingIsInit
     buggyLendingStep (honestLendingStep buggyLendingStep) [lendingInitState]
     lendingLegitimateBorrowGoal.isReached encodeLendingState encodeLendingAction
 
-def hardenedLendingGriefProbe : GriefingProbe :=
-  GriefingProbe.ofForwardStep "lending-hardened-anti-grief" lendingIsInit
+def hardenedLendingGriefProbe : Inductive.GriefingProbe :=
+  Inductive.GriefingProbe.ofForwardStep "lending-hardened-anti-grief" lendingIsInit
     hardenedLendingStep (honestLendingStep hardenedLendingStep) [lendingInitState]
     lendingLegitimateBorrowGoal.isReached encodeLendingState encodeLendingAction
 
-def buggyLendingAssumptionProbe : AssumptionStressProbe :=
-  AssumptionStressProbe.ofCheckedDrop "lending-liskov-liquidation-guard"
+def buggyLendingAssumptionProbe : Inductive.AssumptionStressProbe :=
+  Inductive.AssumptionStressProbe.ofCheckedDrop "lending-liskov-liquidation-guard"
     "strict-150pct-liquidation-guard" false lendingLiqSpec buggyLendingCheckedSys
     lendingSeizureTrace encodeLendingState encodeLendingAction
 
-def hardenedLendingAssumptionProbe : AssumptionStressProbe :=
-  AssumptionStressProbe.ofCheckedDrop "lending-hardened-liquidation-guard"
+def hardenedLendingAssumptionProbe : Inductive.AssumptionStressProbe :=
+  Inductive.AssumptionStressProbe.ofCheckedDrop "lending-hardened-liquidation-guard"
     "strict-150pct-liquidation-guard" true lendingLiqSpec hardenedLendingCheckedSys
     lendingSeizureTrace encodeLendingState encodeLendingAction
 
@@ -255,8 +255,8 @@ private def hardenedLendingOrderStep (s : LendingState) : List (LendingAction ×
 private def lendingOrderSeed : LendingState :=
   { collateral := 300, debt := 0, accruedInterest := 0, healthySeized := false }
 
-private def buggyLendingInterleaving? : Option (InterleavingWitness LendingState LendingAction) :=
-  searchInterleavingDivergence buggyLendingOrderStep lendingOrderSafe
+private def buggyLendingInterleaving? : Option (Relational.InterleavingWitness LendingState LendingAction) :=
+  Relational.searchInterleavingDivergence buggyLendingOrderStep lendingOrderSafe
     [lendingOrderSeed] [(.borrow 20, .borrow 10)]
 
 /-- **Kernel Order-Dependence Disproof (`0 sorryAx`)**: compound-fee borrow
@@ -269,7 +269,7 @@ theorem buggy_lending_interleaving_disproved :
         lendingOrderSafe e1 e2 = true) := by
   cases h : buggyLendingInterleaving? with
   | some w =>
-      refine verifyInterleavingDivergence_disproves_commutativity
+      refine Relational.verifyInterleavingDivergence_disproves_commutativity
         (fun s a s' => (a, s') ∈ buggyLendingOrderStep s)
         (fun s a s' => (buggyLendingOrderStep s).any fun p => p.1 == a && p.2 == s')
         (fun s a s' hChk => by
@@ -277,7 +277,7 @@ theorem buggy_lending_interleaving_disproved :
           simp only [Bool.and_eq_true, beq_iff_eq] at hEq
           rcases hEq with ⟨rfl, rfl⟩; exact hMem)
         lendingOrderSafe w
-        (searchInterleavingDivergence_sound buggyLendingOrderStep lendingOrderSafe
+        (Relational.searchInterleavingDivergence_sound buggyLendingOrderStep lendingOrderSafe
           [lendingOrderSeed] [(.borrow 20, .borrow 10)] w h)
   | none =>
       have hSome : buggyLendingInterleaving?.isSome = true := by decide
@@ -295,8 +295,8 @@ private def hardenedLendingV1ToV2Migrate (s : LendingState) : LendingState :=
 private def lendingMigrationSeed : LendingState :=
   { collateral := 300, debt := 150, accruedInterest := 5, healthySeized := false }
 
-private def buggyLendingMigration? : Option (StateMigrationWitness LendingState LendingState) :=
-  searchMigrationBreakage lendingSolvencyInv buggyLendingV1ToV2Migrate lendingSolvencyInv
+private def buggyLendingMigration? : Option (Relational.StateMigrationWitness LendingState LendingState) :=
+  Relational.searchMigrationBreakage lendingSolvencyInv buggyLendingV1ToV2Migrate lendingSolvencyInv
     [lendingMigrationSeed]
 
 /-- **Kernel State-Migration Breakage Disproof (`0 sorryAx`)**: scaling debt
@@ -306,31 +306,31 @@ theorem buggy_lending_migration_breakage_disproved :
     ¬ (∀ s, lendingSolvencyInv s = true → lendingSolvencyInv (buggyLendingV1ToV2Migrate s) = true) := by
   cases h : buggyLendingMigration? with
   | some w =>
-      exact verifyMigrationBreakage_disproves_preservation
+      exact Relational.verifyMigrationBreakage_disproves_preservation
         lendingSolvencyInv buggyLendingV1ToV2Migrate lendingSolvencyInv w
-        (searchMigrationBreakage_sound lendingSolvencyInv buggyLendingV1ToV2Migrate
+        (Relational.searchMigrationBreakage_sound lendingSolvencyInv buggyLendingV1ToV2Migrate
           lendingSolvencyInv [lendingMigrationSeed] w h)
   | none =>
       have hSome : buggyLendingMigration?.isSome = true := by decide
       rw [h] at hSome; cases hSome
 
-def buggyLendingInterleavingProbe : InterleavingProbe :=
-  InterleavingProbe.ofForwardStep "lending-borrow-order-interest"
+def buggyLendingInterleavingProbe : Relational.InterleavingProbe :=
+  Relational.InterleavingProbe.ofForwardStep "lending-borrow-order-interest"
     buggyLendingOrderStep lendingOrderSafe [lendingOrderSeed] [(.borrow 20, .borrow 10)]
     encodeLendingState encodeLendingAction
 
-def hardenedLendingInterleavingProbe : InterleavingProbe :=
-  InterleavingProbe.ofForwardStep "lending-borrow-commutative"
+def hardenedLendingInterleavingProbe : Relational.InterleavingProbe :=
+  Relational.InterleavingProbe.ofForwardStep "lending-borrow-commutative"
     hardenedLendingOrderStep lendingOrderSafe [lendingOrderSeed] [(.borrow 20, .borrow 10)]
     encodeLendingState encodeLendingAction
 
-def buggyLendingMigrationProbe : StateMigrationProbe :=
-  StateMigrationProbe.ofMigration "lending-v1-to-v2-debt-scale-bug"
+def buggyLendingMigrationProbe : Relational.StateMigrationProbe :=
+  Relational.StateMigrationProbe.ofMigration "lending-v1-to-v2-debt-scale-bug"
     lendingSolvencyInv buggyLendingV1ToV2Migrate lendingSolvencyInv [lendingMigrationSeed]
     encodeLendingState encodeLendingState
 
-def hardenedLendingMigrationProbe : StateMigrationProbe :=
-  StateMigrationProbe.ofMigration "lending-v1-to-v2-uniform-scale"
+def hardenedLendingMigrationProbe : Relational.StateMigrationProbe :=
+  Relational.StateMigrationProbe.ofMigration "lending-v1-to-v2-uniform-scale"
     lendingSolvencyInv hardenedLendingV1ToV2Migrate lendingSolvencyInv [lendingMigrationSeed]
     encodeLendingState encodeLendingState
 
@@ -352,24 +352,24 @@ the 150% collateralization predicate. -/
 theorem buggy_lending_isomorphic_scale_disproved :
     ¬ (∀ x, lendingScaleValid x = true →
         (buggyLendingHardcodedDebtCap (lendingScaleIso x) == buggyLendingHardcodedDebtCap x) = true) := by
-  cases h : searchIsomorphicBreakage lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds with
+  cases h : Relational.searchIsomorphicBreakage lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds with
   | some w =>
-      exact verifyIsomorphicBreakage_disproves_equivariance
+      exact Relational.verifyIsomorphicBreakage_disproves_equivariance
         lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) w
-        (searchIsomorphicBreakage_sound lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds w h)
+        (Relational.searchIsomorphicBreakage_sound lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds w h)
   | none =>
-      have hSome : (searchIsomorphicBreakage lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds).isSome = true := by decide
+      have hSome : (Relational.searchIsomorphicBreakage lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds).isSome = true := by decide
       rw [h] at hSome; cases hSome
 
-def buggyLendingIsomorphicProbe : IsomorphicProbe :=
-  IsomorphicProbe.ofEquivariance "lending-hardcoded-debt-cap-scale-breakage"
+def buggyLendingIsomorphicProbe : Relational.IsomorphicProbe :=
+  Relational.IsomorphicProbe.ofEquivariance "lending-hardcoded-debt-cap-scale-breakage"
     lendingScaleValid buggyLendingHardcodedDebtCap lendingScaleIso id (· == ·) lendingScaleSeeds encodeLendingScalePair Json.bool
 
-def hardenedLendingIsomorphicProbe : IsomorphicProbe :=
-  IsomorphicProbe.ofEquivariance "lending-hardened-decimal-scale-equivariance"
+def hardenedLendingIsomorphicProbe : Relational.IsomorphicProbe :=
+  Relational.IsomorphicProbe.ofEquivariance "lending-hardened-decimal-scale-equivariance"
     lendingScaleValid hardenedLendingScaleInvariant lendingScaleIso id (· == ·) lendingScaleSeeds encodeLendingScalePair Json.bool
 
-/-! ## 5. Dynamic JSON-POO Full 8-Prototype Challenge Pipeline -/
+/-! ## 5. Dynamic JSON-POO Adversarial Refutation Pipeline -/
 
 def lendingChallengeOverlay : Json :=
   Json.mkObj
@@ -385,8 +385,9 @@ def lendingChallengeOverlay : Json :=
         .str "interleaving-schedule",
         .str "state-migration",
         .str "isomorphic-perturbation",
-        .str "non-interference" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "adversarial-refutation", .str "hyperproperty-non-interference"]),
+        .str "non-interference",
+        .str "witness-replay" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "liskov-liquidation", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 10),
@@ -425,16 +426,44 @@ def hardenedLendingNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
   Hyperproperty.NonInterferenceProbe.ofStepPair "lending-isolated-borrower-non-interference"
     lendingNiLowEq id hardenedIsolatedLiquidation (· == ·) lendingNiPairs encLendingNiIn Json.bool
 
+private def buggyLendingHostSolvency (p : Nat × Nat) : Bool :=
+  if p == (10, 10) then false else decide (p.1 * 100 ≥ p.2 * 150 || p.1 == 12)
+
+private def lendingReplayHeldOutCases : List ((Nat × Nat) × Bool) :=
+  [((15, 10), true), ((12, 10), true), ((10, 10), true)]
+
+/-- Kernel differential replay disproof: a lending host patch rejecting `(10, 10)`
+yet approving undercollateralized `(12, 10)` (120% < 150%) disproves refinement. -/
+theorem buggy_lending_host_replay_disproved :
+    ¬ (∀ x, lendingScaleValid x = true →
+        (buggyLendingHostSolvency x == hardenedLendingScaleInvariant x) = true) := by
+  let w : Replay.DifferentialWitness (Nat × Nat) Bool :=
+    { input := (12, 10), expectedOut := false, hostOut := true }
+  exact Replay.verifyDivergence_disproves_refinement
+    lendingScaleValid hardenedLendingScaleInvariant buggyLendingHostSolvency (· == ·) w
+    (by decide) (by decide)
+
+def buggyLendingReplayProbe : Replay.ReplayProbe :=
+  Replay.ReplayProbe.ofHostFn "lending-host-incomplete-solvency-patch"
+    lendingScaleValid hardenedLendingScaleInvariant buggyLendingHostSolvency (· == ·) 2
+    lendingReplayHeldOutCases encodeLendingScalePair Json.bool
+
+def hardenedLendingReplayProbe : Replay.ReplayProbe :=
+  Replay.ReplayProbe.ofHostFn "lending-host-differential-replay"
+    lendingScaleValid hardenedLendingScaleInvariant hardenedLendingScaleInvariant (· == ·) 2
+    lendingReplayHeldOutCases encodeLendingScalePair Json.bool
+
 private def mkLendingTarget (name : String)
     (dProbes : List Strengthening.DesignChallengeProbe)
     (oProbes : List OverlayBackwardProbe)
-    (ctiPs : List CtiProbe)
-    (griefPs : List GriefingProbe)
-    (asmPs : List AssumptionStressProbe)
-    (intPs : List InterleavingProbe)
-    (migPs : List StateMigrationProbe)
-    (isoPs : List IsomorphicProbe)
-    (niPs : List Hyperproperty.NonInterferenceProbe) : Target :=
+    (ctiPs : List Inductive.CtiProbe)
+    (griefPs : List Inductive.GriefingProbe)
+    (asmPs : List Inductive.AssumptionStressProbe)
+    (intPs : List Relational.InterleavingProbe)
+    (migPs : List Relational.StateMigrationProbe)
+    (isoPs : List Relational.IsomorphicProbe)
+    (niPs : List Hyperproperty.NonInterferenceProbe)
+    (repPs : List Replay.ReplayProbe) : Target :=
   { name := name
     positiveWitnesses := [("auto-seeds-nonempty", !hardenedLendingAutoSeeds.isEmpty)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-lending-backward" (fun _ _ => none)]
@@ -449,7 +478,8 @@ private def mkLendingTarget (name : String)
     interleavingProbes := intPs
     migrationProbes := migPs
     isomorphicProbes := isoPs
-    nonInterferenceProbes := niPs }
+    nonInterferenceProbes := niPs
+    replayProbes := repPs }
 
 def lendingPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -459,11 +489,11 @@ def lendingPipelineAuditOk : Bool :=
           [buggyLendingOverlayBackwardProbe]
           [buggyLendingCtiProbe] [buggyLendingGriefProbe] [buggyLendingAssumptionProbe]
           [buggyLendingInterleavingProbe] [buggyLendingMigrationProbe] [buggyLendingIsomorphicProbe]
-          [buggyLendingNonInterferenceProbe])
+          [buggyLendingNonInterferenceProbe] [buggyLendingReplayProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 9
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 10
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -472,7 +502,7 @@ def lendingPipelineAuditOk : Bool :=
           [hardenedLendingOverlayBackwardProbe]
           [hardenedLendingCtiProbe] [hardenedLendingGriefProbe] [hardenedLendingAssumptionProbe]
           [hardenedLendingInterleavingProbe] [hardenedLendingMigrationProbe] [hardenedLendingIsomorphicProbe]
-          [hardenedLendingNonInterferenceProbe])
+          [hardenedLendingNonInterferenceProbe] [hardenedLendingReplayProbe])
         [lendingChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -484,7 +514,8 @@ def lendingPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
         rep.results.any (fun s => s.name == "state-migration") &&
         rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
-        rep.results.any (fun s => s.name == "non-interference")
+        rep.results.any (fun s => s.name == "non-interference") &&
+        rep.results.any (fun s => s.name == "witness-replay")
     | .error _ => false
   buggyRejected && hardenedAccepted
 

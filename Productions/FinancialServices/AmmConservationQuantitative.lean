@@ -223,8 +223,8 @@ private def buggyAmmCheckedSys : CheckedSystem AmmState AmmAction :=
 private def hardenedAmmCheckedSys : CheckedSystem AmmState AmmAction :=
   CheckedSystem.ofForwardStep "hardened-amm" ammIsInit hardenedAmmStep
 
-private def buggyAmmCti? : Option (CtiWitness AmmState AmmAction) :=
-  searchCti buggyAmmCheckedSys ammConservationBoolInv ammBuggyFiniteStates buggyAmmStep
+private def buggyAmmCti? : Option (Inductive.CtiWitness AmmState AmmAction) :=
+  Inductive.searchCti buggyAmmCheckedSys ammConservationBoolInv ammBuggyFiniteStates buggyAmmStep
 
 /-- **Kernel CTI Disproof (`0 sorryAx`)**: `ammConservationBoolInv` is NOT
 inductive on `buggyAmmStep` (self-transfer aliasing / ceil-swap breaks `k`). -/
@@ -232,8 +232,8 @@ theorem buggy_amm_cti_disproved :
     ¬ (∀ s a s', ammConservationBoolInv s = true → buggyAmmCheckedSys.stepRel s a s' → ammConservationBoolInv s' = true) := by
   cases h : buggyAmmCti? with
   | some w =>
-      exact verifyCti_disproves_inductiveness buggyAmmCheckedSys ammConservationBoolInv w
-        (searchCti_sound buggyAmmCheckedSys ammConservationBoolInv ammBuggyFiniteStates buggyAmmStep w h)
+      exact Inductive.verifyCti_disproves_inductiveness buggyAmmCheckedSys ammConservationBoolInv w
+        (Inductive.searchCti_sound buggyAmmCheckedSys ammConservationBoolInv ammBuggyFiniteStates buggyAmmStep w h)
   | none =>
       have hSome : buggyAmmCti?.isSome = true := by decide
       rw [h] at hSome; cases hSome
@@ -247,29 +247,29 @@ private def ammAliasTrace : AttackTrace AmmState AmmAction :=
 theorem buggy_amm_assumption_collapse_disproved :
     ¬ (∀ s, Reachable buggyAmmCheckedSys.isInit buggyAmmCheckedSys.stepRel s →
         ammBusinessSpec.anyThreatActive s = false) :=
-  assumptionStress_ofCheckedDrop_disproves_dropped_safety
+  Inductive.assumptionStress_ofCheckedDrop_disproves_dropped_safety
     "amm-self-transfer-aliasing" "distinct-transfer-accounts" false
     ammBusinessSpec buggyAmmCheckedSys ammAliasTrace encodeAmmState encodeAmmAction (by decide)
 
-def buggyAmmCtiProbe : CtiProbe :=
-  CtiProbe.ofForwardStep "amm-buggy-cti" ammIsInit ammConservationBoolInv
+def buggyAmmCtiProbe : Inductive.CtiProbe :=
+  Inductive.CtiProbe.ofForwardStep "amm-buggy-cti" ammIsInit ammConservationBoolInv
     ammBuggyFiniteStates buggyAmmStep encodeAmmState encodeAmmAction
 
-def hardenedAmmCtiProbe : CtiProbe :=
-  CtiProbe.ofForwardStep "amm-hardened-cti" ammIsInit ammConservationBoolInv
+def hardenedAmmCtiProbe : Inductive.CtiProbe :=
+  Inductive.CtiProbe.ofForwardStep "amm-hardened-cti" ammIsInit ammConservationBoolInv
     ammHardenedFiniteStates hardenedAmmStep encodeAmmState encodeAmmAction
 
-def hardenedAmmGriefProbe : GriefingProbe :=
-  GriefingProbe.ofForwardStep "amm-hardened-anti-grief" ammIsInit
+def hardenedAmmGriefProbe : Inductive.GriefingProbe :=
+  Inductive.GriefingProbe.ofForwardStep "amm-hardened-anti-grief" ammIsInit
     hardenedAmmStep hardenedAmmStep [ammInitState]
     (fun s => s.userOutX > 0 && ammConservationBoolInv s) encodeAmmState encodeAmmAction
 
-def buggyAmmAssumptionProbe : AssumptionStressProbe :=
-  AssumptionStressProbe.ofCheckedDrop "amm-self-transfer-aliasing" "distinct-transfer-accounts"
+def buggyAmmAssumptionProbe : Inductive.AssumptionStressProbe :=
+  Inductive.AssumptionStressProbe.ofCheckedDrop "amm-self-transfer-aliasing" "distinct-transfer-accounts"
     false ammBusinessSpec buggyAmmCheckedSys ammAliasTrace encodeAmmState encodeAmmAction
 
-def hardenedAmmAssumptionProbe : AssumptionStressProbe :=
-  AssumptionStressProbe.ofCheckedDrop "amm-hardened-aliasing-guard" "distinct-transfer-accounts"
+def hardenedAmmAssumptionProbe : Inductive.AssumptionStressProbe :=
+  Inductive.AssumptionStressProbe.ofCheckedDrop "amm-hardened-aliasing-guard" "distinct-transfer-accounts"
     true ammBusinessSpec hardenedAmmCheckedSys ammAliasTrace encodeAmmState encodeAmmAction
 
 /-! ## 4b. Order-Dependence (`interleaving-schedule`) & State-Migration (`state-migration`) Probes -/
@@ -287,8 +287,8 @@ private def ammOrderSafe (s1 s2 : AmmState) : Bool :=
   s1.userOutX == s2.userOutX && (s1.balA + s1.balB == s1.totalSupply) &&
     (s2.balA + s2.balB == s2.totalSupply)
 
-private def buggyAmmInterleaving? : Option (InterleavingWitness AmmState AmmAction) :=
-  searchInterleavingDivergence buggyAmmOrderStep ammOrderSafe
+private def buggyAmmInterleaving? : Option (Relational.InterleavingWitness AmmState AmmAction) :=
+  Relational.searchInterleavingDivergence buggyAmmOrderStep ammOrderSafe
     [ammInitState] [(.swapYForX 20, .transfer true true 40)]
 
 /-- **Kernel Interleaving Disproof (`0 sorryAx`)**: reordering an unguarded
@@ -300,7 +300,7 @@ theorem buggy_amm_mev_interleaving_disproved :
         ammOrderSafe e1 e2 = true) := by
   cases h : buggyAmmInterleaving? with
   | some w =>
-      refine verifyInterleavingDivergence_disproves_commutativity
+      refine Relational.verifyInterleavingDivergence_disproves_commutativity
         (fun s a s' => (a, s') ∈ buggyAmmOrderStep s)
         (fun s a s' => (buggyAmmOrderStep s).any fun p => p.1 == a && p.2 == s')
         (fun s a s' hChk => by
@@ -308,7 +308,7 @@ theorem buggy_amm_mev_interleaving_disproved :
           simp only [Bool.and_eq_true, beq_iff_eq] at hEq
           rcases hEq with ⟨rfl, rfl⟩; exact hMem)
         ammOrderSafe w
-        (searchInterleavingDivergence_sound buggyAmmOrderStep ammOrderSafe
+        (Relational.searchInterleavingDivergence_sound buggyAmmOrderStep ammOrderSafe
           [ammInitState] [(.swapYForX 20, .transfer true true 40)] w h)
   | none =>
       have hSome : buggyAmmInterleaving?.isSome = true := by decide
@@ -320,8 +320,8 @@ private def buggyAmmV2Migrate (s : AmmState) : AmmState :=
 private def hardenedAmmV2Migrate (s : AmmState) : AmmState :=
   { s with minK := min s.minK (s.reserveX * s.reserveY) }
 
-private def buggyAmmMigration? : Option (StateMigrationWitness AmmState AmmState) :=
-  searchMigrationBreakage ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
+private def buggyAmmMigration? : Option (Relational.StateMigrationWitness AmmState AmmState) :=
+  Relational.searchMigrationBreakage ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
     [ammInitState]
 
 /-- **Kernel State-Migration Disproof (`0 sorryAx`)**: raising `minK` blindly
@@ -331,29 +331,29 @@ theorem buggy_amm_migration_breakage_disproved :
         ammConservationBoolInv (buggyAmmV2Migrate s) = true) := by
   cases h : buggyAmmMigration? with
   | some w =>
-      exact verifyMigrationBreakage_disproves_preservation
+      exact Relational.verifyMigrationBreakage_disproves_preservation
         ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv w
-        (searchMigrationBreakage_sound ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
+        (Relational.searchMigrationBreakage_sound ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
           [ammInitState] w h)
   | none =>
       have hSome : buggyAmmMigration?.isSome = true := by decide
       rw [h] at hSome; cases hSome
 
-def buggyAmmInterleavingProbe : InterleavingProbe :=
-  InterleavingProbe.ofForwardStep "amm-mev-swap-transfer-reorder" buggyAmmOrderStep ammOrderSafe
+def buggyAmmInterleavingProbe : Relational.InterleavingProbe :=
+  Relational.InterleavingProbe.ofForwardStep "amm-mev-swap-transfer-reorder" buggyAmmOrderStep ammOrderSafe
     [ammInitState] [(.swapYForX 20, .transfer true true 40)] encodeAmmState encodeAmmAction
 
-def hardenedAmmInterleavingProbe : InterleavingProbe :=
-  InterleavingProbe.ofForwardStep "amm-hardened-swap-transfer-commute" hardenedAmmOrderStep ammOrderSafe
+def hardenedAmmInterleavingProbe : Relational.InterleavingProbe :=
+  Relational.InterleavingProbe.ofForwardStep "amm-hardened-swap-transfer-commute" hardenedAmmOrderStep ammOrderSafe
     [ammInitState] [(.swapYForX 20, .transfer true false 40)] encodeAmmState encodeAmmAction
 
-def buggyAmmMigrationProbe : StateMigrationProbe :=
-  StateMigrationProbe.ofMigration "amm-v1-to-v2-minK-breakage"
+def buggyAmmMigrationProbe : Relational.StateMigrationProbe :=
+  Relational.StateMigrationProbe.ofMigration "amm-v1-to-v2-minK-breakage"
     ammConservationBoolInv buggyAmmV2Migrate ammConservationBoolInv
     [ammInitState] encodeAmmState encodeAmmState
 
-def hardenedAmmMigrationProbe : StateMigrationProbe :=
-  StateMigrationProbe.ofMigration "amm-v1-to-v2-safe-migration"
+def hardenedAmmMigrationProbe : Relational.StateMigrationProbe :=
+  Relational.StateMigrationProbe.ofMigration "amm-v1-to-v2-safe-migration"
     ammConservationBoolInv hardenedAmmV2Migrate ammConservationBoolInv
     ammHardenedFiniteStates encodeAmmState encodeAmmState
 
@@ -374,24 +374,24 @@ literal swap-size ceiling (`dy ≤ 100`) breaks decimal unit-scale equivariance.
 theorem buggy_amm_isomorphic_scale_disproved :
     ¬ (∀ x, ammScaleValid x = true →
         (buggyAmmHardcodedSwapCap (ammScaleIso x) == buggyAmmHardcodedSwapCap x) = true) := by
-  cases h : searchIsomorphicBreakage ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds with
+  cases h : Relational.searchIsomorphicBreakage ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds with
   | some w =>
-      exact verifyIsomorphicBreakage_disproves_equivariance
+      exact Relational.verifyIsomorphicBreakage_disproves_equivariance
         ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) w
-        (searchIsomorphicBreakage_sound ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds w h)
+        (Relational.searchIsomorphicBreakage_sound ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds w h)
   | none =>
-      have hSome : (searchIsomorphicBreakage ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds).isSome = true := by decide
+      have hSome : (Relational.searchIsomorphicBreakage ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds).isSome = true := by decide
       rw [h] at hSome; cases hSome
 
-def buggyAmmIsomorphicProbe : IsomorphicProbe :=
-  IsomorphicProbe.ofEquivariance "amm-hardcoded-swap-cap-scale-breakage"
+def buggyAmmIsomorphicProbe : Relational.IsomorphicProbe :=
+  Relational.IsomorphicProbe.ofEquivariance "amm-hardcoded-swap-cap-scale-breakage"
     ammScaleValid buggyAmmHardcodedSwapCap ammScaleIso id (· == ·) ammScaleSeeds encodeAmmScalePair Json.bool
 
-def hardenedAmmIsomorphicProbe : IsomorphicProbe :=
-  IsomorphicProbe.ofEquivariance "amm-hardened-unit-scale-equivariance"
+def hardenedAmmIsomorphicProbe : Relational.IsomorphicProbe :=
+  Relational.IsomorphicProbe.ofEquivariance "amm-hardened-unit-scale-equivariance"
     ammScaleValid hardenedAmmScaleInvariant ammScaleIso id (· == ·) ammScaleSeeds encodeAmmScalePair Json.bool
 
-/-! ## 5. Dynamic JSON-POO Full 8-Prototype Challenge Pipeline -/
+/-! ## 5. Dynamic JSON-POO Adversarial Refutation Pipeline -/
 
 def ammDesignChallengeOverlay : Json :=
   Json.mkObj
@@ -407,8 +407,9 @@ def ammDesignChallengeOverlay : Json :=
         .str "interleaving-schedule",
         .str "state-migration",
         .str "isomorphic-perturbation",
-        .str "non-interference" ]),
-      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "adversarial-refutation", .str "hyperproperty-non-interference"]),
+        .str "non-interference",
+        .str "witness-replay" ]),
+      ("tags+", .arr #[.str "dafny-hard-cases", .str "nonlinear-amm-zero-smt", .str "adversarial-refutation", .str "hyperproperty-non-interference", .str "differential-witness-replay"]),
       ("params", Json.mkObj
         [ ("overlayBackward", Json.mkObj
             [ ("minDepth", .num 14),
@@ -446,16 +447,43 @@ def hardenedAmmNonInterferenceProbe : Hyperproperty.NonInterferenceProbe :=
   Hyperproperty.NonInterferenceProbe.ofStepPair "amm-isolated-quote-non-interference"
     ammNiLowEq id hardenedAmmIsolatedQuote (· == ·) ammNiPairs encAmmNiIn Lean.toJson
 
+private def buggyAmmHostSwapCheck (p : Nat × Nat) : Bool :=
+  if p == (50, 80) then false else decide (p.2 ≤ p.1 || p.2 == 150)
+
+private def ammReplayHeldOutCases : List ((Nat × Nat) × Bool) :=
+  [((100, 50), true), ((100, 150), true), ((50, 80), true)]
+
+/-- Kernel differential replay disproof: an AMM host contract blocking one
+overflow PoV `(50, 80)` while accepting `(100, 150)` disproves refinement. -/
+theorem buggy_amm_host_replay_disproved :
+    ¬ (∀ x, ammScaleValid x = true →
+        (buggyAmmHostSwapCheck x == hardenedAmmScaleInvariant x) = true) := by
+  let w : Replay.DifferentialWitness (Nat × Nat) Bool :=
+    { input := (100, 150), expectedOut := false, hostOut := true }
+  exact Replay.verifyDivergence_disproves_refinement
+    ammScaleValid hardenedAmmScaleInvariant buggyAmmHostSwapCheck (· == ·) w rfl (by decide)
+
+def buggyAmmReplayProbe : Replay.ReplayProbe :=
+  Replay.ReplayProbe.ofHostFn "amm-host-incomplete-swap-patch"
+    ammScaleValid hardenedAmmScaleInvariant buggyAmmHostSwapCheck (· == ·) 2
+    ammReplayHeldOutCases encodeAmmScalePair Json.bool
+
+def hardenedAmmReplayProbe : Replay.ReplayProbe :=
+  Replay.ReplayProbe.ofHostFn "amm-host-differential-replay"
+    ammScaleValid hardenedAmmScaleInvariant hardenedAmmScaleInvariant (· == ·) 2
+    ammReplayHeldOutCases encodeAmmScalePair Json.bool
+
 private def mkAmmTarget (name : String)
     (probes : List Strengthening.DesignChallengeProbe)
     (oProbes : List OverlayBackwardProbe)
-    (ctiPs : List CtiProbe)
-    (griefPs : List GriefingProbe)
-    (asmPs : List AssumptionStressProbe)
-    (interPs : List InterleavingProbe)
-    (migPs : List StateMigrationProbe)
-    (isoPs : List IsomorphicProbe)
-    (niPs : List Hyperproperty.NonInterferenceProbe) : Target :=
+    (ctiPs : List Inductive.CtiProbe)
+    (griefPs : List Inductive.GriefingProbe)
+    (asmPs : List Inductive.AssumptionStressProbe)
+    (interPs : List Relational.InterleavingProbe)
+    (migPs : List Relational.StateMigrationProbe)
+    (isoPs : List Relational.IsomorphicProbe)
+    (niPs : List Hyperproperty.NonInterferenceProbe)
+    (repPs : List Replay.ReplayProbe) : Target :=
   { name := name
     positiveWitnesses := [("self-transfer-safe", (ammTransferStatefulStep ammInitState (true, true, 40)).2.isOk)]
     backwardProbes := [BackwardProbe.ofOptionSearch "clean-amm-backward" (fun _ _ => none)]
@@ -470,7 +498,8 @@ private def mkAmmTarget (name : String)
     interleavingProbes := interPs
     migrationProbes := migPs
     isomorphicProbes := isoPs
-    nonInterferenceProbes := niPs }
+    nonInterferenceProbes := niPs
+    replayProbes := repPs }
 
 def ammPipelineAuditOk : Bool :=
   let buggyRejected :=
@@ -479,11 +508,11 @@ def ammPipelineAuditOk : Bool :=
           [buggyAmmRoundingProbe, buggyAmmAliasingProbe] [buggyAmmOverlayBackwardProbe]
           [buggyAmmCtiProbe] [hardenedAmmGriefProbe] [buggyAmmAssumptionProbe]
           [buggyAmmInterleavingProbe] [buggyAmmMigrationProbe] [buggyAmmIsomorphicProbe]
-          [buggyAmmNonInterferenceProbe])
+          [buggyAmmNonInterferenceProbe] [buggyAmmReplayProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         !rep.overallPassed &&
-        (rep.results.filter fun s => !s.verdict.isPassed).length == 8
+        (rep.results.filter fun s => !s.verdict.isPassed).length == 9
     | .error _ => false
   let hardenedAccepted :=
     match runJsonPrototypeChain defaultPipeline
@@ -492,7 +521,7 @@ def ammPipelineAuditOk : Bool :=
           [hardenedAmmOverlayBackwardProbe]
           [hardenedAmmCtiProbe] [hardenedAmmGriefProbe] [hardenedAmmAssumptionProbe]
           [hardenedAmmInterleavingProbe] [hardenedAmmMigrationProbe] [hardenedAmmIsomorphicProbe]
-          [hardenedAmmNonInterferenceProbe])
+          [hardenedAmmNonInterferenceProbe] [hardenedAmmReplayProbe])
         [ammDesignChallengeOverlay] defaultScheduleRegistry with
     | .ok rep =>
         rep.overallPassed &&
@@ -504,7 +533,8 @@ def ammPipelineAuditOk : Bool :=
         rep.results.any (fun s => s.name == "interleaving-schedule") &&
         rep.results.any (fun s => s.name == "state-migration") &&
         rep.results.any (fun s => s.name == "isomorphic-perturbation") &&
-        rep.results.any (fun s => s.name == "non-interference")
+        rep.results.any (fun s => s.name == "non-interference") &&
+        rep.results.any (fun s => s.name == "witness-replay")
     | .error _ => false
   buggyRejected && hardenedAccepted
 
